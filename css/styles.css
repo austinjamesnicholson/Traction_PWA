@@ -1562,9 +1562,11 @@ dialog .actions {
   color: #b8cbe6;
   border-radius: 12px;
 }
-.header-icon svg {
+.header-icon svg,
+.header-icon img {
   width: 23px;
   height: 23px;
+  object-fit: contain;
 }
 .header-icon:hover,
 .header-icon[aria-current] {
