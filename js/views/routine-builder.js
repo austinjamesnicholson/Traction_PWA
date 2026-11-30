@@ -58,7 +58,7 @@ function library(ctx) {
       "YOUR PLAN, YOUR PACE",
       "Routines",
       "Build workouts you look forward to showing up for.",
-      `<div class="actions routine-entry-actions"><button class="primary" id="new-routine">New routine</button>${hasDraft ? '<a class="secondary" href="#routines/new">Continue draft</a>' : ""}</div>`,
+      `<div class="actions routine-entry-actions"><button class="primary" id="new-routine">New routine</button><a class="secondary" href="#routines/ai">Create with AI</a>${hasDraft ? '<a class="secondary" href="#routines/new">Continue draft</a>' : ""}</div>`,
     ) +
     `<div class="routine-library">${routines
       .map(

@@ -61,8 +61,8 @@ export function validPayload(p) {
     record(p) &&
     nonempty(p.exercise, 160) &&
     nonempty(p.type, 80) &&
-    string(p.majorMuscle, 80) &&
-    string(p.minorMuscle, 80) &&
+    string(p.majorMuscle, 160) &&
+    string(p.minorMuscle, 160) &&
     nonempty(p.template, 160) &&
     session(p.currentSession) &&
     (p.previousSession === null || session(p.previousSession)) &&
@@ -110,8 +110,8 @@ export function validRecommendation(r) {
     )
   );
 }
-async function readPayload(request) {
-  if (Number(request.headers.get("content-length")) > MAX_BODY)
+async function readPayload(request, limit = MAX_BODY) {
+  if (Number(request.headers.get("content-length")) > limit)
     throw Object.assign(new Error("Workout payload is too large."), {
       status: 413,
     });
@@ -127,7 +127,7 @@ async function readPayload(request) {
       const { done, value } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > MAX_BODY) {
+      if (length > limit) {
         await reader.cancel();
         throw Object.assign(new Error("Workout payload is too large."), {
           status: 413,
@@ -152,7 +152,11 @@ async function readPayload(request) {
     });
   }
 }
-export function createHandler({ getEnv, fetch: send = globalThis.fetch }) {
+export function createHandler({
+  getEnv,
+  fetch: send = globalThis.fetch,
+  spec = null,
+}) {
   return async function handle(request) {
     const origin = request.headers.get("origin");
     const cors = {
@@ -224,8 +228,8 @@ export function createHandler({ getEnv, fetch: send = globalThis.fetch }) {
           { error: "Sign in with your email account to request guidance." },
           403,
         );
-      const payload = await readPayload(request);
-      if (!validPayload(payload))
+      const payload = await readPayload(request, spec ? 250000 : MAX_BODY);
+      if (!(spec?.validPayload || validPayload)(payload))
         return reply(
           {
             error:
@@ -272,11 +276,13 @@ export function createHandler({ getEnv, fetch: send = globalThis.fetch }) {
           Authorization: "Bearer " + openAIKey,
           "Content-Type": "application/json",
         },
-        signal: AbortSignal.timeout(40000),
+        signal: AbortSignal.timeout(spec ? 70000 : 40000),
         body: JSON.stringify({
           model: getEnv("OPENAI_MODEL") || "gpt-5-mini",
-          instructions: PROMPT,
-          input: JSON.stringify(payload),
+          instructions: spec?.PROMPT || PROMPT,
+          input: JSON.stringify(
+            spec?.modelPayload ? spec.modelPayload(payload) : payload,
+          ),
           store: false,
           reasoning: { effort: "minimal" },
           text: {
@@ -284,10 +290,10 @@ export function createHandler({ getEnv, fetch: send = globalThis.fetch }) {
               type: "json_schema",
               name: "workout_recommendation",
               strict: true,
-              schema,
+              schema: spec?.schema ? spec.schema(payload) : schema,
             },
           },
-          max_output_tokens: 2400,
+          max_output_tokens: spec ? 7000 : 2400,
         }),
       });
       if (!response.ok)
@@ -320,7 +326,7 @@ export function createHandler({ getEnv, fetch: send = globalThis.fetch }) {
           502,
         );
       }
-      if (!validRecommendation(result))
+      if (!(spec?.validRecommendation || validRecommendation)(result, payload))
         return reply(
           {
             error:

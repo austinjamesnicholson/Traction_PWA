@@ -1,3 +1,12 @@
+# Profile history, AI routines, exercise creation, and tester feedback
+
+- 95 automated tests pass: legacy journal compatibility; timestamped BMI/height/weight and backdated check-ins; DOB age; greetings; personal exercise use in routines and backups; multi-device measurement merges; secondary AI prompt, quota/auth, equipment restrictions, unknown exercise rejection, account-switch protection, and atomic draft replacement.
+- `npm run check` verifies syntax/imports, 52 offline assets, original 66-exercise/10-template parity, and icon dimensions. Offline cache v12 includes every new runtime module.
+- Hosted migration creates feedback, exercise-review, and shared-catalog tables with RLS, owner-scoped submission/read policies, restricted review/publishing, and supporting indexes. Live tester1 checks verified owner submission/read, partial pending requests, foreign-owner rejection, admin-field denial, publishing denial for app users, and anonymous denial. All test records were rolled back.
+- Both Edge Functions are deployed. The new routine endpoint passes live OPTIONS, missing-login (401), and disallowed-origin (403) checks. Authenticated model responses are tested with mocks; no live OpenAI routine request was made. Existing journal/account records were not modified during this update.
+- Persistent header workout status and feedback controls are part of the shared app shell. Personal details and measurements never enter the AI routine request. The advisor reports no new table/RLS issues; the pre-existing leaked-password protection warning remains documented below.
+- Browser preview/physical iPhone UI testing remains unverified. Shared exercise publishing and admin review are documented in COMMUNITY_ADMIN.md.
+
 # Supplied Traction logo and app icons
 
 - Replaced the favicon SVG and both in-app brand marks with the supplied 1024-square artwork. Exported 192, 512, and 1024 PNGs, the 180-square iPhone touch icon, and the 512-square maskable icon. Original artwork proportions/background are preserved; the Settings gear remains unchanged.

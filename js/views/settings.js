@@ -1,30 +1,7 @@
 import { heading, esc, modal, notify, download } from "../ui.js";
 import { importLegacy } from "../model.js";
-import { account, bindAccount } from "./account.js";
 import { validateState } from "../store.js";
-export function profile(ctx) {
-  const p = ctx.store.state.profile;
-  return (
-    heading(
-      "YOUR TRAINING CONTEXT",
-      "Your profile",
-      "Your body metrics are private to your journal. Sign in to sync them across devices.",
-    ) +
-    `<section class="card narrow"><h2>Body metrics</h2><form id="profile-form"><div class="form-grid"><label>Height (feet)<input type="number" name="feet" min="0" max="9" step="1" value="${esc(p.feet)}"></label><label>Height (inches)<input type="number" name="inches" min="0" max="11" step="1" value="${esc(p.inches)}"></label><label>Body weight (lb)<input type="number" name="weight" min="0" max="1500" step="any" value="${esc(p.weight)}"></label><label>Age (years)<input type="number" name="age" min="1" max="120" step="1" value="${esc(p.age)}"></label></div><div class="actions"><button class="primary">Save profile</button></div></form></section>` +
-    `<section id="profile-account">${account(ctx, { embedded: true })}</section>`
-  );
-}
-export function bindProfile(ctx) {
-  bindAccount(ctx);
-  document.querySelector("#profile-form").onsubmit = (event) => {
-    event.preventDefault();
-    const data = Object.fromEntries(new FormData(event.target));
-    ctx.store.update((s) => {
-      s.profile = data;
-    });
-    notify("Profile saved.");
-  };
-}
+export { profile, bindProfile } from "./profile.js";
 export function settings(ctx) {
   return (
     heading("MAKE IT YOURS", "Settings", "Your routine, your data, your app.") +

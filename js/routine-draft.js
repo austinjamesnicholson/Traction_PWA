@@ -8,6 +8,23 @@ export function discardRoutineDraft(storage, key, expected) {
     );
   storage.removeItem(key);
 }
+export function replaceRoutineDraft(
+  storage,
+  scope,
+  target,
+  expected,
+  initial,
+  exercises,
+) {
+  const key = draftKey(scope, target);
+  validateRoutines([initial.routine], exercises, { allowEmpty: true });
+  if (storage.getItem(key) !== expected)
+    throw Error(
+      "This draft changed in another tab. Reopen Routines before replacing it.",
+    );
+  storage.setItem(key, JSON.stringify(initial));
+  return openRoutineDraft(storage, scope, target, exercises, initial);
+}
 export function openRoutineDraft(storage, scope, target, exercises, initial) {
   const key = draftKey(scope, target),
     raw = storage.getItem(key);

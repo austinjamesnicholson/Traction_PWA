@@ -47,6 +47,14 @@ export function recentVolume(state, exercises, at = new Date()) {
   const add = (name, field, value) => {
     name = name.trim();
     if (!name || name.toLowerCase() === "unknown") return;
+    if (name.includes(",")) {
+      name
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .forEach((n) => add(n, field, value));
+      return;
+    }
     const total = totals.get(name) || {
       muscle: name,
       primary: 0,

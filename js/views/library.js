@@ -23,7 +23,7 @@ export function library(ctx, name, { embedded = false } = {}) {
           "Exercise library",
           `${ctx.exercises.length} exercises from the original Traction library.`,
         )) +
-    `<div class="filters"><label class="search-label">Find an exercise<input type="search" id="exercise-search" placeholder="Search exercises or muscles"></label><label>Workout type<select id="exercise-type"><option value="">All types</option>${[
+    `<div class="actions exercise-library-actions"><a class="secondary" href="#exercises">Add or request an exercise</a></div><div class="filters"><label class="search-label">Find an exercise<input type="search" id="exercise-search" placeholder="Search exercises or muscles"></label><label>Workout type<select id="exercise-type"><option value="">All types</option>${[
       ...new Set(ctx.exercises.map((e) => e.type)),
     ]
       .sort()

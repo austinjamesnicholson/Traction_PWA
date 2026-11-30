@@ -1,4 +1,5 @@
 import { heading, esc, date, number, empty } from "../ui.js";
+import { greeting } from "../profile-model.js";
 import { recentVolume, sessionSets } from "../model.js";
 export function dashboard({ store, exercises }) {
   const state = store.state;
@@ -20,7 +21,7 @@ export function dashboard({ store, exercises }) {
   return (
     heading(
       "YOUR TRAINING, IN MOTION",
-      "Keep showing up.",
+      greeting(state.profile),
       "Small steps. Stronger every session.",
       `<a class="primary" href="${active.length ? "#session/" + encodeURIComponent(active[0].sessionID) : "#workouts"}">${active.length ? "Resume workout" : "＋ Start workout"}</a>`,
     ) +

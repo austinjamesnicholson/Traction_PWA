@@ -36,3 +36,5 @@ The app retries on reconnection, when returning to the app, periodically while v
 Live checks exercised authenticated save/read/update, cross-account read/update denial, anonymous-user denial, unsigned denial, stale revisions, and the owner guard. Test records and temporary users were rolled back. The initial security and performance checks returned no notices; current advisory findings are documented in VALIDATION.md. The public Data API returned HTTP 401 to an unsigned request.
 
 Automated tests cover auth adapter contracts and simulated two-device behavior. After configuring email URLs, create your account, confirm the email, sign in on two devices, save a workout, and confirm it appears on the other device. Then test offline save/reconnect, sign-out, and password reset.
+
+Feedback, pending exercise requests, and the shared exercise catalog use the additive `supabase/community-schema.sql` setup, already applied to the hosted project. See [COMMUNITY_ADMIN.md](COMMUNITY_ADMIN.md) for access rules and review/publishing instructions. Profile measurements and personal exercises sync inside the existing private journal with per-record merge handling.

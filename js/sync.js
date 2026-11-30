@@ -22,6 +22,8 @@ export function cloudDocument(state) {
   return {
     ...copy(state),
     customRoutines: copy(state.customRoutines || []),
+    customExercises: copy(state.customExercises || []),
+    measurements: copy(state.measurements || []),
     revision: 0,
     drafts: {},
   };
@@ -32,6 +34,8 @@ const collections = {
   skips: "skipID",
   replacements: "replacementID",
   customRoutines: "id",
+  customExercises: "id",
+  measurements: "id",
 };
 export function mergeDocuments(base, local, remote, prefer) {
   const conflicts = [];
@@ -65,13 +69,19 @@ export function mergeDocuments(base, local, remote, prefer) {
   )
     result.routine = "austin";
   result.profile = {};
-  for (const field of ["feet", "inches", "weight", "age"])
-    result.profile[field] = choose(
+  for (const field of new Set([
+    ...Object.keys(base.profile),
+    ...Object.keys(local.profile),
+    ...Object.keys(remote.profile),
+  ])) {
+    const value = choose(
       base.profile[field],
       local.profile[field],
       remote.profile[field],
       "profile/" + field,
     );
+    if (value !== undefined) result.profile[field] = value;
+  }
   return { data: result, conflicts };
 }
 export function createJournalSync({

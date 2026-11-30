@@ -1,3 +1,8 @@
+import { openFeedback } from "./views/feedback.js";
+import { exercisesPage, bindExercisesPage } from "./views/exercises.js";
+import { aiRoutinePage, bindAIRoutine } from "./views/ai-routine.js";
+import { allExercises } from "./personal-exercises.js";
+import { ageOn } from "./profile-model.js";
 import { STORAGE_KEY } from "./store.js";
 import { createCloud } from "./cloud.js";
 import { clearRecommendations } from "./recommendations.js";
@@ -36,7 +41,10 @@ try {
   const ctx = {
     store: null,
     cloud: null,
-    exercises,
+    builtinExercises: exercises,
+    get exercises() {
+      return allExercises(this.store?.state, exercises);
+    },
     builtinTemplates: templates,
     get templates() {
       return listTemplates(this.store?.state, templates);
@@ -57,7 +65,13 @@ try {
     database: [database, bindEdit],
     profile: [profile, bindProfile],
     settings: [settings, bindSettings],
-    routines: [routinePage, bindRoutinePage],
+    routines: [
+      (ctx, action, id) =>
+        action === "ai" ? aiRoutinePage(ctx) : routinePage(ctx, action, id),
+      (ctx, action, id) =>
+        action === "ai" ? bindAIRoutine(ctx) : bindRoutinePage(ctx, action, id),
+    ],
+    exercises: [exercisesPage, bindExercisesPage],
   };
   let started = false,
     owner = null,
@@ -68,16 +82,18 @@ try {
     templates,
     onData() {
       if (!started) return;
+      updateWorkoutStatus();
       const next = cloud.account?.id || null;
       if (owner !== next) {
         clearRecommendations();
         ctx.routineEditor = null;
+        ctx.aiRoutineResult = null;
         owner = next;
         clearDirty();
         location.hash = "#profile";
       } else if (
-        ctx.routineEditor &&
-        /^routines\/(new|edit)/.test(ctx.routeKey)
+        ctx.routeKey === "routines/ai" ||
+        (ctx.routineEditor && /^routines\/(new|edit)/.test(ctx.routeKey))
       )
         return;
       render();
@@ -98,6 +114,20 @@ try {
   });
   ctx.cloud = cloud;
   ctx.store = cloud.store;
+  function updateWorkoutStatus() {
+    const node = document.querySelector("#active-workout-status");
+    if (!node) return;
+    const active = ctx.store?.state.sessions.find((s) => !s.endedAt);
+    node.hidden = !active;
+    if (active) {
+      node.href = "#session/" + encodeURIComponent(active.sessionID);
+      node.textContent =
+        "Workout in progress: " + active.templateName + " - Resume";
+    }
+  }
+  if (document.querySelector("#feedback-button"))
+    document.querySelector("#feedback-button").onclick = () =>
+      openFeedback(ctx);
   function render() {
     try {
       let rawRoute = location.hash.slice(1);
@@ -130,6 +160,7 @@ try {
         .map(decodeURIComponent);
       ctx.routeKey = [page, ...args].join("/");
       if (page !== "hub") clearDirty();
+      updateWorkoutStatus();
       const route = routes[page];
       main.innerHTML = route
         ? route[0](ctx, ...args)
@@ -137,7 +168,7 @@ try {
       route?.[1]?.(ctx, ...args);
       const current = ["session", "hub"].includes(page)
         ? "workouts"
-        : page === "database"
+        : ["database", "exercises"].includes(page)
           ? "history"
           : page;
       document.querySelectorAll("[data-page]").forEach((a) => {
@@ -183,10 +214,25 @@ try {
     render();
   });
   await cloud.start();
+  const age = ageOn(ctx.store.state.profile.dateOfBirth);
+  if (age !== null && ctx.store.state.profile.age !== age)
+    ctx.store.update((s) => {
+      s.profile.age = age;
+    });
   owner = cloud.account?.id || null;
   started = true;
   render();
   setupPWA();
+  window.setInterval?.(() => {
+    if (!document.hidden) {
+      const age = ageOn(ctx.store.state.profile.dateOfBirth);
+      if (age !== null && ctx.store.state.profile.age !== age)
+        ctx.store.update((s) => {
+          s.profile.age = age;
+        });
+    }
+    if (ctx.routeKey === "dashboard" && !document.hidden) render();
+  }, 60000);
 } catch (error) {
   main.innerHTML = `${empty("Your journal could not open", error.message)}<button class="secondary" id="recover">Export stored data</button><button class="secondary" id="retry">Reload app</button>`;
   document.querySelector("#recover").onclick = () =>

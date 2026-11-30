@@ -40,9 +40,16 @@ Signing out opens your separate device-only journal. Account caches, including p
 
 The original circuit and cardio features were placeholders. Individual exercise logging inside circuit blocks is available, but not automatic circuit rotation, GPS, watch/HealthKit integration, or cardio distance entry. See [REVIEW.md](REVIEW.md).
 
+## New profile and tester features
+
+- **Profile:** first/last name, date of birth, calculated age, gender, and timestamped height/weight check-ins. Save a changed height/weight or tap **Log measurement** to add a point to the weight and BMI history. Measurement time can be backdated. Saving an older measurement keeps the latest check-in as your current body metrics. Legacy metrics are not assigned invented historical dates.
+- **Overview:** greetings vary by local time and use the first name when available.
+- **Header:** an active-workout link stays visible on every page. The speech-bubble button opens feedback; failed submissions keep an account-separated draft on the device. Sign in to send it.
+- **Personal exercises:** open **History > By exercise > Add or request an exercise**. Complete the fields to save an exercise privately, or submit an incomplete addition request for admin review. Personal exercises work in routines, logs, charts, backups, and account sync. [Admin review instructions](COMMUNITY_ADMIN.md).
+
 ## Build a routine
 
-Open **Routines > New routine**.
+Open **Routines > New routine** for the manual builder, or choose **Create with AI**. AI asks for training frequency, quick-select goals, equipment, and anything else. It creates a draft that you review/edit before saving; it does not alter an existing routine automatically. Your name, date of birth, gender, and body measurements are excluded from the AI request.
 
 1. Name the routine, then choose Full Body, Push/Pull/Legs, Upper/Lower, Body-part Split, or Custom. The routine name is edited only on this first step.
 2. Use **Add workout** to create additional variations (up to 50). Rename individual workouts or mark them as weightlifting, cardio, or other.

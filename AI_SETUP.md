@@ -1,3 +1,15 @@
+# AI routine creation
+
+**Routines > Create with AI** uses a secondary routine-building prompt through the `routine-generator` Edge Function. The existing `workout-recommendation` endpoint remains for exercise guidance.
+
+The routine request sends preferred frequency, goals, equipment, optional notes, and the available exercise catalog. Identity, birth date, gender, BMI, measurement history, and unrelated training history are excluded. Only equipment-compatible, known exercises are accepted; generated workouts are validated again in the browser. The user must choose Review & edit, then save through the normal builder. Replacing an unfinished draft requires confirmation and an atomic device-storage write.
+
+Both endpoints share the existing 20-requests-per-hour quota and server-side OPENAI_API_KEY. The routine endpoint independently verifies the caller with Supabase Auth before checking quota or calling OpenAI; gateway JWT verification is disabled for this endpoint only because the handler performs that authentication. The existing exercise endpoint retains gateway JWT verification.
+
+Sources: `supabase/functions/routine-generator/spec.js` supplies the secondary prompt, strict output schema, equipment filter, and validators; `index.ts` reuses the authenticated transport from the exercise function. When deploying via MCP, package the reused handler as `handler.js` and rewrite the index import to `./handler.js`. Include `deno.json` and set `import_map_path` to `deno.json` explicitly on updates.
+
+Routine generation has mock authenticated provider tests, and live preflight/unsigned/disallowed-origin checks. An authenticated real OpenAI routine generation was not performed during this update. Test only with tester1 when doing a live end-to-end run.
+
 ﻿# AI recommendations
 
 Traction uses the signed-in account to request exercise guidance through the new Supabase project, etngmfpdzialjzucuzvd. The workout-recommendation Edge Function is deployed with JWT verification enabled.

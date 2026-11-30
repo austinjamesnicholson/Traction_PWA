@@ -26,6 +26,12 @@ JSON.parse(
     "utf8",
   ),
 );
+JSON.parse(
+  await readFile(
+    resolve(root, "supabase/functions/routine-generator/deno.json"),
+    "utf8",
+  ),
+);
 const manifest = JSON.parse(
   await readFile(resolve(root, "manifest.webmanifest"), "utf8"),
 );

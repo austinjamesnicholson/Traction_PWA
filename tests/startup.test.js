@@ -36,6 +36,6 @@ test("opening the bare app URL renders Overview instead of an empty route", asyn
       ),
   });
   await import("../js/app.js");
-  assert.match(node("#main").innerHTML, /Keep showing up/);
+  assert.match(node("#main").innerHTML, /Your week at a glance/);
   assert.equal(document.title, "Overview · Traction");
 });

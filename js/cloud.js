@@ -1,3 +1,4 @@
+import { cloudServices } from "./cloud-services.js";
 import { config } from "./config.js";
 import { createJournalSync } from "./sync.js";
 export function createCloud({
@@ -74,6 +75,7 @@ export function createCloud({
     );
   }
   return {
+    ...cloudServices({ client: () => client, owner: () => engine.account?.id }),
     store: engine.store,
     get account() {
       return engine.account;

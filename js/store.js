@@ -1,3 +1,8 @@
+import {
+  allExercises,
+  validatePersonalExercises,
+} from "./personal-exercises.js";
+import { validateProfileExtras } from "./profile-model.js";
 import { validSet } from "./model.js";
 import {
   validateRoutines,
@@ -11,6 +16,8 @@ export function freshState() {
     revision: 0,
     routine: "austin",
     customRoutines: [],
+    customExercises: [],
+    measurements: [],
     sessions: [],
     sets: [],
     skips: [],
@@ -34,6 +41,9 @@ export function validateState(state, exercises, templates) {
     Array.isArray(state.drafts)
   )
     throw new Error("This is not a supported Traction backup.");
+  validatePersonalExercises(state.customExercises || []);
+  validateProfileExtras(state);
+  exercises = allExercises(state, exercises);
   validateRoutines(state.customRoutines || [], exercises);
   if (
     !["austin", "lizzie"].includes(state.routine) &&

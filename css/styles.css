@@ -1784,3 +1784,109 @@ img.brand-mark {
   object-fit: contain;
   flex-shrink: 0;
 }
+
+.active-workout-status {
+  display: block;
+  max-width: 370px;
+  margin: 0 12px;
+  padding: 9px 13px;
+  border: 1px solid #4c9f8c;
+  border-radius: 10px;
+  background: #183c36;
+  color: #a9f0dd;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.active-workout-status[hidden] {
+  display: none;
+}
+.header-icon {
+  background: none;
+  border: 0;
+}
+.bmi-trend {
+  display: block;
+  width: 100%;
+  max-height: 210px;
+  margin: 18px 0;
+}
+.measurement-list {
+  display: grid;
+  gap: 8px;
+}
+.measurement-list > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 0.8rem;
+}
+.preference-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.preference-options[hidden] {
+  display: none;
+}
+.preference-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+.preference-options input {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+}
+.generated-workouts {
+  padding-left: 22px;
+}
+.generated-workouts p {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.personal-exercise-list,
+.request-row {
+  display: grid;
+  gap: 8px;
+}
+.personal-exercise-list > div,
+.request-row {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.request-row p {
+  margin: 0;
+}
+.exercise-library-actions {
+  margin: 0 0 16px;
+}
+@media (max-width: 760px) {
+  .topbar {
+    height: auto;
+    min-height: calc(64px + env(safe-area-inset-top, 0px));
+    flex-wrap: wrap;
+  }
+  .topbar #install {
+    display: none;
+  }
+  .active-workout-status {
+    flex-basis: 100%;
+    max-width: none;
+    order: 3;
+    margin: 0;
+    padding: 7px 10px;
+  }
+  .topbar .header-brand {
+    margin-right: auto;
+  }
+}

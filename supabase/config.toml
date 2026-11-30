@@ -8,3 +8,7 @@ enable_anonymous_sign_ins = false
 
 [functions.workout-recommendation]
 verify_jwt = true
+
+[functions.routine-generator]
+# The function independently verifies the bearer token with Supabase Auth before quota/model calls.
+verify_jwt = false
