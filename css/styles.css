@@ -1779,3 +1779,8 @@ dialog .actions {
     font-size: 0.75rem;
   }
 }
+
+img.brand-mark {
+  object-fit: contain;
+  flex-shrink: 0;
+}

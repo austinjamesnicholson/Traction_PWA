@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "Traction — Workout Journal",
+  "name": "Traction \u2014 Workout Journal",
   "short_name": "Traction",
   "description": "Your training, in motion. An offline workout journal.",
   "start_url": "./",
@@ -18,6 +18,12 @@
     {
       "src": "./icons/icon-512.png",
       "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-1024.png",
+      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
     },

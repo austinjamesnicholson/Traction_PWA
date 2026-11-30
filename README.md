@@ -86,6 +86,7 @@ The GitHub Actions workflow runs checks when main changes and respects the exist
 - js/config.js: public project settings and AI feature switch.
 - js/vendor/: pinned Supabase SDK and MIT license.
 - data/: 66 exercises and ten templates.
+- icons/: supplied Traction artwork as SVG, 192/512/1024 PNGs, an iPhone touch icon, and an Android maskable icon.
 - sw.js and js/pwa.js: offline installation and updates.
 - supabase/schema.sql: cloud schema and account access rules.
 - tests/: workout, account, sync, and offline checks.

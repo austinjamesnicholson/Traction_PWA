@@ -1,3 +1,9 @@
+# Supplied Traction logo and app icons
+
+- Replaced the favicon SVG and both in-app brand marks with the supplied 1024-square artwork. Exported 192, 512, and 1024 PNGs, the 180-square iPhone touch icon, and the 512-square maskable icon. Original artwork proportions/background are preserved; the Settings gear remains unchanged.
+- Visually inspected the 512-square render and iPhone touch export. The centered mark fits inside the maskable safe circle without extra padding. Manifest sizes/imports and all 44 offline assets pass npm run check; all four service-worker tests pass. Cache version v11.
+- Installed home-screen icon refresh timing depends on the device/browser; physical-device icon refresh remains unverified.
+
 # Compact workout cards and separate draft actions
 
 - Workouts use compact cards with routine/workout names, Select workout at the top right, and numbered previews that expand above a bottom Collapse control. Alternatives stay grouped; circuit previews are labeled. Previews start collapsed and do not create a session.
