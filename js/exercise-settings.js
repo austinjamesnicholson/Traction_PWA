@@ -1,0 +1,49 @@
+export function setupNotesFor(state, name) {
+  const saved = (state.exerciseSettings || []).find(
+    (e) => e.exerciseName === name,
+  );
+  if (saved) return saved.setupNotes;
+  // Older personal exercises already lived inside the owner's private journal.
+  const personal = (state.customExercises || []).find(
+    (e) => e.name === name && e.source !== "master",
+  );
+  return personal?.setupNotes || "";
+}
+export function saveSetupNotes(state, name, notes) {
+  if (
+    typeof name !== "string" ||
+    !name ||
+    name.length > 160 ||
+    typeof notes !== "string" ||
+    notes.length > 2000
+  )
+    throw Error("Keep setup notes under 2,000 characters.");
+  state.exerciseSettings ||= [];
+  const row = {
+    id: name,
+    exerciseName: name,
+    setupNotes: notes.trim(),
+    updatedAt: new Date().toISOString(),
+  };
+  const existing = state.exerciseSettings.find((e) => e.id === name);
+  if (existing) Object.assign(existing, row);
+  else state.exerciseSettings.push(row);
+}
+export function validateExerciseSettings(rows = [], exercises) {
+  if (
+    !Array.isArray(rows) ||
+    rows.length > 1000 ||
+    new Set(rows.map((r) => r?.id)).size !== rows.length
+  )
+    throw Error("Invalid private exercise settings.");
+  for (const r of rows)
+    if (
+      !r ||
+      r.id !== r.exerciseName ||
+      !exercises.some((e) => e.name === r.exerciseName) ||
+      typeof r.setupNotes !== "string" ||
+      r.setupNotes.length > 2000 ||
+      !Number.isFinite(Date.parse(r.updatedAt))
+    )
+      throw Error("Invalid private setup notes.");
+}

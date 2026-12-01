@@ -6,6 +6,7 @@ import {
   recommendationCard,
   bindRecommendation,
 } from "./recommendation-card.js";
+import { setupNotesEditor, bindSetupNotes } from "./setup-notes.js";
 import { charts } from "../charts.js";
 let dirty = false;
 export const hasUnsavedChanges = () => dirty;
@@ -48,9 +49,7 @@ export function hub(ctx, id, name) {
       `${exercise.majorMuscle}${exercise.minorMuscle ? " · " + exercise.minorMuscle : ""}`,
       `<a class="secondary" href="#session/${encodeURIComponent(id)}">Back to workout</a>`,
     ) +
-    (exercise.setupNotes
-      ? `<p class="setup-note"><strong>Setup notes</strong> ${esc(exercise.setupNotes)}</p>`
-      : "") +
+    setupNotesEditor(ctx, name) +
     `<div class="hub-top"><section class="card"><div class="section-head"><div><p class="eyebrow">YOUR LAST SESSION</p><h2>Previous sets</h2></div><span class="muted">${previous.length ? date(previous[0].timestamp) : ""}</span></div>${previous.length ? `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th>Notes</th></tr></thead><tbody>${previous.map((s, i) => `<tr><td>${i + 1}</td><td>${s.weight}</td><td>${s.reps}</td><td>${esc(s.notes) || "—"}</td></tr>`).join("")}</tbody></table></div><button class="quiet" id="copy-previous">Use previous sets as a starting point</button>` : empty("No previous sets", "Your next session will have something to build on.")}</section>${recommendationCard(ctx, id, name)}</div>
     <section class="card logging-card"><div class="section-head"><div><p class="eyebrow">THE WORK HAPPENS HERE</p><h2>Current session</h2></div><span class="badge" id="draft-status">${dirty ? "Draft restored" : "Ready to log"}</span></div><form id="sets-form"><div id="set-rows"></div><p class="form-error" id="set-error" role="alert"></p><div class="actions"><button type="button" id="add-set" class="secondary">＋ Add set</button><button type="button" id="discard" class="quiet">Discard changes</button><button type="submit" class="primary">Save sets</button></div></form><p class="fine-print">Drafts stay on this device until you save or discard them. Use 0 lb for bodyweight sets.</p></section>${charts(ctx.store.state.sets.filter((s) => s.exerciseName === name))}`
   );
@@ -59,6 +58,7 @@ export function bindHub(ctx, id, name) {
   const session = ctx.store.state.sessions.find((s) => s.sessionID === id),
     exercise = ctx.exercises.find((e) => e.name === name);
   if (!session || !exercise || session.endedAt) return;
+  bindSetupNotes(ctx, name);
   const rowsNode = document.querySelector("#set-rows");
   const rowState = (row) => {
     const saved = ctx.store.state.sets.find((s) => s.setID === row.setID);

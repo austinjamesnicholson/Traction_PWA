@@ -61,6 +61,9 @@ export function validPayload(p) {
     p.catalog.every(
       (e) =>
         e &&
+        Object.keys(e).every((k) =>
+          ["name", "type", "majorMuscle", "equipment"].includes(k),
+        ) &&
         str(e.name, 120) &&
         e.name.trim() &&
         str(e.majorMuscle, 160) &&
@@ -75,6 +78,7 @@ export function validRecommendation(r, p) {
   const names = new Set(availableCatalog(p).map((e) => e.name));
   return (
     r &&
+    Object.keys(r).every((k) => ["name", "summary", "workouts"].includes(k)) &&
     typeof r.name === "string" &&
     r.name.trim() &&
     r.name.length <= 80 &&
@@ -85,6 +89,9 @@ export function validRecommendation(r, p) {
     r.workouts.every(
       (w) =>
         w &&
+        Object.keys(w).every((k) =>
+          ["name", "exerciseType", "exercises"].includes(k),
+        ) &&
         typeof w.name === "string" &&
         w.name.trim() &&
         w.name.length <= 80 &&
@@ -137,5 +144,17 @@ export function schema(p) {
   };
 }
 export function modelPayload(p) {
-  return { ...p, catalog: availableCatalog(p) };
+  return {
+    frequency: p.frequency,
+    goals: p.goals,
+    equipment: p.equipment,
+    availableEquipment: p.availableEquipment,
+    anythingElse: p.anythingElse,
+    catalog: availableCatalog(p).map((e) => ({
+      name: e.name,
+      type: e.type,
+      majorMuscle: e.majorMuscle,
+      equipment: e.equipment,
+    })),
+  };
 }

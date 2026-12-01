@@ -1,3 +1,9 @@
+import {
+  assertSafeInput,
+  safeOutput,
+  SAFETY_INSTRUCTIONS,
+  workoutModelPayload,
+} from "./safety.js";
 const PRODUCTION_ORIGIN = "https://austinjamesnicholson.github.io";
 const ORIGINS = new Set([
   PRODUCTION_ORIGIN,
@@ -59,6 +65,19 @@ export function validPayload(p) {
     s.sets.every(set);
   return (
     record(p) &&
+    Object.keys(p).every((k) =>
+      [
+        "exercise",
+        "type",
+        "majorMuscle",
+        "minorMuscle",
+        "template",
+        "currentSession",
+        "previousSession",
+        "recentSessions",
+        "sessionChanges",
+      ].includes(k),
+    ) &&
     nonempty(p.exercise, 160) &&
     nonempty(p.type, 80) &&
     string(p.majorMuscle, 160) &&
@@ -88,6 +107,9 @@ export function validPayload(p) {
 export function validRecommendation(r) {
   return (
     record(r) &&
+    Object.keys(r).every((k) =>
+      ["headline", "summary", "sets", "sessionSuggestion"].includes(k),
+    ) &&
     nonempty(r.headline, 120) &&
     nonempty(r.summary, 2000) &&
     nonempty(r.sessionSuggestion, 2000) &&
@@ -97,6 +119,9 @@ export function validRecommendation(r) {
     r.sets.every(
       (s) =>
         record(s) &&
+        Object.keys(s).every((k) =>
+          ["setType", "weight", "unit", "repsMin", "repsMax"].includes(k),
+        ) &&
         ["warmUp", "working"].includes(s.setType) &&
         s.unit === "lb" &&
         Number.isFinite(s.weight) &&
@@ -237,6 +262,7 @@ export function createHandler({
           },
           400,
         );
+      assertSafeInput(payload);
       const openAIKey = getEnv("OPENAI_API_KEY");
       if (!openAIKey)
         return reply(
@@ -279,9 +305,11 @@ export function createHandler({
         signal: AbortSignal.timeout(spec ? 70000 : 40000),
         body: JSON.stringify({
           model: getEnv("OPENAI_MODEL") || "gpt-5-mini",
-          instructions: spec?.PROMPT || PROMPT,
+          instructions: (spec?.PROMPT || PROMPT) + "\n" + SAFETY_INSTRUCTIONS,
           input: JSON.stringify(
-            spec?.modelPayload ? spec.modelPayload(payload) : payload,
+            spec?.modelPayload
+              ? spec.modelPayload(payload)
+              : workoutModelPayload(payload),
           ),
           store: false,
           reasoning: { effort: "minimal" },
@@ -331,6 +359,14 @@ export function createHandler({
           {
             error:
               "AI guidance did not contain valid set targets. Please retry.",
+          },
+          502,
+        );
+      if (!safeOutput(result))
+        return reply(
+          {
+            error:
+              "The AI response failed safety checks. No changes were made; please try again with training-only notes.",
           },
           502,
         );

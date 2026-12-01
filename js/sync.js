@@ -24,6 +24,7 @@ export function cloudDocument(state) {
     customRoutines: copy(state.customRoutines || []),
     customExercises: copy(state.customExercises || []),
     measurements: copy(state.measurements || []),
+    exerciseSettings: copy(state.exerciseSettings || []),
     revision: 0,
     drafts: {},
   };
@@ -36,6 +37,7 @@ const collections = {
   customRoutines: "id",
   customExercises: "id",
   measurements: "id",
+  exerciseSettings: "id",
 };
 export function mergeDocuments(base, local, remote, prefer) {
   const conflicts = [];

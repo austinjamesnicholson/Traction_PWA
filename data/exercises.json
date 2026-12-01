@@ -13,7 +13,7 @@
     "type": "Pull",
     "majorMuscle": "Rear Delts",
     "minorMuscle": "",
-    "setupNotes": "Cable Height"
+    "setupNotes": ""
   },
   {
     "id": "assisted_pull_up",
@@ -45,7 +45,7 @@
     "type": "Push",
     "majorMuscle": "Pecs",
     "minorMuscle": "Front Delts",
-    "setupNotes": "Seat just above 5"
+    "setupNotes": ""
   },
   {
     "id": "barbell_overhead_press",
@@ -125,7 +125,7 @@
     "type": "Pull",
     "majorMuscle": "Rhomboids",
     "minorMuscle": " ",
-    "setupNotes": "Seat height: 4"
+    "setupNotes": ""
   },
   {
     "id": "close_grip_pulldowns",
@@ -141,7 +141,7 @@
     "type": "Push",
     "majorMuscle": "Pecs",
     "minorMuscle": " ",
-    "setupNotes": "Safety bars for the squat rack at level 13"
+    "setupNotes": ""
   },
   {
     "id": "dumbbell_bench_press",
@@ -173,7 +173,7 @@
     "type": "Push",
     "majorMuscle": "Pecs",
     "minorMuscle": "Front Delts",
-    "setupNotes": "Bench at 30deg"
+    "setupNotes": ""
   },
   {
     "id": "dumbbell_lateral_raises",
@@ -285,7 +285,7 @@
     "type": "Legs",
     "majorMuscle": "Hamstrings",
     "minorMuscle": "",
-    "setupNotes": "Ankle pos: L\nROM: 4\nSeat: just behind 4"
+    "setupNotes": ""
   },
   {
     "id": "leg_extension",
@@ -309,7 +309,7 @@
     "type": "Legs",
     "majorMuscle": "Quads",
     "minorMuscle": "",
-    "setupNotes": "Regular Sliding Leg Press Machine\nFeet shoulder width, toes slightly out."
+    "setupNotes": ""
   },
   {
     "id": "lying_machine_hamstring_curl",
@@ -341,7 +341,7 @@
     "type": "Legs",
     "majorMuscle": "Calves",
     "minorMuscle": "",
-    "setupNotes": "Machine height 3"
+    "setupNotes": ""
   },
   {
     "id": "overhead_tricep_extension",
@@ -357,7 +357,7 @@
     "type": "Push",
     "majorMuscle": "Pecs",
     "minorMuscle": "",
-    "setupNotes": "Seat setting just below 4"
+    "setupNotes": ""
   },
   {
     "id": "plank",
@@ -469,7 +469,7 @@
     "type": "Push",
     "majorMuscle": "Triceps",
     "minorMuscle": "",
-    "setupNotes": "Curl Bar Attachment"
+    "setupNotes": ""
   },
   {
     "id": "tricep_pushdown",

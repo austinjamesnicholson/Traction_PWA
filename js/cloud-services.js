@@ -19,18 +19,16 @@ export function cloudServices({ client, owner }) {
       if (!message.trim() || message.length > 4000)
         throw Error("Write feedback under 4,000 characters.");
       await read(
-        c
-          .from("traction_feedback")
-          .upsert(
-            {
-              id,
-              user_id,
-              message: message.trim(),
-              page: page.slice(0, 100),
-              client_version: "pwa-v12",
-            },
-            { onConflict: "id", ignoreDuplicates: true },
-          ),
+        c.from("traction_feedback").upsert(
+          {
+            id,
+            user_id,
+            message: message.trim(),
+            page: page.slice(0, 100),
+            client_version: "pwa-v12",
+          },
+          { onConflict: "id", ignoreDuplicates: true },
+        ),
       );
       if (owner() !== user_id)
         throw Error("Your account changed. Reopen feedback.");
@@ -40,17 +38,15 @@ export function cloudServices({ client, owner }) {
       if (!e.name?.trim() || e.name.length > 120)
         throw Error("Enter an exercise name under 120 characters.");
       await read(
-        c
-          .from("traction_exercise_requests")
-          .insert({
-            user_id,
-            name: e.name.trim(),
-            primary_muscles: e.majorMuscle || "",
-            secondary_muscles: e.minorMuscle || "",
-            movement_type: e.type || "",
-            equipment: e.equipment || "",
-            notes: e.setupNotes || "",
-          }),
+        c.from("traction_exercise_requests").insert({
+          user_id,
+          name: e.name.trim(),
+          primary_muscles: e.majorMuscle || "",
+          secondary_muscles: e.minorMuscle || "",
+          movement_type: e.type || "",
+          equipment: e.equipment || "",
+          notes: e.description || "",
+        }),
       );
       if (owner() !== user_id)
         throw Error("Your account changed. Reopen Exercises.");

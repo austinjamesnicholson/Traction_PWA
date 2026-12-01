@@ -1,3 +1,11 @@
+# Private setup notes and AI text defenses
+
+- Setup notes are now per-exercise records in the private journal, merged by exercise across devices. Editable on exercise History and workout logs. Original hard-coded defaults were cleared; shared-library settings are never used as personal notes. Existing notes on private custom exercises remain available, including an explicit empty override to clear them.
+- Library request descriptions are separate from private setup fields. Shared downloads store their general description separately. Requests and both AI payloads exclude private machine settings.
+- Cleared exactly the 10 imported personal settings from traction_master_exercises, matching original name/text pairs; retained all 66 exercise rows. Verified zero shared notes remain. No account journals were modified.
+- 101 tests pass. New coverage includes private/account-isolated notes, per-exercise merge/conflict behavior, request/AI exclusions, instruction overrides, role spoofing, zero-width obfuscation, secret patterns, encoded-command requests, exfiltration, unsafe output, unknown input fields, and ordinary training notes. Existing auth/quota/shape/equipment validation remains intact.
+- Offline cache v13 contains all 54 shell assets. Both functions use common input/output checks and trusted prompt boundaries, without model tools or automatic writes. These reduce risk and do not establish complete prompt-injection prevention. Provider-level adversarial model testing and physical-device UI checks remain unverified.
+
 # Profile history, AI routines, exercise creation, and tester feedback
 
 - 95 automated tests pass: legacy journal compatibility; timestamped BMI/height/weight and backdated check-ins; DOB age; greetings; personal exercise use in routines and backups; multi-device measurement merges; secondary AI prompt, quota/auth, equipment restrictions, unknown exercise rejection, account-switch protection, and atomic draft replacement.

@@ -1,4 +1,5 @@
 import { heading, esc, empty } from "../ui.js";
+import { setupNotesEditor, bindSetupNotes } from "./setup-notes.js";
 import { charts } from "../charts.js";
 export function library(ctx, name, { embedded = false } = {}) {
   if (name) {
@@ -11,7 +12,7 @@ export function library(ctx, name, { embedded = false } = {}) {
         `${exercise.majorMuscle}${exercise.minorMuscle ? " · " + exercise.minorMuscle : ""}`,
         `<a class="secondary" href="#history/exercises">All exercises</a>`,
       ) +
-      `<section class="card"><h2>Setup notes</h2><p>${esc(exercise.setupNotes) || "No setup notes for this exercise."}</p></section>` +
+      setupNotesEditor(ctx, name) +
       charts(ctx.store.state.sets.filter((s) => s.exerciseName === name))
     );
   }
@@ -42,7 +43,10 @@ export function library(ctx, name, { embedded = false } = {}) {
   );
 }
 export function bindLibrary(ctx, name) {
-  if (name) return;
+  if (name) {
+    bindSetupNotes(ctx, name);
+    return;
+  }
   const render = () => {
     const query = document
         .querySelector("#exercise-search")

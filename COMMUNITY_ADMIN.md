@@ -8,7 +8,7 @@ Open `traction_feedback`, filter `status` to `new`, and read `message` and `page
 
 ## Exercise requests
 
-Open `traction_exercise_requests`. A request may contain just a name. Complete its primary muscles, movement type, equipment, secondary muscles, and notes. `admin_notes` is visible to the person who submitted the request. Use `declined` for a request you do not want to publish.
+Open `traction_exercise_requests`. A request may contain just a name. Complete its primary muscles, movement type, equipment, secondary muscles, and the general description in `notes`. Never publish personal seat heights, pin positions, or other user-specific machine setup. `admin_notes` is visible to the person who submitted the request. Use `declined` for a request you do not want to publish.
 
 To publish a completed request, open SQL Editor and run this with the request's actual ID:
 

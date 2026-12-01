@@ -45,6 +45,7 @@ The original circuit and cardio features were placeholders. Individual exercise 
 - **Profile:** first/last name, date of birth, calculated age, gender, and timestamped height/weight check-ins. Save a changed height/weight or tap **Log measurement** to add a point to the weight and BMI history. Measurement time can be backdated. Saving an older measurement keeps the latest check-in as your current body metrics. Legacy metrics are not assigned invented historical dates.
 - **Overview:** greetings vary by local time and use the first name when available.
 - **Header:** an active-workout link stays visible on every page. The speech-bubble button opens feedback; failed submissions keep an account-separated draft on the device. Sign in to send it.
+- **Private machine setup:** open an exercise in History or an active workout, expand **Your machine setup**, and save your seat, pin, or bench settings. These notes belong to the current journal/account and are excluded from library requests and AI prompts.
 - **Personal exercises:** open **History > By exercise > Add or request an exercise**. Complete the fields to save an exercise privately, or submit an incomplete addition request for admin review. Personal exercises work in routines, logs, charts, backups, and account sync. [Admin review instructions](COMMUNITY_ADMIN.md).
 
 ## Build a routine

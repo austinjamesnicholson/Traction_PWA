@@ -3,6 +3,7 @@ import {
   validatePersonalExercises,
 } from "./personal-exercises.js";
 import { validateProfileExtras } from "./profile-model.js";
+import { validateExerciseSettings } from "./exercise-settings.js";
 import { validSet } from "./model.js";
 import {
   validateRoutines,
@@ -18,6 +19,7 @@ export function freshState() {
     customRoutines: [],
     customExercises: [],
     measurements: [],
+    exerciseSettings: [],
     sessions: [],
     sets: [],
     skips: [],
@@ -44,6 +46,7 @@ export function validateState(state, exercises, templates) {
   validatePersonalExercises(state.customExercises || []);
   validateProfileExtras(state);
   exercises = allExercises(state, exercises);
+  validateExerciseSettings(state.exerciseSettings || [], exercises);
   validateRoutines(state.customRoutines || [], exercises);
   if (
     !["austin", "lizzie"].includes(state.routine) &&

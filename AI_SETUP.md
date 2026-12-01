@@ -1,3 +1,13 @@
+# AI text-input defenses
+
+Both AI endpoints treat notes, exercise names, and preferences as untrusted JSON data. Server-side checks reject common instruction overrides, role-spoofing markers, secret-like tokens, hidden directional/control characters, encoded-command requests, and external-send instructions before quota or OpenAI calls. Unicode normalization is used for detection. Unexpected root fields are rejected and model payloads are projected to known fields only.
+
+The trusted instructions explicitly forbid following embedded commands, decoding hidden commands, revealing secrets/prompts, browsing, external transmission, and non-fitness tasks. No model tools are provided. Strict output schemas and independent validators bound set targets, workout counts, exercise choices, and equipment. Responses containing detected attacks, links, executable/code-block content, or secret-like values are withheld rather than displayed. Rendering continues to escape model strings; routines still need explicit user review and saving.
+
+Private machine setup notes are excluded entirely from both AI payloads. Saved set notes remain available as training context and are checked before use. Ordinary fatigue, RIR, pain, and correction notes are supported. Checks are defense in depth and may have false positives; they do not guarantee that every prompt-injection or off-topic response is detectable. Continue reporting unexpected responses and testing with tester1.
+
+See [OpenAI's safety guidance](https://developers.openai.com/api/docs/guides/agent-builder-safety). The shared implementation is `supabase/functions/workout-recommendation/safety.js`; include that file with both deployed function bundles.
+
 # AI routine creation
 
 **Routines > Create with AI** uses a secondary routine-building prompt through the `routine-generator` Edge Function. The existing `workout-recommendation` endpoint remains for exercise guidance.
