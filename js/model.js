@@ -129,6 +129,8 @@ export function replaceBlock(state, session, block, name) {
   });
 }
 export function skipBlock(state, session, block, note) {
+  if (typeof note !== "string" || note.length > 2000)
+    throw Error("Skip notes must be 2,000 characters or fewer.");
   state.replacements = state.replacements.filter(
     (r) => r.sessionID !== session.sessionID || r.templateItemID !== block.id,
   );

@@ -38,3 +38,5 @@ Live checks exercised authenticated save/read/update, cross-account read/update 
 Automated tests cover auth adapter contracts and simulated two-device behavior. After configuring email URLs, create your account, confirm the email, sign in on two devices, save a workout, and confirm it appears on the other device. Then test offline save/reconnect, sign-out, and password reset.
 
 Feedback, pending exercise requests, and the shared exercise catalog use the additive `supabase/community-schema.sql` setup, already applied to the hosted project. See [COMMUNITY_ADMIN.md](COMMUNITY_ADMIN.md) for access rules and review/publishing instructions. Profile measurements and personal exercises sync inside the existing private journal with per-record merge handling.
+
+The AI burst/cooldown upgrade is in `supabase/ai-request-limits.sql` (apply after `ai-schema.sql`), and journal field limits are in `supabase/text-limits.sql` (apply after `schema.sql`). Both are already deployed. Existing journal data was checked for compatibility before adding the text constraint.

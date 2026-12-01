@@ -1,5 +1,6 @@
 import { createRoutine, addExercise, validateRoutines } from "./routines.js";
-import { equipmentFor } from "./personal-exercises.js";
+import { assertText } from "./text-limits.js";
+import { equipmentFor, EQUIPMENT } from "./personal-exercises.js";
 export const GOALS = [
   "Build muscle",
   "Lose weight",
@@ -9,17 +10,21 @@ export const GOALS = [
   "Build consistency",
 ];
 export function routinePayload(preferences, exercises) {
+  const mode = preferences.equipment || "Commercial gym";
+  const available =
+    mode === "Commercial gym"
+      ? [...EQUIPMENT]
+      : mode === "Bodyweight only"
+        ? ["Bodyweight"]
+        : preferences.availableEquipment || [];
+  const extra = String(preferences.anythingElse || "").trim();
+  assertText(extra, 2000, "Additional preferences");
   return {
     frequency: Number(preferences.frequency),
     goals: preferences.goals || [],
-    equipment: preferences.equipment || "Commercial gym",
-    availableEquipment: preferences.availableEquipment || [
-      "Bodyweight",
-      "Dumbbells",
-    ],
-    anythingElse: String(preferences.anythingElse || "")
-      .trim()
-      .slice(0, 2000),
+    equipment: mode,
+    availableEquipment: available,
+    anythingElse: extra,
     catalog: exercises.map((e) => ({
       name: e.name,
       type: e.type,

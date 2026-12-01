@@ -1,3 +1,11 @@
+# Commercial gym normalization, AI cooldown, and text caps
+
+- Corrected stale hidden home-equipment defaults: Commercial gym sends the full equipment list in browser and server model payloads. Bodyweight stays bodyweight-only; Home gym retains the selected equipment. Regression checks inspect the actual model input.
+- Added a 15-second per-account cooldown alongside the existing 20/hour allowance. A row lock serializes quota decisions across concurrent requests; both AI endpoints and the legacy RPC share the counter. HTTP 429 includes retry timing. Existing hourly counts are preserved.
+- Added application and database limits for note/preference fields (2,000), feedback/arbitrary journal text (4,000), profile names (80), and exercise properties. Existing table constraints still protect feedback/requests/master rows. All existing journal text was checked before applying the new database constraint; the largest field was 405 characters.
+- 105 tests pass. Live rolled-back tester1 tests verified cooldown, old endpoint parity, hourly denial, hour reset, counter privacy, and text-boundary enforcement. No persisted journal or quota test changes remain. Both functions are deployed; offline cache v14 includes 55 shell assets.
+- Authenticated real-model generation and physical iPhone UI checks remain unverified; model-payload normalization and quota/error behavior have automated coverage.
+
 # Private setup notes and AI text defenses
 
 - Setup notes are now per-exercise records in the private journal, merged by exercise across devices. Editable on exercise History and workout logs. Original hard-coded defaults were cleared; shared-library settings are never used as personal notes. Existing notes on private custom exercises remain available, including an explicit empty override to clear them.

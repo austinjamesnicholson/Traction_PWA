@@ -166,3 +166,30 @@ test("routine free text and catalog names cannot override AI instructions or add
   });
   assert.equal((await f.handle(f.request())).status, 502);
 });
+
+test("commercial gym ignores stale hidden home selections while home and bodyweight stay restricted", async () => {
+  const request = {
+    ...p,
+    equipment: "Commercial gym",
+    availableEquipment: ["Bodyweight", "Dumbbells"],
+  };
+  const f = fixture();
+  assert.equal((await f.handle(f.request(request))).status, 200);
+  const actual = JSON.parse(JSON.parse(f.calls[2].request.body).input);
+  assert.ok(actual.availableEquipment.includes("Barbell"));
+  assert.ok(actual.availableEquipment.includes("Stack & pin machine"));
+  assert.equal(actual.catalog.length, 2);
+  assert.deepEqual(
+    spec.modelPayload({ ...request, equipment: "Bodyweight only" })
+      .availableEquipment,
+    ["Bodyweight"],
+  );
+  assert.deepEqual(
+    spec.modelPayload({
+      ...request,
+      equipment: "Home gym",
+      availableEquipment: ["Bodyweight"],
+    }).availableEquipment,
+    ["Bodyweight"],
+  );
+});

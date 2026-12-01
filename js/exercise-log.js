@@ -1,3 +1,4 @@
+import { assertText } from "./text-limits.js";
 import { uid, validSet, sessionSets } from "./model.js";
 // A separate creation time for each row prevents batch saves from acquiring
 // identical timestamps and changing order after cloud merges.
@@ -28,6 +29,7 @@ export function newDraft(rows = [], saved = [], clock = Date.now()) {
   )[0];
 }
 export function commitExerciseSets(state, sessionID, exerciseName, rows) {
+  rows.forEach((r) => assertText(r.notes, 2000, "Set notes"));
   if (rows.some((r) => !validSet(r.weight, r.reps)))
     throw new Error(
       "Enter a valid weight and whole-number rep count for every set.",

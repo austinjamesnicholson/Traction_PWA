@@ -13,7 +13,7 @@ export function account(ctx, { embedded = false } = {}) {
         "Choose a new password.",
         "Use a strong password for your Traction account.",
       ) +
-      `<section class="card narrow"><form id="password-form"><label>New password<input type="password" name="password" autocomplete="new-password" minlength="8" required></label><label>Confirm password<input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label><button class="primary">Save new password</button><p id="auth-message" role="status"></p></form></section>`
+      `<section class="card narrow"><form id="password-form"><label>New password<input type="password" maxlength="256" name="password" autocomplete="new-password" minlength="8" required></label><label>Confirm password<input type="password" maxlength="256" name="confirm" autocomplete="new-password" minlength="8" required></label><button class="primary">Save new password</button><p id="auth-message" role="status"></p></form></section>`
     );
   if (user)
     return (
@@ -30,7 +30,7 @@ export function account(ctx, { embedded = false } = {}) {
       "Train here. Pick up anywhere.",
       "Sign in to save your journal online and use it on your phone and computer.",
     ) +
-    `<section class="card narrow"><div class="account-tabs"><button class="secondary" data-auth-mode="signin" aria-pressed="true">Sign in</button><button class="quiet" data-auth-mode="signup" aria-pressed="false">Create account</button></div><form id="auth-form"><label>Email<input type="email" name="email" autocomplete="email" required></label><label id="password-label">Password<input type="password" name="password" autocomplete="current-password" required minlength="8"></label><button class="primary" id="auth-submit">Sign in</button><button type="button" class="quiet" id="forgot-password">Forgot password?</button><p id="auth-message" role="status" aria-live="polite"></p></form><p class="fine-print">Your cloud account starts with its own journal. Device-only workouts are kept separate. To copy them, export a backup before signing in, then import it into your account in Settings.</p><p class="warning">${cloud.status.state === "error" ? esc(cloud.status.message) : ""}</p></section>`
+    `<section class="card narrow"><div class="account-tabs"><button class="secondary" data-auth-mode="signin" aria-pressed="true">Sign in</button><button class="quiet" data-auth-mode="signup" aria-pressed="false">Create account</button></div><form id="auth-form"><label>Email<input type="email" maxlength="254" name="email" autocomplete="email" required></label><label id="password-label">Password<input type="password" maxlength="256" name="password" autocomplete="current-password" required minlength="8"></label><button class="primary" id="auth-submit">Sign in</button><button type="button" class="quiet" id="forgot-password">Forgot password?</button><p id="auth-message" role="status" aria-live="polite"></p></form><p class="fine-print">Your cloud account starts with its own journal. Device-only workouts are kept separate. To copy them, export a backup before signing in, then import it into your account in Settings.</p><p class="warning">${cloud.status.state === "error" ? esc(cloud.status.message) : ""}</p></section>`
   );
 }
 export function bindAccount(ctx) {

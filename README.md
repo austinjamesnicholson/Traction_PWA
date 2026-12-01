@@ -40,6 +40,14 @@ Signing out opens your separate device-only journal. Account caches, including p
 
 The original circuit and cardio features were placeholders. Individual exercise logging inside circuit blocks is available, but not automatic circuit rotation, GPS, watch/HealthKit integration, or cardio distance entry. See [REVIEW.md](REVIEW.md).
 
+## AI access and text limits
+
+Both AI features share **20 requests per signed-in account per hour**, with **at least 15 seconds between requests**. The server enforces this across devices and returns a wait time when a request is too soon.
+
+Free-text limits are generous but bounded: training/setup/skip notes, exercise descriptions, and AI preferences allow 2,000 characters; feedback allows 4,000; names allow 80 (exercise names 120); muscle fields allow 160. Journal/API validation enforces these in addition to form controls. Password and email fields are also bounded in the browser/client. No arbitrary journal text string may exceed 4,000 characters, and the existing whole-journal/prompt size limits remain in place.
+
+Commercial-gym AI requests advertise full access to machines, cables, dumbbells, and barbells. Only Home gym uses the home-equipment checkboxes. Hidden home choices cannot restrict a commercial-gym request.
+
 ## New profile and tester features
 
 - **Profile:** first/last name, date of birth, calculated age, gender, and timestamped height/weight check-ins. Save a changed height/weight or tap **Log measurement** to add a point to the weight and BMI history. Measurement time can be backdated. Saving an older measurement keeps the latest check-in as your current body metrics. Legacy metrics are not assigned invented historical dates.

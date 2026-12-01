@@ -22,6 +22,6 @@ In the app, users open **History > By exercise > Add or request an exercise > Re
 
 ## Setup
 
-Existing projects apply `supabase/community-schema.sql` once. It has already been applied to the hosted Traction_PWA project. A fresh project applies `schema.sql`, `ai-schema.sql`, and `community-schema.sql`. Routines are included in the current base schema; `routine-schema.sql` is for older installations only.
+Existing projects apply `supabase/community-schema.sql` once. It has already been applied to the hosted Traction_PWA project. A fresh project applies `schema.sql`, `ai-schema.sql`, `ai-request-limits.sql`, `text-limits.sql`, and `community-schema.sql`. Routines are included in the current base schema; `routine-schema.sql` is for older installations only.
 
 Any live test records must be associated with `tester1`. Automated tests use in-memory fixtures. The new access rules were tested with tester1 in a rolled-back transaction, leaving no test feedback or requests behind.

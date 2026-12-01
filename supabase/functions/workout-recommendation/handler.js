@@ -193,10 +193,14 @@ export function createHandler({
     };
     if (!origin || ORIGINS.has(origin))
       cors["Access-Control-Allow-Origin"] = origin || PRODUCTION_ORIGIN;
-    const reply = (body, status = 200) =>
+    const reply = (body, status = 200, extraHeaders = {}) =>
       new Response(JSON.stringify(body), {
         status,
-        headers: { ...cors, "Content-Type": "application/json" },
+        headers: {
+          ...cors,
+          ...extraHeaders,
+          "Content-Type": "application/json",
+        },
       });
     if (origin && !ORIGINS.has(origin))
       return reply(
@@ -273,7 +277,7 @@ export function createHandler({
           503,
         );
       const quota = await send(
-        base + "/rest/v1/rpc/consume_ai_recommendation_quota",
+        base + "/rest/v1/rpc/consume_ai_request_allowance",
         {
           method: "POST",
           headers,
@@ -288,14 +292,23 @@ export function createHandler({
           },
           503,
         );
-      if ((await quota.json()) !== true)
+      const allowance = await quota.json();
+      if (!(allowance === true || allowance?.allowed === true)) {
+        const seconds = Number.isInteger(allowance?.retryAfterSeconds)
+          ? Math.max(1, Math.min(3600, allowance.retryAfterSeconds))
+          : 60;
         return reply(
           {
             error:
-              "You have reached 20 AI requests this hour. Please try again later.",
+              allowance?.reason === "cooldown"
+                ? `Please wait ${seconds} seconds before another AI request.`
+                : "AI is limited to 20 requests per account per hour. Please try again later.",
+            retryAfterSeconds: seconds,
           },
           429,
+          { "Retry-After": String(seconds) },
         );
+      }
       const response = await send("https://api.openai.com/v1/responses", {
         method: "POST",
         headers: {

@@ -39,8 +39,8 @@ function fixture(options = {}) {
           { id: "user", is_anonymous: options.anonymous || false },
           { status: options.authStatus || 200 },
         );
-      if (url.endsWith("/consume_ai_recommendation_quota"))
-        return Response.json(options.quota !== false);
+      if (url.endsWith("/consume_ai_request_allowance"))
+        return Response.json(options.allowance || options.quota !== false);
       return Response.json(
         {
           status: "completed",
@@ -216,5 +216,26 @@ test("ordinary training notes remain usable; arbitrary fields are rejected and u
     const response = await f.handle(f.request());
     assert.equal(response.status, 502);
     assert.ok(!(await response.text()).includes(summary));
+  }
+});
+
+test("AI rate denials return Retry-After and do not reach the provider", async () => {
+  for (const reason of ["cooldown", "hourly"]) {
+    const f = fixture({
+      allowance: {
+        allowed: false,
+        reason,
+        retryAfterSeconds: reason === "cooldown" ? 15 : 1200,
+      },
+    });
+    const response = await f.handle(f.request());
+    assert.equal(response.status, 429);
+    assert.equal(
+      response.headers.get("Retry-After"),
+      reason === "cooldown" ? "15" : "1200",
+    );
+    assert.equal(f.calls.length, 2);
+    const body = await response.json();
+    assert.ok(body.retryAfterSeconds > 0);
   }
 });

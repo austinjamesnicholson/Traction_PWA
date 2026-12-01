@@ -1,4 +1,5 @@
 import { cloudServices } from "./cloud-services.js";
+import { assertText } from "./text-limits.js";
 import { config } from "./config.js";
 import { createJournalSync } from "./sync.js";
 export function createCloud({
@@ -149,6 +150,8 @@ export function createCloud({
       });
     },
     async signIn(email, password) {
+      assertText(email, 254, "Email");
+      assertText(password, 256, "Password");
       ensure();
       const data = await result(
         client.auth.signInWithPassword({ email, password }),
@@ -158,6 +161,8 @@ export function createCloud({
       await engine.sync();
     },
     async signUp(email, password) {
+      assertText(email, 254, "Email");
+      assertText(password, 256, "Password");
       ensure();
       const data = await result(
         client.auth.signUp({
@@ -173,12 +178,14 @@ export function createCloud({
       return Boolean(data.session);
     },
     async resetPassword(email) {
+      assertText(email, 254, "Email");
       ensure();
       await result(
         client.auth.resetPasswordForEmail(email, { redirectTo: redirectTo() }),
       );
     },
     async updatePassword(password) {
+      assertText(password, 256, "Password");
       ensure();
       if (!recovery)
         throw new Error("Open the password reset link from your email first.");

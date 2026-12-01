@@ -1,3 +1,13 @@
+# Per-account AI request limits and gym equipment
+
+The hourly allowance is shared between routine creation and exercise guidance. It remains 20 requests per account per hour; a new 15-second minimum gap prevents rapid prompts. Quota rows are locked while checked/updated, so concurrent calls and different devices use the same allowance. Both the new JSON allowance RPC and the legacy boolean RPC consume the same counter. Clients cannot read or reset it. Denials return HTTP 429, Retry-After, and retryAfterSeconds in JSON. Failed provider calls can still consume an accepted allowance.
+
+`supabase/ai-request-limits.sql` upgrades the existing quota schema without resetting hourly counts. Fresh installations apply `ai-schema.sql` then `ai-request-limits.sql`. Both have already been applied to the hosted project.
+
+Commercial-gym requests are normalized in both browser and server to include all equipment categories; Bodyweight only is normalized to bodyweight. Home gym alone honors selected home equipment. This fixes stale hidden home defaults contradicting the selected gym type in the model input.
+
+AI preferences and notes are capped at 2,000 characters. The server rejects oversized text/payloads even if form limits are bypassed. Account journal text caps are applied by `supabase/text-limits.sql`; community tables already enforce their own column limits.
+
 # AI text-input defenses
 
 Both AI endpoints treat notes, exercise names, and preferences as untrusted JSON data. Server-side checks reject common instruction overrides, role-spoofing markers, secret-like tokens, hidden directional/control characters, encoded-command requests, and external-send instructions before quota or OpenAI calls. Unicode normalization is used for detection. Unexpected root fields are rejected and model payloads are projected to known fields only.

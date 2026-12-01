@@ -1,3 +1,4 @@
+import { assertText } from "./text-limits.js";
 export function cloudServices({ client, owner }) {
   const connection = () => {
     const c = client(),
@@ -34,6 +35,10 @@ export function cloudServices({ client, owner }) {
         throw Error("Your account changed. Reopen feedback.");
     },
     async submitExerciseRequest(e) {
+      assertText(e.description || "", 2000, "Exercise description");
+      assertText(e.majorMuscle || "", 160, "Primary muscles");
+      assertText(e.minorMuscle || "", 160, "Secondary muscles");
+      assertText(e.equipment || "", 80, "Equipment");
       const { c, id: user_id } = connection();
       if (!e.name?.trim() || e.name.length > 120)
         throw Error("Enter an exercise name under 120 characters.");

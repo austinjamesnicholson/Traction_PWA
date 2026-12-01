@@ -4,6 +4,7 @@ import {
 } from "./personal-exercises.js";
 import { validateProfileExtras } from "./profile-model.js";
 import { validateExerciseSettings } from "./exercise-settings.js";
+import { validateJournalText } from "./text-limits.js";
 import { validSet } from "./model.js";
 import {
   validateRoutines,
@@ -134,6 +135,7 @@ export function validateState(state, exercises, templates) {
     if (!session.endedAt && !sessionTemplate(session, templates))
       throw new Error("Backup has an active workout with an unknown template.");
   }
+  validateJournalText(state);
   return state;
 }
 export function createStore(storage, exercises, templates) {
