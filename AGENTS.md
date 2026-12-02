@@ -6,3 +6,5 @@
 - Automated tests may use isolated in-memory fixtures. They must not contact the live database or create real accounts.
 
 - Avoid horizontal scrolling throughout the app. Prefer wrapping or shrinking responsive layouts. In the routine builder, Add option must stay beside selected exercises at every screen width.
+
+- Whenever AI prompt instructions, safety instructions, request settings, payload context, or response schemas change, run `npm run prompts` and commit the updated text examples in `docs/ai-prompts/`. `npm run check` rejects stale examples.

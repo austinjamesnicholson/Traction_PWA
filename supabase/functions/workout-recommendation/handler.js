@@ -316,26 +316,13 @@ export function createHandler({
           "Content-Type": "application/json",
         },
         signal: AbortSignal.timeout(spec ? 70000 : 40000),
-        body: JSON.stringify({
-          model: getEnv("OPENAI_MODEL") || "gpt-5-mini",
-          instructions: (spec?.PROMPT || PROMPT) + "\n" + SAFETY_INSTRUCTIONS,
-          input: JSON.stringify(
-            spec?.modelPayload
-              ? spec.modelPayload(payload)
-              : workoutModelPayload(payload),
+        body: JSON.stringify(
+          buildModelRequest(
+            payload,
+            spec,
+            getEnv("OPENAI_MODEL") || "gpt-5-mini",
           ),
-          store: false,
-          reasoning: { effort: "minimal" },
-          text: {
-            format: {
-              type: "json_schema",
-              name: "workout_recommendation",
-              strict: true,
-              schema: spec?.schema ? spec.schema(payload) : schema,
-            },
-          },
-          max_output_tokens: spec ? 7000 : 2400,
-        }),
+        ),
       });
       if (!response.ok)
         return reply(
@@ -395,5 +382,28 @@ export function createHandler({
         503,
       );
     }
+  };
+}
+
+export function buildModelRequest(payload, spec = null, model = "gpt-5-mini") {
+  return {
+    model: model,
+    instructions: (spec?.PROMPT || PROMPT) + "\n" + SAFETY_INSTRUCTIONS,
+    input: JSON.stringify(
+      spec?.modelPayload
+        ? spec.modelPayload(payload)
+        : workoutModelPayload(payload),
+    ),
+    store: false,
+    reasoning: { effort: "minimal" },
+    text: {
+      format: {
+        type: "json_schema",
+        name: "workout_recommendation",
+        strict: true,
+        schema: spec?.schema ? spec.schema(payload) : schema,
+      },
+    },
+    max_output_tokens: spec ? 7000 : 2400,
   };
 }

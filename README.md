@@ -108,3 +108,9 @@ The GitHub Actions workflow runs checks when main changes and respects the exist
 - tests/: workout, account, sync, and offline checks.
 
 After changing app files, increment the cache version in sw.js and include new runtime files in its asset list. See [CLOUD_SETUP.md](CLOUD_SETUP.md) and [VALIDATION.md](VALIDATION.md).
+
+### Exercise preferences and AI prompt examples
+
+In History > By exercise, tap Favorite or Avoid on an exercise card or detail page. Tap the active choice again to return to neutral. Choices are private journal settings and sync with the signed-in account. AI routine drafts favor suitable favorites and exclude avoided exercises; manual routines are unchanged. A compact summary of up to 40 recently performed exercises is included without raw workout notes or machine setup notes.
+
+Readable, generated prompt packages are in `docs/ai-prompts/routine-generation.txt` and `docs/ai-prompts/workout-recommendation.txt`. User data is represented by placeholders. Run `npm run prompts` after changing the prompt package; tests and `npm run check` reject outdated documents.

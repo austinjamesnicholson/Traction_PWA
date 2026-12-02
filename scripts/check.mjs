@@ -1,3 +1,5 @@
+import { syncPromptExamples } from "./prompt-examples.mjs";
+await syncPromptExamples(true);
 import { readFile, readdir, access } from "node:fs/promises";
 import { resolve, relative } from "node:path";
 import { execFileSync } from "node:child_process";

@@ -43,7 +43,23 @@ export function validateExerciseSettings(rows = [], exercises) {
       !exercises.some((e) => e.name === r.exerciseName) ||
       typeof r.setupNotes !== "string" ||
       r.setupNotes.length > 2000 ||
+      (r.preference != null &&
+        !["neutral", "favorite", "dislike"].includes(r.preference)) ||
       !Number.isFinite(Date.parse(r.updatedAt))
     )
       throw Error("Invalid private setup notes.");
+}
+
+export function exercisePreference(state, name) {
+  return (
+    (state.exerciseSettings || []).find((e) => e.exerciseName === name)
+      ?.preference || "neutral"
+  );
+}
+export function saveExercisePreference(state, name, preference) {
+  if (!["neutral", "favorite", "dislike"].includes(preference))
+    throw Error("Invalid exercise preference.");
+  saveSetupNotes(state, name, setupNotesFor(state, name));
+  state.exerciseSettings.find((e) => e.exerciseName === name).preference =
+    preference;
 }

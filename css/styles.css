@@ -1890,3 +1890,21 @@ img.brand-mark {
     margin-right: auto;
   }
 }
+
+.exercise-preferences {
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+.exercise-preferences button {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.8rem;
+}
+.exercise-preferences [aria-pressed="true"] {
+  background: var(--accent, #86adff);
+  color: #0d1624;
+}
+.exercise-card > a {
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}

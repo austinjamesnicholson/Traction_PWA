@@ -1,5 +1,5 @@
 // Increment the version after changing app-shell files.
-const CACHE = "traction-shell-v14";
+const CACHE = "traction-shell-v15";
 const ASSETS = [
   "./",
   "./index.html",

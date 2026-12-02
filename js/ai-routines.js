@@ -1,3 +1,4 @@
+import { exercisePreference } from "./exercise-settings.js";
 import { createRoutine, addExercise, validateRoutines } from "./routines.js";
 import { assertText } from "./text-limits.js";
 import { equipmentFor, EQUIPMENT } from "./personal-exercises.js";
@@ -9,7 +10,7 @@ export const GOALS = [
   "General fitness",
   "Build consistency",
 ];
-export function routinePayload(preferences, exercises) {
+export function routinePayload(preferences, exercises, state = {}) {
   const mode = preferences.equipment || "Commercial gym";
   const available =
     mode === "Commercial gym"
@@ -25,8 +26,26 @@ export function routinePayload(preferences, exercises) {
     equipment: mode,
     availableEquipment: available,
     anythingElse: extra,
+    history: exercises
+      .map((e) => {
+        const sets = (state.sets || [])
+          .filter((s) => s.exerciseName === e.name)
+          .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+        return sets.length
+          ? {
+              exerciseName: e.name,
+              sessions: new Set(sets.map((s) => s.sessionID)).size,
+              savedSets: sets.length,
+              lastPerformed: sets[0].timestamp,
+            }
+          : null;
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.lastPerformed.localeCompare(a.lastPerformed))
+      .slice(0, 40),
     catalog: exercises.map((e) => ({
       name: e.name,
+      preference: exercisePreference(state, e.name),
       type: e.type,
       majorMuscle: e.majorMuscle,
       equipment: equipmentFor(e),

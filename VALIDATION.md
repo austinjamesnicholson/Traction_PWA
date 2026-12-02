@@ -1,3 +1,10 @@
+## Exercise preferences and prompt examples (2026-12-01)
+
+- Added account-private favorite/avoid controls to compact exercise cards and details using the existing synchronized exercise settings collection; setup-note edits preserve preference choices.
+- AI routine requests include bounded exercise history summaries and preferences, with avoided exercises removed from both the model catalog and the strict output enum and rejected by result validation.
+- Prompt examples are generated from the actual production package builder, redact user data, and are checked for drift by automated checks.
+- `npm test`: 108 passing tests. `npm run check`: passed, including generated prompt consistency and 55 offline assets. Local automated verification covers preference persistence/merge, private-note exclusion, history bounds, malformed preferences, avoidance enforcement, and prompt-document consistency. No live user data was modified. Physical iPhone interaction and an authenticated live model generation were not exercised in this update.
+
 # Commercial gym normalization, AI cooldown, and text caps
 
 - Corrected stale hidden home-equipment defaults: Commercial gym sends the full equipment list in browser and server model payloads. Bodyweight stays bodyweight-only; Home gym retains the selected equipment. Regression checks inspect the actual model input.

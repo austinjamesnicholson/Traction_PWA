@@ -1,3 +1,7 @@
+import {
+  exercisePreference,
+  saveExercisePreference,
+} from "../exercise-settings.js";
 import { heading, esc, empty } from "../ui.js";
 import { setupNotesEditor, bindSetupNotes } from "./setup-notes.js";
 import { charts } from "../charts.js";
@@ -12,6 +16,7 @@ export function library(ctx, name, { embedded = false } = {}) {
         `${exercise.majorMuscle}${exercise.minorMuscle ? " · " + exercise.minorMuscle : ""}`,
         `<a class="secondary" href="#history/exercises">All exercises</a>`,
       ) +
+      preferenceControls(ctx, name) +
       setupNotesEditor(ctx, name) +
       charts(ctx.store.state.sets.filter((s) => s.exerciseName === name))
     );
@@ -45,6 +50,7 @@ export function library(ctx, name, { embedded = false } = {}) {
 export function bindLibrary(ctx, name) {
   if (name) {
     bindSetupNotes(ctx, name);
+    bindPreferences(ctx);
     return;
   }
   const render = () => {
@@ -66,13 +72,55 @@ export function bindLibrary(ctx, name) {
       exercises
         .map(
           (e) =>
-            `<a class="card exercise-card" href="#history/exercises/${encodeURIComponent(e.name)}"><div class="row between"><span class="eyebrow">${esc(e.type)}</span><span class="exercise-set-count">${ctx.store.state.sets.filter((s) => s.exerciseName === e.name).length} sets</span></div><h2>${esc(e.name)}</h2><p>${esc(e.majorMuscle)}${e.minorMuscle ? " &middot; " + esc(e.minorMuscle) : ""}</p></a>`,
+            `<article class="card exercise-card"><a href="#history/exercises/${encodeURIComponent(e.name)}"><div class="row between"><span class="eyebrow">${esc(e.type)}</span><span class="exercise-set-count">${ctx.store.state.sets.filter((s) => s.exerciseName === e.name).length} sets</span></div><h2>${esc(e.name)}</h2><p>${esc(e.majorMuscle)}${e.minorMuscle ? " &middot; " + esc(e.minorMuscle) : ""}</p></a>${preferenceControls(ctx, e.name)}</article>`,
         )
         .join("") ||
       empty("No matching exercises", "Try a different search or filter.");
+    bindPreferences(ctx);
   };
   ["exercise-search", "exercise-type", "exercise-muscle"].forEach((id) =>
     document.getElementById(id).addEventListener("input", render),
   );
   render();
+}
+
+function preferenceControls(ctx, name) {
+  const value = exercisePreference(ctx.store.state, name);
+  return `<div class="actions exercise-preferences" aria-label="Exercise preference">${[
+    ["favorite", "&#9733; Favorite"],
+    ["dislike", "Avoid"],
+  ]
+    .map(
+      ([choice, label]) =>
+        `<button type="button" class="secondary" data-exercise-preference="${choice}" data-exercise="${esc(name)}" aria-pressed="${value === choice}">${label}</button>`,
+    )
+    .join("")}</div>`;
+}
+function bindPreferences(ctx) {
+  const owner = ctx.cloud?.account?.id || "device";
+  document.querySelectorAll("[data-exercise-preference]").forEach((button) => {
+    button.onclick = () => {
+      if ((ctx.cloud?.account?.id || "device") !== owner) return;
+      const name = button.dataset.exercise,
+        choice = button.dataset.exercisePreference;
+      ctx.store.update((s) =>
+        saveExercisePreference(
+          s,
+          name,
+          exercisePreference(s, name) === choice ? "neutral" : choice,
+        ),
+      );
+      document
+        .querySelectorAll("[data-exercise-preference]")
+        .forEach((b) =>
+          b.setAttribute(
+            "aria-pressed",
+            String(
+              exercisePreference(ctx.store.state, b.dataset.exercise) ===
+                b.dataset.exercisePreference,
+            ),
+          ),
+        );
+    };
+  });
 }
