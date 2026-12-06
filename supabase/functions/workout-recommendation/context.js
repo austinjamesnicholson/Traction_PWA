@@ -1,0 +1,134 @@
+const record = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+const keys = (x, allowed) =>
+  record(x) && Object.keys(x).every((k) => allowed.includes(k));
+const text = (x, n) => typeof x === "string" && x.length <= n;
+const integer = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
+const number = (x, min, max) => Number.isFinite(x) && x >= min && x <= max;
+export const validEffort = (x) => x == null || integer(x, 1, 10);
+export const validSetType = (x) =>
+  x == null || ["warmUp", "working"].includes(x);
+export function validTraining(x) {
+  return (
+    keys(x, ["experience", "workingSets", "warmupSets"]) &&
+    ["Unspecified", "Beginner", "Intermediate", "Advanced"].includes(
+      x.experience,
+    ) &&
+    integer(x.workingSets, 1, 6) &&
+    integer(x.warmupSets, 0, 2)
+  );
+}
+export function validWorkoutContext(rows) {
+  return (
+    Array.isArray(rows) &&
+    rows.length <= 64 &&
+    rows.every(
+      (r) =>
+        keys(r, [
+          "exercise",
+          "majorMuscle",
+          "minorMuscle",
+          "time",
+          "weight",
+          "reps",
+          "effort",
+          "setType",
+        ]) &&
+        text(r.exercise, 160) &&
+        r.exercise.trim() &&
+        text(r.majorMuscle, 160) &&
+        text(r.minorMuscle, 160) &&
+        text(r.time, 40) &&
+        Number.isFinite(Date.parse(r.time)) &&
+        number(r.weight, 0, 5000) &&
+        integer(r.reps, 1, 1000) &&
+        validEffort(r.effort) &&
+        validSetType(r.setType),
+    )
+  );
+}
+const target = (s) =>
+  keys(s, ["setType", "weight", "unit", "repsMin", "repsMax"]) &&
+  ["warmUp", "working"].includes(s.setType) &&
+  number(s.weight, 0, 5000) &&
+  s.unit === "lb" &&
+  integer(s.repsMin, 1, 100) &&
+  integer(s.repsMax, s.repsMin, 100);
+export function validComparisons(rows) {
+  return (
+    Array.isArray(rows) &&
+    rows.length <= 3 &&
+    rows.every(
+      (r) =>
+        keys(r, ["generatedAt", "suggestions", "actual"]) &&
+        text(r.generatedAt, 40) &&
+        Number.isFinite(Date.parse(r.generatedAt)) &&
+        Array.isArray(r.suggestions) &&
+        r.suggestions.length > 0 &&
+        r.suggestions.length <= 8 &&
+        r.suggestions.every(target) &&
+        Array.isArray(r.actual) &&
+        r.actual.length <= 16 &&
+        r.actual.every(
+          (s) =>
+            keys(s, [
+              "slot",
+              "weight",
+              "reps",
+              "effort",
+              "setType",
+              "weightDelta",
+              "repsDelta",
+            ]) &&
+            integer(s.slot, 0, 1000) &&
+            number(s.weight, 0, 5000) &&
+            integer(s.reps, 1, 1000) &&
+            validEffort(s.effort) &&
+            validSetType(s.setType) &&
+            (s.weightDelta === null || number(s.weightDelta, -5000, 5000)) &&
+            (s.repsDelta === null || integer(s.repsDelta, -1000, 1000)),
+        ),
+    )
+  );
+}
+export function contextPayload(p) {
+  return {
+    ...(p.training
+      ? {
+          training: {
+            experience: p.training.experience,
+            workingSets: p.training.workingSets,
+            warmupSets: p.training.warmupSets,
+          },
+        }
+      : {}),
+    workoutContext: (p.workoutContext || []).map((r) => ({
+      exercise: r.exercise,
+      majorMuscle: r.majorMuscle,
+      minorMuscle: r.minorMuscle,
+      time: r.time,
+      weight: r.weight,
+      reps: r.reps,
+      effort: r.effort ?? null,
+      setType: r.setType ?? null,
+    })),
+    priorGuidance: (p.priorGuidance || []).map((r) => ({
+      generatedAt: r.generatedAt,
+      suggestions: r.suggestions.map((s) => ({
+        setType: s.setType,
+        weight: s.weight,
+        unit: s.unit,
+        repsMin: s.repsMin,
+        repsMax: s.repsMax,
+      })),
+      actual: r.actual.map((s) => ({
+        slot: s.slot,
+        weight: s.weight,
+        reps: s.reps,
+        effort: s.effort ?? null,
+        setType: s.setType ?? null,
+        weightDelta: s.weightDelta,
+        repsDelta: s.repsDelta,
+      })),
+    })),
+  };
+}

@@ -1,3 +1,4 @@
+import { validGuidance } from "./training-context.js";
 export function setupNotesFor(state, name) {
   const saved = (state.exerciseSettings || []).find(
     (e) => e.exerciseName === name,
@@ -39,6 +40,8 @@ export function validateExerciseSettings(rows = [], exercises) {
   for (const r of rows)
     if (
       !r ||
+      (r.guidancePreferences != null &&
+        !validGuidance(r.guidancePreferences, false)) ||
       r.id !== r.exerciseName ||
       !exercises.some((e) => e.name === r.exerciseName) ||
       typeof r.setupNotes !== "string" ||
@@ -62,4 +65,13 @@ export function saveExercisePreference(state, name, preference) {
   saveSetupNotes(state, name, setupNotesFor(state, name));
   state.exerciseSettings.find((e) => e.exerciseName === name).preference =
     preference;
+}
+
+export function saveExerciseGuidance(state, name, preferences) {
+  if (preferences && !validGuidance(preferences, false))
+    throw Error("Invalid set-count preferences.");
+  saveSetupNotes(state, name, setupNotesFor(state, name));
+  const row = state.exerciseSettings.find((e) => e.exerciseName === name);
+  if (preferences) row.guidancePreferences = preferences;
+  else delete row.guidancePreferences;
 }

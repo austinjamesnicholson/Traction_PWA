@@ -1,3 +1,4 @@
+import { guidancePreferences } from "./training-context.js";
 import { exercisePreference } from "./exercise-settings.js";
 import { createRoutine, addExercise, validateRoutines } from "./routines.js";
 import { assertText } from "./text-limits.js";
@@ -21,6 +22,7 @@ export function routinePayload(preferences, exercises, state = {}) {
   const extra = String(preferences.anythingElse || "").trim();
   assertText(extra, 2000, "Additional preferences");
   return {
+    training: guidancePreferences(state),
     frequency: Number(preferences.frequency),
     goals: preferences.goals || [],
     equipment: mode,

@@ -1,3 +1,5 @@
+import { validateAIHistory } from "./recommendations.js";
+import { effortValue } from "./training-context.js";
 import {
   allExercises,
   validatePersonalExercises,
@@ -21,6 +23,7 @@ export function freshState() {
     customExercises: [],
     measurements: [],
     exerciseSettings: [],
+    aiRecommendations: [],
     sessions: [],
     sets: [],
     skips: [],
@@ -135,6 +138,18 @@ export function validateState(state, exercises, templates) {
     if (!session.endedAt && !sessionTemplate(session, templates))
       throw new Error("Backup has an active workout with an unknown template.");
   }
+  for (const row of [...state.sets, ...Object.values(state.drafts).flat()]) {
+    effortValue(row.effort);
+    if (row.setType != null && !["warmUp", "working"].includes(row.setType))
+      throw Error("Invalid set type.");
+  }
+  validateAIHistory(state);
+  if (
+    (state.aiRecommendations || []).some(
+      (r) => !exercises.some((e) => e.name === r.exerciseName),
+    )
+  )
+    throw Error("Unknown exercise in AI guidance history.");
   validateJournalText(state);
   return state;
 }

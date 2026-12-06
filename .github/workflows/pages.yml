@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir dist
           cp index.html manifest.webmanifest sw.js dist/
-          cp -r css js data icons dist/
+          cp -r css js data icons docs dist/
           touch dist/.nojekyll
       - name: Check Pages publishing mode
         id: pages-mode

@@ -1,3 +1,4 @@
+import { validGuidance } from "./training-context.js";
 import { uid, now } from "./model.js";
 export function ageOn(dob, today = new Date()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dob || "")) return null;
@@ -56,6 +57,16 @@ export function saveProfile(
   { forceMeasurement = false, today = new Date() } = {},
 ) {
   const p = { ...state.profile };
+  if (input.experience !== undefined) {
+    const g = {
+      experience: input.experience,
+      workingSets: Number(input.workingSets),
+      warmupSets: Number(input.warmupSets),
+    };
+    if (!validGuidance(g))
+      throw Error("Choose valid experience and set counts.");
+    p.guidancePreferences = g;
+  }
   for (const k of ["firstName", "lastName", "dateOfBirth", "gender"])
     if (input[k] !== undefined) p[k] = String(input[k]).trim();
   if (
@@ -106,6 +117,8 @@ export function saveProfile(
 }
 export function validateProfileExtras(state) {
   const p = state.profile;
+  if (p.guidancePreferences && !validGuidance(p.guidancePreferences))
+    throw Error("Invalid guidance preferences.");
   for (const k of ["firstName", "lastName", "gender"])
     if (p[k] != null && (typeof p[k] !== "string" || p[k].length > 80))
       throw Error("Invalid profile details.");

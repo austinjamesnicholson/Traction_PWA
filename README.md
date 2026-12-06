@@ -114,3 +114,13 @@ After changing app files, increment the cache version in sw.js and include new r
 In History > By exercise, tap Favorite or Avoid on an exercise card or detail page. Tap the active choice again to return to neutral. Choices are private journal settings and sync with the signed-in account. AI routine drafts favor suitable favorites and exclude avoided exercises; manual routines are unchanged. A compact summary of up to 40 recently performed exercises is included without raw workout notes or machine setup notes.
 
 Readable, generated prompt packages are in `docs/ai-prompts/routine-generation.txt` and `docs/ai-prompts/workout-recommendation.txt`. User data is represented by placeholders. Run `npm run prompts` after changing the prompt package; tests and `npm run check` reject outdated documents.
+
+### Workout-aware guidance and effort tracking
+
+Profile now stores training experience and default working/warm-up counts (3 working + 1 warm-up initially; 1-6 working and 0-2 warm-up supported). The exercise guidance card can override counts; changing a count switches off profile defaults. Recommendations enforce those counts. Training experience and counts also inform AI routine summaries.
+
+Each logged set can record optional effort from 1 (very easy) to 10 (maximum) and a working/warm-up label. Historical effort can be edited without changing original timestamps. Old records remain valid; missing historical effort/type is treated as unknown in AI context.
+
+AI guidance receives up to 64 saved sets across the current workout, with muscle groups, order, effort and set type. Unsaved drafts, private machine setups, names and body metrics are excluded. The existing request size and per-account quotas remain enforced.
+
+Recommendations are saved as private journal records in `aiRecommendations`, synchronized and included in backups. Newly logged sets link to the latest recommendation and the matching set type; editing an existing set retains its original link. Up to three recent recommendations with linked actual performance are sent to future guidance. Weight deltas compare to the target; rep deltas are zero within the target range, or the distance outside it. Extra sets without a matching target are identified separately. Saved original targets can be reviewed in History and are never overwritten by actual performance. This is explicit request context, not model training.

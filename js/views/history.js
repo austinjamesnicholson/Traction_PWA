@@ -1,3 +1,5 @@
+import { savedGuidanceHistory } from "./recommendation-card.js";
+import { effortControl, effortValue } from "../training-context.js";
 import {
   heading,
   esc,
@@ -46,7 +48,8 @@ export function history(ctx, id, name) {
       intro +
       historyToggle("exercises") +
       library(ctx, name, { embedded: true }) +
-      records
+      records +
+      (name ? savedGuidanceHistory(state, { name }) : "")
     );
   }
   if (id) {
@@ -82,6 +85,7 @@ export function history(ctx, id, name) {
             `<section class="card"><div class="section-head"><h2>${esc(name)}</h2><span class="muted">${sets.filter((s) => s.exerciseName === name).length} sets</span></div>${setTable(sets.filter((s) => s.exerciseName === name))}</section>`,
         )
         .join("") +
+      savedGuidanceHistory(state, { sessionID: id }) +
       (!sets.length ? empty("No sets in this workout") : "") +
       (changes.length
         ? `<section class="card"><h2>Session changes</h2>${changes.join("")}</section>`
@@ -99,7 +103,7 @@ export function history(ctx, id, name) {
   );
 }
 function setTable(sets) {
-  return `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th>Notes</th><th>Time</th><th>Action</th></tr></thead><tbody>${sets.map((s, i) => `<tr><td>${i + 1}</td><td>${s.weight}</td><td>${s.reps}</td><td>${esc(s.notes) || "—"}</td><td>${time(s.timestamp)}</td><td><button class="quiet" data-edit="${esc(s.setID)}">Edit</button></td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th>Notes</th><th>Time</th><th>Action</th></tr></thead><tbody>${sets.map((s, i) => `<tr><td>${i + 1}</td><td>${s.weight}</td><td>${s.reps}<small class="set-effort">${s.effort == null ? "Effort not recorded" : "Effort " + s.effort + "/10"}${s.setType === "warmUp" ? " / warm-up" : ""}</small></td><td>${esc(s.notes) || "—"}</td><td>${time(s.timestamp)}</td><td><button class="quiet" data-edit="${esc(s.setID)}">Edit</button></td></tr>`).join("")}</tbody></table></div>`;
 }
 export function bindHistory(ctx, id, name) {
   if (id === "exercises") {
@@ -183,7 +187,7 @@ export function bindEdit(ctx) {
         );
         modal(
           "Edit saved set",
-          `<p>${esc(set.exerciseName)} · ${date(set.timestamp)}</p><div class="form-grid"><label>Weight (lb)<input type="number" name="weight" required min="0" max="5000" step="any" value="${set.weight}"></label><label>Reps<input type="number" name="reps" required min="1" max="1000" step="1" value="${set.reps}"></label></div><label>Notes<textarea name="notes" maxlength="2000">${esc(set.notes)}</textarea></label>`,
+          `<p>${esc(set.exerciseName)} · ${date(set.timestamp)}</p><div class="form-grid"><label>Weight (lb)<input type="number" name="weight" required min="0" max="5000" step="any" value="${set.weight}"></label><label>Reps<input type="number" name="reps" required min="1" max="1000" step="1" value="${set.reps}"></label></div>${effortControl(set.effort)}<label>Set type<select name="setType"><option value="working" ${set.setType !== "warmUp" ? "selected" : ""}>Working</option><option value="warmUp" ${set.setType === "warmUp" ? "selected" : ""}>Warm-up</option></select></label><label>Notes<textarea name="notes" maxlength="2000">${esc(set.notes)}</textarea></label>`,
           (data) => {
             if (!validSet(data.get("weight"), data.get("reps")))
               throw new Error(
@@ -203,6 +207,8 @@ export function bindEdit(ctx) {
                   weight: Number(data.get("weight")),
                   reps: Number(data.get("reps")),
                   notes: data.get("notes"),
+                  effort: effortValue(data.get("effort")),
+                  setType: data.get("setType"),
                 },
               ),
             );

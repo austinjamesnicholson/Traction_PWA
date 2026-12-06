@@ -1,3 +1,4 @@
+import { contextPayload } from "./context.js";
 // Defense in depth, not a claim that a lexical filter can solve prompt injection.
 const CONTROL =
   /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u;
@@ -68,9 +69,12 @@ export function workoutModelPayload(p) {
       weight: v.weight,
       reps: v.reps,
       note: v.note,
+      effort: v.effort ?? null,
+      setType: v.setType ?? null,
     })),
   });
   return {
+    ...contextPayload(p),
     exercise: p.exercise,
     type: p.type,
     majorMuscle: p.majorMuscle,

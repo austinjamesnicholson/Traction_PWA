@@ -1,3 +1,11 @@
+## Workout context, effort and saved AI guidance (2026-12-05)
+
+- Profile experience and set-count defaults; exercise-level overrides reuse private synchronized settings. Optional effort (1-10) and set type survive drafts, save, historical editing and sync. Legacy records remain compatible.
+- AI receives bounded cross-exercise saved workout context and up to three prior saved recommendation comparisons. Responses must match requested warm-up and working counts. Context fields are validated and allowlisted before OpenAI; existing safety checks, quota and request-size caps remain.
+- Original recommendation snapshots and explicit set links are synchronized by ID. Previously logged sets are not retroactively linked; editing a linked set preserves its recommendation and target slot. Comparison slots match working/warm-up types and distinguish extra sets. Guidance is available after reload and in History.
+- `npm test`: 114 passing tests. `npm run check`: passed, including 56 offline assets and prompt consistency. A read-only live SQL check confirmed the existing journal constraint accepts the new fields; no migration is required. Automated checks cover defaults/overrides, effort bounds, cross-exercise context, exact output counts, malicious context rejection, immutable targets, linked deltas, refresh/edit behavior, reload/backup, independent merge and account isolation. Prompt documents regenerated from the production builder.
+- Browser visual inspection was blocked because Computer Use could not verify the current browser URL on Windows. Physical iPhone testing and a real authenticated OpenAI generation are not claimed. No personal account or live test data was changed.
+
 ## Exercise preferences and prompt examples (2026-12-01)
 
 - Added account-private favorite/avoid controls to compact exercise cards and details using the existing synchronized exercise settings collection; setup-note edits preserve preference choices.
