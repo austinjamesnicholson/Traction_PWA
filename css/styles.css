@@ -1,13 +1,13 @@
 :root {
   color-scheme: dark;
-  --bg: #0c1422;
-  --surface: #131f31;
-  --elevated: #1a2940;
-  --line: #28364b;
-  --text: #eef3fb;
-  --muted: #a1aec2;
-  --blue: #84afff;
-  --cyan: #58d5c4;
+  --bg: hsl(218, 48%, 9%);
+  --surface: hsl(216, 44%, 13%);
+  --elevated: hsl(216, 42%, 18%);
+  --line: hsl(216, 30%, 23%);
+  --text: hsl(217, 62%, 96%);
+  --muted: hsl(216, 21%, 70%);
+  --blue: hsl(219, 100%, 76%);
+  --cyan: hsl(172, 60%, 59%);
   --radius: 18px;
   font-family:
     Inter,
@@ -143,7 +143,7 @@ small,
   margin-right: 11px;
   border-radius: 10px;
   background: var(--blue);
-  color: #0d1d33;
+  color: hsl(215, 59%, 13%);
   font-size: 1.4rem;
   font-style: italic;
 }
@@ -154,7 +154,7 @@ small,
   font-size: 0.65rem;
   letter-spacing: 0.13em;
   margin: 0 12px 20px;
-  color: #8291a9;
+  color: hsl(217, 18%, 59%);
 }
 .sidebar nav {
   display: grid;
@@ -181,7 +181,7 @@ small,
   color: var(--text);
 }
 .sidebar nav a[aria-current] {
-  background: #223651;
+  background: hsl(214, 41%, 23%);
   color: #b9d2ff;
 }
 .sidebar-bottom {
@@ -277,7 +277,7 @@ footer {
 }
 .primary {
   background: var(--blue);
-  color: #0b1d37;
+  color: hsl(215, 67%, 13%);
 }
 .primary:hover {
   background: #a7c6ff;
@@ -291,7 +291,7 @@ footer {
   background: #253952;
 }
 .light-button {
-  background: #d9e7ff;
+  background: hsl(218, 100%, 93%);
   color: #142d50;
 }
 .quiet {
@@ -308,9 +308,9 @@ footer {
   color: var(--text);
 }
 .danger {
-  background: #492738;
-  color: #ffbbca;
-  border: 1px solid #764253;
+  background: hsl(330, 30%, 22%);
+  color: hsl(347, 100%, 87%);
+  border: 1px solid hsl(340, 28%, 36%);
   padding: 12px 18px;
   min-height: 44px;
   border-radius: 9px;
@@ -680,9 +680,9 @@ footer {
   margin-bottom: 25px;
 }
 .resume-banner {
-  background: #1f3b41;
-  color: #b9f1e6;
-  border: 1px solid #315e63;
+  background: hsl(191, 35%, 19%);
+  color: hsl(168, 67%, 84%);
+  border: 1px solid hsl(186, 34%, 29%);
   border-radius: 10px;
   display: flex;
   justify-content: space-between;
@@ -703,7 +703,7 @@ footer {
   border-radius: 8px;
 }
 .block.completed {
-  border-color: #37685e;
+  border-color: hsl(168, 31%, 31%);
 }
 .block-index {
   display: grid;
@@ -870,7 +870,7 @@ footer {
 }
 .set-number small {
   font-size: 0.75rem;
-  color: #c4ab7d;
+  color: hsl(39, 38%, 63%);
 }
 .set-number small.saved {
   color: var(--cyan);
