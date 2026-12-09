@@ -1,0 +1,330 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { freshState, validateState } from "../js/store.js";
+import { allExercises, addPersonalExercise } from "../js/personal-exercises.js";
+import { createRoutine, addExercise, asTemplate } from "../js/routines.js";
+import { bodyMetrics, ageOn } from "../js/profile-model.js";
+import {
+  saveSetupNotes,
+  saveExercisePreference,
+  saveExerciseGuidance,
+} from "../js/exercise-settings.js";
+import { SKIP_REASONS } from "../js/model.js";
+export const TESTER_EMAIL = "tester1@tractionworkout.com";
+export function refreshTesterFixture(
+  input,
+  builtin,
+  templates,
+  { clock = new Date().toISOString() } = {},
+) {
+  const state = structuredClone(input),
+    stamp = new Date(clock).toISOString();
+  for (const [key, value] of Object.entries(freshState()))
+    if (state[key] == null) state[key] = structuredClone(value);
+  const groups = new Map();
+  for (const row of state.sets) {
+    const key = row.sessionID + "|" + row.exerciseName;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  let groupIndex = 0;
+  for (const rows of groups.values()) {
+    rows.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+    rows.forEach((row, i) => {
+      // Only fill missing metadata. Existing scores retain their own scale.
+      if (row.setType == null)
+        row.setType =
+          row.sessionID.startsWith("sample-") && i === 0 && row.weight > 0
+            ? "warmUp"
+            : "working";
+      if (row.effort == null) {
+        row.effort =
+          row.setType === "warmUp" ? 1 + (groupIndex % 2) : Math.min(5, 2 + i);
+        row.effortScale = 5;
+      } else if (row.effortScale == null) row.effortScale = 10;
+      row.entryOrder ??= i;
+    });
+    groupIndex++;
+  }
+  const p = state.profile;
+  for (const [key, value] of Object.entries({
+    firstName: "Tester",
+    lastName: "Example",
+    dateOfBirth: "1990-01-01",
+    sex: "Male",
+    feet: "5",
+    inches: "10",
+    weight: "180",
+  }))
+    if (p[key] == null || p[key] === "") p[key] = value;
+  delete p.gender;
+  p.age = ageOn(p.dateOfBirth, new Date(clock));
+  p.guidancePreferences ||= {
+    experience: "Intermediate",
+    workingSets: 3,
+    warmupSets: 1,
+  };
+  p.trainingPreferences ||= {
+    frequency: 3,
+    goals: ["Build muscle"],
+    equipment: "Commercial gym",
+    availableEquipment: [
+      "Bodyweight",
+      "Dumbbells",
+      "Barbell",
+      "Stack & pin machine",
+      "Cable machine",
+    ],
+    anythingElse:
+      "Example preference: a balanced routine with familiar exercises.",
+  };
+  p.updatedAt ||= stamp;
+  const metric = bodyMetrics(p.feet, p.inches, p.weight);
+  if (metric) {
+    const earliest = state.measurements.length
+      ? Math.min(...state.measurements.map((r) => Date.parse(r.timestamp)))
+      : Date.parse(clock);
+    for (let i = 0; i < 3; i++) {
+      const id = "tester-demo-measurement-" + i;
+      if (state.measurements.some((r) => r.id === id)) continue;
+      const weight = metric.weightLb + 4 - i * 2;
+      state.measurements.push({
+        id,
+        timestamp: new Date(earliest - (21 - i * 7) * 86400000).toISOString(),
+        ...bodyMetrics(p.feet, p.inches, weight),
+      });
+    }
+    p.metricsUpdatedAt ||= stamp;
+  }
+  let personal = state.customExercises.find(
+    (e) => e.name === "Tester Cable Row",
+  );
+  if (!personal) {
+    personal = addPersonalExercise(state, builtin, {
+      name: "Tester Cable Row",
+      majorMuscle: "Back",
+      minorMuscle: "Biceps",
+      type: "Pull",
+      equipment: "Cable machine",
+      setupNotes: "",
+    });
+    personal.description =
+      "Example personal exercise for testing custom-library workflows.";
+  }
+  const exercises = allExercises(state, builtin);
+  exercises.forEach((e, i) => {
+    const existing = state.exerciseSettings.find(
+      (r) => r.exerciseName === e.name,
+    );
+    if (!existing) {
+      saveSetupNotes(
+        state,
+        e.name,
+        "Example setup: use a comfortable position and record your own settings.",
+      );
+      saveExercisePreference(
+        state,
+        e.name,
+        i === 0
+          ? "favorite"
+          : i === exercises.length - 1
+            ? "dislike"
+            : "neutral",
+      );
+    }
+  });
+  if (
+    !state.exerciseSettings.find((e) => e.exerciseName === personal.name)
+      ?.guidancePreferences
+  )
+    saveExerciseGuidance(state, personal.name, {
+      workingSets: 3,
+      warmupSets: 1,
+    });
+  const names = ["Dumbbell Bench Press", "Machine Chest Flye", "Plank"].filter(
+    (n) => exercises.some((e) => e.name === n),
+  );
+  let routine = state.customRoutines.find(
+    (r) => r.id === "routine-tester-demo",
+  );
+  if (!routine) {
+    routine = createRoutine("fullbody", 1, "Tester Example Routine");
+    routine.id = "routine-tester-demo";
+    routine.scheduleEnabled = false;
+    routine.createdAt = stamp;
+    routine.updatedAt = stamp;
+    const w = routine.workouts[0];
+    w.id = "custom-tester-demo";
+    w.name = "Tester Example Workout";
+    addExercise(w, personal.name);
+    routine.days = Array(7).fill(null);
+    for (const n of names.filter((_, i) => i !== 1)) addExercise(w, n);
+    if (names.length > 1)
+      addExercise(
+        w,
+        names[1],
+        w.items.find((b) => b.exercises.includes(names[0])).id,
+      );
+    // The alternate remains inside the pressing slot, not a separate exercise block.
+    w.items = w.items.filter((b) => b.exercises[0] !== names[1]);
+    state.customRoutines.push(routine);
+  }
+  const workout = routine.workouts[0];
+  for (let week = 0; week < 3; week++) {
+    const id = "tester-demo-session-" + week,
+      start = new Date(Date.parse(clock) - (2 - week) * 7 * 86400000),
+      end = new Date(+start + 40 * 60000);
+    if (!state.sessions.some((s) => s.sessionID === id))
+      state.sessions.push({
+        sessionID: id,
+        templateName: workout.name,
+        startedAt: start.toISOString(),
+        endedAt: end.toISOString(),
+        templateSnapshot: asTemplate(workout, routine),
+      });
+    const recID = "tester-demo-guidance-" + week;
+    const targets = [
+      { setType: "warmUp", weight: 25, repsMin: 12, repsMax: 12 },
+      { setType: "working", weight: 40 + week * 5, repsMin: 10, repsMax: 12 },
+      { setType: "working", weight: 45 + week * 5, repsMin: 8, repsMax: 10 },
+      { setType: "dropSet", weight: 30 + week * 5, repsMin: 10, repsMax: 12 },
+    ].map((s) => ({ ...s, unit: "lb" }));
+    if (!state.aiRecommendations.some((r) => r.id === recID))
+      state.aiRecommendations.push({
+        id: recID,
+        sessionID: id,
+        exerciseName: personal.name,
+        generatedAt: new Date(+start + 60000).toISOString(),
+        fingerprint: "sample",
+        source: "sample",
+        result: {
+          headline: "Example guidance (synthetic)",
+          summary:
+            "Example targets for checking the comparison table and linked actual results.",
+          sessionSuggestion: "",
+          sets: targets,
+        },
+      });
+    targets.forEach((target, i) => {
+      const setID = `tester-demo-set-${week}-${i}`;
+      if (state.sets.some((s) => s.setID === setID)) return;
+      state.sets.push({
+        setID,
+        sessionID: id,
+        exerciseName: personal.name,
+        weight: target.weight + (week === 2 && i === 1 ? 2.5 : 0),
+        reps: target.repsMax,
+        notes: [
+          "Example warm-up: smooth reps.",
+          "Example working set: steady pace.",
+          "Example working set: last reps slower.",
+          "Example dropset: reduced weight.",
+        ][i],
+        effort: [1, 3, 4, 5][i],
+        effortScale: 5,
+        setType: target.setType,
+        entryOrder: i,
+        timestamp: new Date(+start + (4 + i * 3) * 60000).toISOString(),
+        recommendationID: recID,
+        recommendationSlot: i,
+      });
+    });
+  }
+  for (const skip of state.skips) skip.reason ??= "Other";
+  const skipBlocks = workout.items.filter(
+    (b) => !b.exercises.includes(personal.name),
+  );
+  SKIP_REASONS.forEach((reason, i) => {
+    const skipID = "tester-demo-skip-" + i;
+    if (state.skips.some((s) => s.skipID === skipID)) return;
+    const sessionID = "tester-demo-session-" + (i % 3),
+      block = skipBlocks[Math.floor(i / 3) % skipBlocks.length];
+    state.skips.push({
+      skipID,
+      sessionID,
+      templateName: workout.name,
+      exerciseName: block.title,
+      templateItemID: block.id,
+      note: "Example skip reason for testing history.",
+      reason,
+      timestamp: state.sessions.find((s) => s.sessionID === sessionID)
+        .startedAt,
+    });
+  });
+  const alternate =
+    exercises.find((e) => e.name === "Russian Twists") ||
+    exercises.find((e) => e.name !== personal.name && e.type === "Core");
+  const swappedBlock = skipBlocks.at(-1);
+  if (
+    !state.replacements.some(
+      (r) => r.replacementID === "tester-demo-replacement",
+    )
+  )
+    state.replacements.push({
+      replacementID: "tester-demo-replacement",
+      sessionID: "tester-demo-session-2",
+      templateName: workout.name,
+      originalBlockName: swappedBlock.title,
+      templateItemID: swappedBlock.id,
+      replacementExerciseName: alternate.name,
+      timestamp: stamp,
+    });
+  for (let i = 0; i < 2; i++) {
+    const setID = "tester-demo-alternate-set-" + i;
+    if (state.sets.some((s) => s.setID === setID)) continue;
+    state.sets.push({
+      setID,
+      sessionID: "tester-demo-session-2",
+      exerciseName: alternate.name,
+      weight: 0,
+      reps: 12 - i * 2,
+      notes: "Example alternate: comfortable pace.",
+      effort: 3 + i,
+      effortScale: 5,
+      setType: "working",
+      entryOrder: i,
+      timestamp: new Date(
+        Date.parse(clock) + (25 + i * 3) * 60000,
+      ).toISOString(),
+    });
+  }
+  validateState(state, builtin, templates);
+  return state;
+}
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  const [input, output] = process.argv.slice(2);
+  if (!input || !output)
+    throw Error(
+      "Usage: node scripts/tester-fixture.mjs input.json output.json",
+    );
+  const wrapper = JSON.parse(await readFile(input, "utf8")),
+    builtin = JSON.parse(
+      await readFile(new URL("../data/exercises.json", import.meta.url)),
+    ),
+    templates = JSON.parse(
+      await readFile(new URL("../data/templates.json", import.meta.url)),
+    );
+  const data = refreshTesterFixture(
+    wrapper.data || wrapper,
+    builtin,
+    templates,
+  );
+  await writeFile(output, JSON.stringify({ revision: wrapper.revision, data }));
+  console.log(
+    JSON.stringify({
+      sets: data.sets.length,
+      sessions: data.sessions.length,
+      customExercises: data.customExercises.length,
+      customRoutines: data.customRoutines.length,
+      measurements: data.measurements.length,
+      settings: data.exerciseSettings.length,
+      guidance: data.aiRecommendations.length,
+      skips: data.skips.length,
+      replacements: data.replacements.length,
+    }),
+  );
+}

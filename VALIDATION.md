@@ -1,3 +1,11 @@
+## Guidance divider and complete tester journal (2026-12-09)
+
+- Added a faint vertical border at the Previous session / AI targets boundary through both header rows and every data row.
+- Audited tester1: 598 existing sets, 597 missing types/scales, and all missing effort. Refreshed only that confirmed account using an expected-revision update (25 to 26). All existing weights, reps, notes, timestamps and ownership references were preserved. No records were deleted.
+- Live result: 612 sets across 20 sessions; 175 warm-up, 434 working, 3 dropsets, and zero missing set-type/effort/scale metadata. Includes 1 custom exercise, 1 custom routine with alternatives, 67 private exercise-settings rows, 4 measurements, 5 saved guidance examples, 6 skips and 1 replacement. Synthetic guidance is explicitly labeled. Existing records and active routine were preserved; no cloud drafts or external feedback/library requests were created.
+- `npm test`: 131 passing tests. `npm run check`: passed with 68 offline assets. Live readback exactly matches the locally validated fixture, and all 612 sets use effortScale 5.
+- Added an idempotent local fixture refresher, validation/coverage tests, and an AGENTS.md requirement to maintain representative tester1 data alongside future schema/feature work. Automated tests use only in-memory fixtures and never contact Supabase. Raw tester exports remain untracked private working files.
+
 ## Guidance comparison table (2026-12-09)
 
 - Replaced independent compact lists with a full-width semantic table, grouped Previous session / AI target columns, six requested data columns, and one row per set position. All prior rows remain visible; missing values use an em dash. Target type symbols remain visible. Recorded/recommended order is explicit; warm-ups are not silently reclassified.

@@ -8,3 +8,5 @@
 - Avoid horizontal scrolling throughout the app. Prefer wrapping or shrinking responsive layouts. In the routine builder, Add option must stay beside selected exercises at every screen width.
 
 - Whenever AI prompt instructions, safety instructions, request settings, payload context, or response schemas change, run `npm run prompts` and commit the updated text examples in `docs/ai-prompts/`. `npm run check` rejects stale examples.
+
+- Maintain tester1 as a complete, current example journal whenever adding or changing persisted data fields or features. Update `scripts/tester-fixture.mjs` and its coverage tests, preview/validate the transformed journal locally, then refresh only the existing tester1 cloud document with an expected-revision check and verify it. Fill missing metadata without overwriting existing logged values or deleting records. Preserve legacy scales. Include realistic examples of all current journal features; label synthetic AI guidance clearly. Never seed device-only drafts into cloud storage, master exercise rows, real users, or request/feedback queues.

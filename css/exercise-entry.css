@@ -693,3 +693,9 @@
     height: 38px;
   }
 }
+
+.guidance-table thead tr:first-child th:last-child,
+.guidance-table thead tr:nth-child(2) th:nth-child(5),
+.guidance-table tbody td:nth-child(6) {
+  border-left: 1px solid rgba(160, 175, 197, 0.22);
+}

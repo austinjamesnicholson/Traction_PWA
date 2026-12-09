@@ -144,3 +144,9 @@ New effort entries use the SVG labels: Very Low / Too Easy, Low / Easy Set, Mode
 ### Guidance comparison table
 
 The guidance panel uses the available page width and compares set positions in one table: previous weight, reps, original effort scale and note icon, then AI weight/type and reps. Notes open in a read-only popup, preserving line breaks. Missing previous or target sets use a dash; rows do not imply matched set types. Rep ranges use plain ASCII hyphens to avoid the earlier damaged display characters.
+
+### Keeping tester1 current
+
+`tester1@tractionworkout.com` is the only live example-data account. `scripts/tester-fixture.mjs` refreshes a downloaded journal locally, fills missing set metadata without changing logged weights/reps/notes/timestamps, and adds idempotent, clearly labeled examples of current journal features. It preserves recorded legacy effort scores.
+
+Run `node scripts/tester-fixture.mjs private-input.json private-output.json`, inspect and validate the result, then apply only to the confirmed tester1 cloud document with its expected revision and increment the revision. The script itself never connects to Supabase. Never commit raw account exports or put example data into other users, master exercises, feedback/request queues, or cloud drafts. The repository instructions require updating this fixture and its coverage tests whenever persistent data changes.
