@@ -847,7 +847,7 @@ footer {
   margin-right: 15px;
   color: #c7d9f5;
 }
-.set-row {
+.set-row:not(.entry-card) {
   display: grid;
   grid-template-columns: 75px 1fr 1fr 2fr 44px;
   gap: 14px;
@@ -855,11 +855,11 @@ footer {
   padding: 17px 0;
   border-bottom: 1px solid var(--line);
 }
-.set-row label {
+.set-row:not(.entry-card) label {
   margin: 0;
   font-size: 0.8rem;
 }
-.set-row input {
+.set-row:not(.entry-card) input {
   margin-top: 8px;
 }
 .set-number {
@@ -1163,7 +1163,7 @@ dialog .actions {
   .stat {
     padding: 18px;
   }
-  .set-row {
+  .set-row:not(.entry-card) {
     grid-template-columns: 70px 1fr 1fr 1.5fr 40px;
     gap: 10px;
   }
@@ -1407,7 +1407,7 @@ dialog .actions {
   .charts-grid .card {
     padding: 18px;
   }
-  .set-row {
+  .set-row:not(.entry-card) {
     grid-template-columns: 55px 1fr 1fr 34px;
     gap: 10px;
   }
@@ -1415,18 +1415,18 @@ dialog .actions {
     grid-column: 1;
     grid-row: 1;
   }
-  .set-row > .notes-label {
+  .set-row:not(.entry-card) > .notes-label {
     grid-column: 2/4;
     grid-row: 2;
   }
-  .set-row > .remove-set {
+  .set-row:not(.entry-card) > .remove-set {
     grid-column: 4;
     grid-row: 1;
   }
-  .set-row > label {
+  .set-row:not(.entry-card) > label {
     font-size: 0.75rem;
   }
-  .set-row input {
+  .set-row:not(.entry-card) input {
     padding: 11px;
     width: 100%;
     min-width: 0;
@@ -1909,33 +1909,33 @@ img.brand-mark {
   min-width: 0;
 }
 
-.set-row {
+.set-row:not(.entry-card) {
   grid-template-columns: 65px repeat(4, minmax(0, 1fr)) 44px;
 }
-.set-row .notes-label {
+.set-row:not(.entry-card) .notes-label {
   grid-column: 2 / -2;
 }
-.set-row > .remove-set {
+.set-row:not(.entry-card) > .remove-set {
   grid-column: -2;
   grid-row: 1;
 }
-.set-row input,
-.set-row select {
+.set-row:not(.entry-card) input,
+.set-row:not(.entry-card) select {
   min-width: 0;
   width: 100%;
 }
 @media (max-width: 650px) {
-  .set-row {
+  .set-row:not(.entry-card) {
     grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr) 36px;
     gap: 10px;
   }
-  .set-row > label:nth-of-type(3) {
+  .set-row:not(.entry-card) > label:nth-of-type(3) {
     grid-column: 2;
   }
-  .set-row > label:nth-of-type(4) {
+  .set-row:not(.entry-card) > label:nth-of-type(4) {
     grid-column: 3;
   }
-  .set-row .notes-label {
+  .set-row:not(.entry-card) .notes-label {
     grid-column: 2 / -1;
   }
 }

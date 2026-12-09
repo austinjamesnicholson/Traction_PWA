@@ -1,3 +1,10 @@
+## SVG fidelity corrections (2026-12-08)
+
+- User screenshots identified legacy set-row selectors overriding Notes placement and shared input minimum height stretching the effort controls. The new component now has independent top/bottom layout rows, explicit circular radio dimensions, horizontal Type/Notes alignment, compact proportions, and a 440px maximum width. Supporting save/discard controls remain available below Add set.
+- Corrected Workout/History asset mapping. Navigation uses inline SVG with currentColor so every icon follows its label's active/hover state; no permanently highlighted Home stroke.
+- Re-extracted the complete reference logo (g2 and g3), including gradient definitions and underline. Removed the previous header icon/wordmark composition. Header action paths share stroke color and non-scaling stroke thickness.
+- `npm test`: 123 passing tests. `npm run check`: passed with 67 offline assets. Original vector lockup rendered and inspected. Behavioral tests continue to cover logging and guidance, with added regression coverage for navigation mappings, inherited icon color, full logo use and gradient dependencies. Browser layout and physical iPhone rendering remain unverified because browser access is unavailable in this session.
+
 ## Exercise Entry SVG UI update (2026-12-08)
 
 - Inspected the full SVG drawing, including the three off-canvas set-type symbols. Extracted the original paths and outlined the wordmark text so its appearance does not depend on device fonts. Retained the app icon beside the wordmark.

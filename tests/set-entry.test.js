@@ -131,3 +131,41 @@ test("exercise screen retains saved guidance, setup, previous sets and explicit 
   assert.ok(html.includes('id="sets-form"'));
   assert.ok(html.includes("Save sets"));
 });
+
+test("footer uses the right SVG shapes and navigation icons inherit active text color", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const page of ["dashboard", "workouts", "routines", "history"]) {
+    const link = html.match(
+      new RegExp(`<a[^>]+data-page="${page}"[^>]*>([\\s\\S]*?)<\\/a\\s*>`),
+    );
+    assert.ok(link, `Missing ${page} link`);
+    assert.ok(link[1].includes("currentColor"));
+    assert.ok(link[1].includes("<svg"));
+    assert.ok(!link[1].includes("<img"));
+  }
+  const workout = readFileSync(
+      new URL("../icons/nav-workout.svg", import.meta.url),
+      "utf8",
+    ),
+    history = readFileSync(
+      new URL("../icons/nav-history.svg", import.meta.url),
+      "utf8",
+    );
+  assert.ok(workout.includes('id="path12-7"'));
+  assert.ok(history.includes('id="path9"'));
+});
+test("header uses the reference lockup with all gradient dependencies included", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8"),
+    logo = readFileSync(
+      new URL("../icons/brand-lockup.svg", import.meta.url),
+      "utf8",
+    );
+  assert.equal((html.match(/class="brand-lockup"/g) || []).length, 2);
+  assert.ok(!html.includes('class="brand-mark"'));
+  assert.ok(logo.includes('id="g2"'));
+  assert.ok(logo.includes('id="g3"'));
+  const ids = new Set([...logo.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of logo.matchAll(/url\(#([^)]*)\)/g))
+    assert.ok(ids.has(m[1]), `Missing gradient ${m[1]}`);
+  assert.ok(!logo.includes("<script"));
+});

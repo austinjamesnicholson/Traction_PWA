@@ -26,7 +26,7 @@ export function cloudServices({ client, owner }) {
             user_id,
             message: message.trim(),
             page: page.slice(0, 100),
-            client_version: "pwa-v18",
+            client_version: "pwa-v19",
           },
           { onConflict: "id", ignoreDuplicates: true },
         ),
