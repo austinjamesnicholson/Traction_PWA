@@ -1,0 +1,45 @@
+import { previousSets } from "../model.js";
+import { effortLabel } from "../training-context.js";
+import { esc, modal } from "../ui.js";
+import { setTypeSymbol } from "./set-entry.js";
+const empty =
+  '<span class="guidance-empty" aria-label="Not available">&mdash;</span>';
+export function guidanceTable(ctx, sessionID, name, result) {
+  const previous = previousSets(ctx.store.state, name, sessionID),
+    targets = result?.sets || [];
+  const rows = Array.from(
+    { length: Math.max(previous.length, targets.length) },
+    (_, i) => {
+      const p = previous[i],
+        a = targets[i];
+      return `<tr><th scope="row">${i + 1}</th><td aria-label="${p ? p.weight + " lb" : "No previous weight"}">${p ? `<strong>${p.weight}</strong>` : empty}</td><td>${p ? p.reps : empty}</td><td>${p?.effort != null ? `<abbr title="${esc(effortLabel(p))}" aria-label="${esc(effortLabel(p))}">${p.effort}/${p.effortScale || 10}</abbr>` : empty}</td><td>${p?.notes?.trim() ? `<button type="button" class="guidance-note-button" data-guidance-note="${esc(p.setID)}" aria-label="Read previous session set ${i + 1} note" title="Read set note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5" /></svg></button>` : empty}</td><td aria-label="${a ? a.weight + " lb" : "No AI target"}">${a ? `<span class="guidance-target-weight">${setTypeSymbol(a.setType)}<strong>${a.weight}</strong></span>` : empty}</td><td class="guidance-rep-range">${a ? (a.repsMin === a.repsMax ? String(a.repsMin) : a.repsMin + "-" + a.repsMax) : empty}</td></tr>`;
+    },
+  ).join("");
+  return `<div class="guidance-table-wrap"><table class="guidance-table"><caption>Recorded sets and AI targets, in set order.</caption><colgroup><col class="gt-set"></colgroup><colgroup><col class="gt-weight"><col class="gt-reps"><col class="gt-effort"><col class="gt-note"></colgroup><colgroup><col class="gt-target"><col class="gt-target-reps"></colgroup><thead><tr><th scope="col" rowspan="2">Set</th><th scope="colgroup" colspan="4">Previous session</th><th scope="colgroup" colspan="2">AI targets</th></tr><tr><th scope="col">Weight <small>(lb)</small></th><th scope="col">Reps</th><th scope="col">Effort</th><th scope="col">Note</th><th scope="col">Weight <small>(lb)</small></th><th scope="col">Reps</th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="guidance-table-empty">No previous sets or AI targets yet.</td></tr>'}</tbody></table></div>${!result ? '<p class="fine-print">Get guidance to fill the AI target columns.</p>' : ""}`;
+}
+export function bindGuidanceNotes(
+  ctx,
+  sessionID,
+  name,
+  root = document.querySelector("#ai-result"),
+  openNote = modal,
+) {
+  const owner = ctx.cloud?.account?.id || "device";
+  root?.querySelectorAll?.("[data-guidance-note]").forEach((button) => {
+    button.onclick = () => {
+      if ((ctx.cloud?.account?.id || "device") !== owner) return;
+      const previous = previousSets(ctx.store.state, name, sessionID),
+        index = previous.findIndex(
+          (s) => s.setID === button.dataset.guidanceNote,
+        );
+      if (index < 0 || !previous[index].notes?.trim()) return;
+      const dialog = openNote(
+        `Previous session - set ${index + 1} note`,
+        `<p class="guidance-set-note">${esc(previous[index].notes)}</p>`,
+        null,
+      );
+      const close = dialog?.querySelector?.(".actions [data-close]");
+      if (close) close.textContent = "Close";
+    };
+  });
+}

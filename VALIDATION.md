@@ -1,3 +1,11 @@
+## Guidance comparison table (2026-12-09)
+
+- Replaced independent compact lists with a full-width semantic table, grouped Previous session / AI target columns, six requested data columns, and one row per set position. All prior rows remain visible; missing values use an em dash. Target type symbols remain visible. Recorded/recommended order is explicit; warm-ups are not silently reclassified.
+- Read-only prior-note buttons open escaped text in the existing modal, preserve newlines, and check both account identity and exercise/session context. Binding runs before sign-in controls and after fresh AI content is rendered.
+- Removed literal question marks introduced by prior source encoding from rep display and truncation. Reps use ASCII ranges and units in headers. No model output, stored note, or historical data is rewritten.
+- Guidance now uses available width instead of the old 440px heading constraint; the editable set cards keep their existing width. Scoped table rules reset the global Notes-column minimum width and shrink headers/padding on phones without forcing horizontal scroll.
+- `npm test`: 129 passing tests. `npm run check`: passed with 68 offline assets and unchanged prompt examples. Tests cover column content, differing prior/target counts, more than eight prior sets, no-AI state, exact rep ranges, per-set note lookup, escaped multiline notes and account switching. Browser/iPhone visual layout remains unverified.
+
 ## Compact guidance and five-level effort (2026-12-08)
 
 - Previous recorded sets and AI targets share one compact comparison view. Existing history automatically opens the guidance section before a new request. Targets lead; justification follows. Long archived notes are collapsed without changing stored responses.

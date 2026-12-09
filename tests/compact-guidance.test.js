@@ -119,5 +119,5 @@ test("previous data is visible beside targets, including before AI is requested"
   assert.ok(after.includes("45 lb"));
   assert.ok(after.includes("50 lb"));
   assert.ok(after.includes(result.summary));
-  assert.ok(after.includes('class="guidance-columns"'));
+  assert.ok(after.includes('class="guidance-table"'));
 });

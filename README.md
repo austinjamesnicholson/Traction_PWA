@@ -140,3 +140,7 @@ The header and mobile footer follow the supplied Exercise Entry.svg concept, usi
 AI guidance now keeps previous recorded sets beside the target weights and rep ranges, including before guidance is requested. New AI responses use a short history-based justification (240 characters maximum); the caution field is empty unless there is a specific safety concern (160 characters maximum). Older long guidance remains stored, with lengthy notes collapsed. The chart overlay is a separate concept for review, not part of the deployed app yet.
 
 New effort entries use the SVG labels: Very Low / Too Easy, Low / Easy Set, Moderate, High / Near Failure, Very High / Failure. They carry effortScale 5. Existing effortScale 6 and legacy 10 records remain on their original scales and are explicitly labeled; no historical scores are converted. Both AI functions understand all three scales. Prompt example documents are regenerated after these changes.
+
+### Guidance comparison table
+
+The guidance panel uses the available page width and compares set positions in one table: previous weight, reps, original effort scale and note icon, then AI weight/type and reps. Notes open in a read-only popup, preserving line breaks. Missing previous or target sets use a dash; rows do not imply matched set types. Rep ranges use plain ASCII hyphens to avoid the earlier damaged display characters.

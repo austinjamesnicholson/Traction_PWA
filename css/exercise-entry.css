@@ -492,7 +492,8 @@
   color: #a0afc5;
 }
 .exercise-entry-heading {
-  max-width: 440px;
+  max-width: none;
+  width: 100%;
   margin-bottom: 0;
 }
 .entry-context {
@@ -507,49 +508,6 @@
   min-height: 9px;
 }
 
-.guidance-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
-  margin: 12px 0;
-}
-.guidance-columns h3 {
-  font-size: 12px;
-  color: #a0afc5;
-  margin: 0 0 8px;
-}
-.guidance-columns ol {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 8px;
-}
-.guidance-columns li {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-.guidance-columns li > span {
-  font-size: 10px;
-  color: #a0afc5;
-}
-.guidance-columns strong {
-  font-size: 16px;
-  color: #dce8ff;
-  line-height: 1.3;
-}
-.guidance-columns strong small {
-  display: block;
-  font-size: 12px;
-  color: #c1cfe4;
-  font-weight: 400;
-}
-.guidance-columns .set-type-symbol {
-  width: 13px;
-  height: 14px;
-}
 .guidance-headline {
   font-size: 12px;
   margin: 0;
@@ -569,4 +527,169 @@
   font-size: 12px;
   color: #a0afc5;
   cursor: pointer;
+}
+
+/* Use the full guidance width; keep only the editable set cards compact. */
+.exercise-guidance,
+.exercise-guidance .ai-card {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+.guidance-table-wrap {
+  width: 100%;
+  min-width: 0;
+  margin: 12px 0;
+}
+.guidance-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 0;
+}
+.guidance-table caption {
+  text-align: left;
+  font-size: 11px;
+  color: #a0afc5;
+  padding: 0 0 8px;
+}
+.guidance-table th,
+.guidance-table td {
+  padding: 10px 8px;
+  text-align: center;
+  border-bottom: 1px solid #293f5c;
+  overflow-wrap: normal;
+  min-width: 0;
+  max-width: none;
+  white-space: normal;
+  vertical-align: middle;
+}
+.guidance-table thead th {
+  font-size: 12px;
+  line-height: 1.3;
+  color: #b9c9df;
+  font-weight: 600;
+  white-space: normal;
+}
+.guidance-table thead tr:first-child th {
+  background: #172a40;
+}
+.guidance-table thead small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+}
+.guidance-table tbody th {
+  font-size: 12px;
+  color: #a0afc5;
+}
+.guidance-table strong {
+  font-size: 17px;
+  font-weight: 650;
+  color: #dce8ff;
+}
+.guidance-table abbr {
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.guidance-table .gt-set {
+  width: 7%;
+}
+.guidance-table .gt-weight {
+  width: 13%;
+}
+.guidance-table .gt-reps {
+  width: 10%;
+}
+.guidance-table .gt-effort {
+  width: 14%;
+}
+.guidance-table .gt-note {
+  width: 14%;
+}
+.guidance-table .gt-target {
+  width: 23%;
+}
+.guidance-table .gt-target-reps {
+  width: 19%;
+}
+.guidance-target-weight {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.guidance-target-weight .set-type-symbol {
+  width: 17px;
+  height: 19px;
+}
+.guidance-rep-range {
+  white-space: nowrap;
+}
+.guidance-note-button {
+  display: inline-grid;
+  place-items: center;
+  max-width: 100%;
+  width: 38px;
+  height: 36px;
+  min-height: 36px;
+  padding: 4px;
+  border: 1px solid #344d6c;
+  border-radius: 7px;
+  background: #1b3049;
+  color: #bad3f3;
+}
+.guidance-note-button svg {
+  width: 19px;
+  height: 19px;
+}
+.guidance-note-button:hover {
+  background: #2c4666;
+}
+.guidance-note-button:focus-visible {
+  outline: 2px solid #84afff;
+  outline-offset: 2px;
+}
+.guidance-set-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.guidance-empty {
+  color: #8191a8;
+}
+@media (max-width: 520px) {
+  .exercise-guidance .ai-card {
+    padding: 14px 10px;
+  }
+  .guidance-table th,
+  .guidance-table td {
+    padding: 8px 2px;
+  }
+  .guidance-table thead th {
+    font-size: 10px;
+  }
+  .guidance-table {
+    font-size: 12px;
+  }
+  .guidance-table strong {
+    font-size: 14px;
+  }
+  .guidance-table abbr {
+    font-size: 10px;
+  }
+  .guidance-target-weight {
+    gap: 2px;
+  }
+  .guidance-target-weight .set-type-symbol {
+    width: 13px;
+    height: 16px;
+  }
+  .guidance-note-button {
+    width: 100%;
+    height: 38px;
+  }
 }
