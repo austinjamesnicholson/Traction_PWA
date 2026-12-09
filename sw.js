@@ -1,10 +1,20 @@
 // Increment the version after changing app-shell files.
-const CACHE = "traction-shell-v17";
+const CACHE = "traction-shell-v18";
 const ASSETS = [
+  "./icons/brand-wordmark.svg",
+  "./icons/sets/warmup.svg",
+  "./icons/sets/working.svg",
+  "./icons/sets/dropset.svg",
+  "./icons/nav-home.svg",
+  "./icons/nav-workout.svg",
+  "./icons/nav-routines.svg",
+  "./icons/nav-history.svg",
+
   "./",
   "./index.html",
   "./css/styles.css",
   "./css/routines.css",
+  "./css/exercise-entry.css",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/settings-gear.svg",
@@ -54,6 +64,7 @@ const ASSETS = [
   "./js/views/workouts.js",
   "./js/views/workout-card.js",
   "./js/views/hub.js",
+  "./js/views/set-entry.js",
   "./js/views/history.js",
   "./js/views/library.js",
   "./js/views/settings.js",

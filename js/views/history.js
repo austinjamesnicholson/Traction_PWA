@@ -1,3 +1,4 @@
+import { setTypeSymbol } from "./set-entry.js";
 import { savedGuidanceHistory } from "./recommendation-card.js";
 import {
   effortControl,
@@ -107,7 +108,7 @@ export function history(ctx, id, name) {
   );
 }
 function setTable(sets) {
-  return `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th>Notes</th><th>Time</th><th>Action</th></tr></thead><tbody>${sets.map((s, i) => `<tr><td>${i + 1}</td><td>${s.weight}</td><td>${s.reps}<small class="set-effort">${esc(effortLabel(s))}${s.setType === "warmUp" ? " / warm-up" : s.setType === "dropSet" ? " / dropset" : ""}</small></td><td>${esc(s.notes) || "—"}</td><td>${time(s.timestamp)}</td><td><button class="quiet" data-edit="${esc(s.setID)}">Edit</button></td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th>Notes</th><th>Time</th><th>Action</th></tr></thead><tbody>${sets.map((s, i) => `<tr><td>${i + 1}</td><td>${s.weight}</td><td>${s.setType ? setTypeSymbol(s.setType) : ""} ${s.reps}<small class="set-effort">${esc(effortLabel(s))}${s.setType === "warmUp" ? " / warm-up" : s.setType === "dropSet" ? " / dropset" : ""}</small></td><td>${esc(s.notes) || "—"}</td><td>${time(s.timestamp)}</td><td><button class="quiet" data-edit="${esc(s.setID)}">Edit</button></td></tr>`).join("")}</tbody></table></div>`;
 }
 export function bindHistory(ctx, id, name) {
   if (id === "exercises") {

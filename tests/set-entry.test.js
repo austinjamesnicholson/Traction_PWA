@@ -1,0 +1,133 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { setEntry, setTypeSymbol } from "../js/views/set-entry.js";
+import { hub, bindHub } from "../js/views/hub.js";
+import { freshState } from "../js/store.js";
+import { newDraft, commitExerciseSets } from "../js/exercise-log.js";
+import { saveRecommendation } from "../js/recommendations.js";
+const exercises = JSON.parse(
+    readFileSync(new URL("../data/exercises.json", import.meta.url)),
+  ),
+  e = exercises[0];
+const session = {
+  sessionID: "s",
+  templateName: "Austin Push",
+  startedAt: "2026-12-08T10:00:00Z",
+  endedAt: null,
+};
+test("SVG symbols map to set types and dot groups preserve legacy values, labels and safe text", () => {
+  for (const [type, file] of [
+    ["warmUp", "warmup"],
+    ["working", "working"],
+    ["dropSet", "dropset"],
+  ])
+    assert.ok(setTypeSymbol(type).includes(`/sets/${file}.svg`));
+  const a = setEntry(
+      {
+        ...newDraft(),
+        id: "a",
+        notes: "<script>alert(1)</script>",
+        setType: "dropSet",
+      },
+      0,
+      "Unsaved",
+    ),
+    b = setEntry({ ...newDraft(), id: "b" }, 1, "Saved");
+  assert.ok(a.includes('name="effort-a"'));
+  assert.ok(b.includes('name="effort-b"'));
+  assert.equal((a.match(/type="radio"/g) || []).length, 6);
+  assert.ok(a.includes("&lt;script&gt;"));
+  assert.ok(a.includes('data-set-type="warmUp"'));
+  assert.ok(a.includes('aria-label="Remove set 1"'));
+  const old = setEntry(
+    { ...newDraft(), effort: 8, effortScale: 10 },
+    0,
+    "Saved",
+  );
+  assert.ok(old.includes("Keep 8/10 (legacy)"));
+  assert.ok(old.includes('value="legacy:8" checked'));
+});
+test("type picker and effort radio handlers update drafts and retain saved order", () => {
+  const state = freshState();
+  state.sessions = [session];
+  const row = { ...newDraft(), weight: 50, reps: 8 };
+  const status = { textContent: "", classList: { toggle() {} } },
+    container = {
+      dataset: { row: row.id },
+      querySelector: (q) => (q === "[data-state]" ? status : null),
+    };
+  const input = {
+      name: `effort-${row.id}`,
+      value: "6",
+      closest: () => container,
+    },
+    type = { dataset: { setType: "dropSet" }, closest: () => container };
+  const rows = {
+    innerHTML: "",
+    querySelectorAll: (q) =>
+      q === "input, select" ? [input] : q === "[data-set-type]" ? [type] : [],
+    querySelector: () => ({ focus() {} }),
+  };
+  const nodes = {
+    "#set-rows": rows,
+    "#draft-status": {},
+    "#set-error": {},
+    "#add-set": {},
+    "#sets-form": {},
+    "#discard": {},
+  };
+  const context = {
+    store: { state, update: (fn) => fn(state) },
+    rows: [row],
+    draftKey: `s|${e.name}`,
+    exercises,
+    cloud: { account: null },
+    render() {},
+  };
+  const previous = globalThis.document;
+  globalThis.document = { querySelector: (q) => nodes[q] || null };
+  try {
+    bindHub(context, "s", e.name);
+    input.oninput();
+    assert.equal(row.effort, 6);
+    assert.equal(row.effortScale, 6);
+    type.onclick();
+    assert.equal(row.setType, "dropSet");
+    assert.equal(state.drafts[context.draftKey][0].setType, "dropSet");
+    commitExerciseSets(state, "s", e.name, context.rows);
+    assert.equal(state.sets[0].setType, "dropSet");
+    assert.equal(state.sets[0].effortScale, 6);
+  } finally {
+    globalThis.document = previous;
+  }
+});
+test("exercise screen retains saved guidance, setup, previous sets and explicit save actions", () => {
+  const s = freshState();
+  s.sessions = [session];
+  saveRecommendation(s, {
+    id: "r",
+    sessionID: "s",
+    exerciseName: e.name,
+    generatedAt: session.startedAt,
+    fingerprint: "x",
+    result: {
+      headline: "Retained guidance",
+      summary: "Summary",
+      sessionSuggestion: "Review",
+      sets: [
+        { setType: "working", weight: 50, unit: "lb", repsMin: 8, repsMax: 10 },
+      ],
+    },
+  });
+  const html = hub(
+    { store: { state: s }, exercises, cloud: { account: { id: "test" } } },
+    "s",
+    e.name,
+  );
+  assert.match(html, /class="exercise-guidance" open/);
+  assert.ok(html.includes("Retained guidance"));
+  assert.ok(html.includes('id="setup-notes-form"'));
+  assert.ok(html.includes('id="sets-form"'));
+  assert.ok(html.includes("Save sets"));
+});

@@ -130,3 +130,7 @@ Recommendations are saved as private journal records in `aiRecommendations`, syn
 The profile now offers optional Sex (Male/Female) and no Gender field. The removal migration strips old Gender values without guessing a Sex value, advances cloud revisions, and prevents old clients from reintroducing the retired field. Apply `supabase/migrations/*_remove_profile_gender.sql` after the base schema for a fresh installation.
 
 New effort entries use six labeled levels from Very easy to Failure. Existing 1-10 values retain their legacy scale until explicitly replaced. Dropset is available in logging/history and AI context. Skips include a common reason plus optional notes. AI guidance remains visible after saves and refresh failures, with an explicit stale notice and refresh button. Profile inputs are constrained to their grid cells and stack on phones.
+
+### Exercise Entry SVG design
+
+The header and mobile footer follow the supplied Exercise Entry.svg concept, using vector wordmark/navigation assets. Compact set cards use the supplied flame (warm-up), green diamond (working), and purple down arrow (dropset). Select a Type symbol to change it. Effort is a keyboard-accessible dot strip retaining the existing six-level scale and explicitly marked legacy values, with a Clear control. Saved guidance stays open after returning to the exercise. Private setup notes and previous sets are available in collapsible sections; set saving remains explicit.

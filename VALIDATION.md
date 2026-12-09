@@ -1,3 +1,10 @@
+## Exercise Entry SVG UI update (2026-12-08)
+
+- Inspected the full SVG drawing, including the three off-canvas set-type symbols. Extracted the original paths and outlined the wordmark text so its appearance does not depend on device fonts. Retained the app icon beside the wordmark.
+- Updated header actions, mobile bottom navigation, exercise heading/back action, blue guidance disclosure, and compact numbered set cards with symbol-based type selection and a connected effort radio strip. Retained six effort levels and legacy data semantics rather than reinterpreting saved scores as the five positions drawn in the concept.
+- Machine notes and previous sets remain available. Saved guidance opens on return after a save. The set controls retain explicit save/discard, field validation, unique radio groups, keyboard-accessible type menu, and no horizontal scrolling in the new grid.
+- Original asset rendering verified. `npm test`: 121 passing tests; `npm run check`: passed with 66 offline assets and unchanged prompt examples. New tests cover symbol mapping, unique radio groups, safe text, legacy effort display, type/effort draft handlers, save semantics and guidance restoration. Browser visual inspection was attempted but the browser access host is unavailable; physical iPhone rendering remains unverified. No backend, AI prompt, or account-data changes were made.
+
 ## Feedback fixes (2026-12-08)
 
 - Added Dropset across logging, editing, backups, validation and AI context. New effort entries use six labeled levels; old 1-10 values remain explicitly marked as legacy in UI and AI requests.

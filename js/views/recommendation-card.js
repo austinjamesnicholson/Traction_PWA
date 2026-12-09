@@ -1,3 +1,4 @@
+import { setTypeSymbol } from "./set-entry.js";
 import {
   guidancePreferences,
   countControls,
@@ -26,7 +27,7 @@ function guidance(ctx, id, name, entry) {
       session,
       ctx.exercises,
     );
-  return `<h3>${esc(result.headline)}</h3><p>${esc(result.summary)}</p><ul class="recommendation-sets">${result.sets.map((s) => `<li><span>${s.setType === "warmUp" ? "Warm-up" : s.setType === "dropSet" ? "Dropset" : "Working"}</span><strong>${s.weight} lb × ${s.repsMin === s.repsMax ? s.repsMin : s.repsMin + "–" + s.repsMax} reps</strong></li>`).join("")}</ul><p>${esc(result.sessionSuggestion)}</p>${comparisonPreview(ctx, name)}${stale ? '<p class="warning">Saved recommendation retained. Your workout data changed; refresh only when you want new guidance.</p>' : ""}`;
+  return `<h3>${esc(result.headline)}</h3><p>${esc(result.summary)}</p><ul class="recommendation-sets">${result.sets.map((s) => `<li><span>${setTypeSymbol(s.setType)} ${s.setType === "warmUp" ? "Warm-up" : s.setType === "dropSet" ? "Dropset" : "Working"}</span><strong>${s.weight} lb × ${s.repsMin === s.repsMax ? s.repsMin : s.repsMin + "–" + s.repsMax} reps</strong></li>`).join("")}</ul><p>${esc(result.sessionSuggestion)}</p>${comparisonPreview(ctx, name)}${stale ? '<p class="warning">Saved recommendation retained. Your workout data changed; refresh only when you want new guidance.</p>' : ""}`;
 }
 export function recommendationCard(ctx, id, name) {
   const user = ctx.cloud?.account;
