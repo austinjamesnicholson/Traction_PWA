@@ -1,4 +1,5 @@
-import { esc, date, number, empty } from "./ui.js";
+import { strengthHistory } from "./charts/strength-history.js";
+import { esc, date, number } from "./ui.js";
 import { ordered } from "./model.js";
 const palette = [
   "#71a5ff",
@@ -9,12 +10,9 @@ const palette = [
   "#d2d66b",
 ];
 export function charts(sets) {
+  const history = strengthHistory(sets);
   sets = sets.filter((s) => s.weight > 0 && s.reps > 0);
-  if (!sets.length)
-    return empty(
-      "Your progress starts here",
-      "Save sets with weight and reps to see your charts.",
-    );
+  if (!sets.length) return history;
   const groups = [
     ...new Set(
       [...sets]
@@ -56,5 +54,8 @@ export function charts(sets) {
       .join("")}</svg>`;
   }
   const legend = `<div class="chart-legend">${groups.map((g, i) => `<span><i style="background:${palette[i % palette.length]}"></i>${date(g[0].timestamp)} · ${esc(g[0].sessionID.slice(0, 4))}</span>`).join("")}</div>`;
-  return `<div class="charts-grid"><section class="card"><h2>Weight vs. reps</h2><p>Each color is a workout session.</p>${plot(false)}${legend}</section><section class="card"><h2>Fatigue</h2><p>Weight × reps across sets in each session.</p>${plot(true)}${legend}</section></div>`;
+  return (
+    history +
+    `<div class="charts-grid"><section class="card"><h2>Fatigue</h2><p>Weight × reps across sets in each session.</p>${plot(true)}${legend}</section></div>`
+  );
 }

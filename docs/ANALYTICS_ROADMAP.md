@@ -29,6 +29,10 @@ Test all six reference sessions and the detailed December 7 values. Also test le
 
 ## Phase 3 — Strength History chart
 
+Implemented in `js/charts/strength-data.js`, `strength-svg.js`, and `strength-history.js`, with a full-width responsive chart in exercise history and exercise logging. The renderer projects 3D geometry into SVG, requiring no third-party dependency or WebGL. Four views, working/warmup/drop/unknown filters, date bounds, lb/kg display conversion, independent guides, reset, mouse/keyboard rotation, opt-in touch rotation, point details, notes, and overlapping-point selection are available. Detailed controls collapse to preserve chart space. Previous effort definitions appear gray rather than being silently mapped to the new RIR scale. Existing tester1 reference and timing/context examples already cover this feature; no new persisted fields or cloud-data refresh is required.
+
+Validation: all 155 automated tests pass, including chart controls, real date spacing, unit conversion, empty/single/bodyweight/legacy cases, duplicate coordinates, owner changes, frame cleanup, the complete tester fixture, 5,000 valid sets, and projection bounds at widths 280–1100. Native Chrome preview confirmed the four views, mouse rotation, selected-set notes, and narrow/desktop layouts. Actual iPhone PWA touch behavior remains a device validation item. New assets are included in offline cache version 24; AI prompts and saved records are unchanged.
+
 - Axes: **X date, Y weight, Z reps**. One point per set; effort determines color. Working sets default; warmups/drops optional.
 - Views: 3D, Weight vs Reps, Date vs Weight, Date vs Reps. Preserve actual date spacing.
 - Toggles: iso-weight lines (default on), iso-weight planes, vertical projections.

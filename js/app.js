@@ -1,3 +1,4 @@
+import { bindCharts } from "./charts/strength-history.js";
 import { openFeedback } from "./views/feedback.js";
 import { exercisesPage, bindExercisesPage } from "./views/exercises.js";
 import { aiRoutinePage, bindAIRoutine } from "./views/ai-routine.js";
@@ -166,6 +167,7 @@ try {
         ? route[0](ctx, ...args)
         : empty("Page not found", "Choose a page from the navigation.");
       route?.[1]?.(ctx, ...args);
+      bindCharts(ctx);
       const current = ["session", "hub"].includes(page)
         ? "workouts"
         : ["database", "exercises"].includes(page)
