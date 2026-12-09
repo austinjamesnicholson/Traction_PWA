@@ -35,15 +35,35 @@ export function guidancePreferences(state, name) {
       ?.guidancePreferences,
   };
 }
-export function effortValue(value) {
+export const EFFORT_LABELS = [
+  "Very easy",
+  "Easy",
+  "Moderate",
+  "Hard",
+  "Very hard",
+  "Failure",
+];
+export function effortValue(value, scale = 10) {
   if (value === "" || value == null) return null;
   const n = Number(value);
-  if (!Number.isInteger(n) || n < 1 || n > 10)
-    throw Error("Effort must be a whole number from 1 to 10, or left blank.");
+  if (![6, 10].includes(scale) || !Number.isInteger(n) || n < 1 || n > scale)
+    throw Error("Choose a valid effort level, or leave it blank.");
   return n;
 }
-export function effortControl(value = null) {
-  return `<label>Effort (optional)<select name="effort"><option value="">Not recorded</option>${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}" ${Number(value) === i + 1 ? "selected" : ""}>${i + 1}${i === 5 ? " - moderate" : i === 7 ? " - hard" : i === 9 ? " - maximum" : ""}</option>`).join("")}</select><small>1 = very easy; 10 = maximum effort</small></label>`;
+export function effortInput(value) {
+  if (String(value).startsWith("legacy:"))
+    return { effort: effortValue(String(value).slice(7), 10), effortScale: 10 };
+  return { effort: effortValue(value, 6), effortScale: 6 };
+}
+export function effortLabel(row) {
+  if (row.effort == null || row.effort === "") return "Effort not recorded";
+  return (row.effortScale || 10) === 6
+    ? `${row.effort}/6 - ${EFFORT_LABELS[row.effort - 1]}`
+    : `${row.effort}/10 (legacy)`;
+}
+export function effortControl(value = null, scale = 10) {
+  const legacy = value != null && value !== "" && scale === 10;
+  return `<label>Effort (optional)<select name="effort"><option value="">Not recorded</option>${legacy ? `<option value="legacy:${value}" selected>Keep ${value}/10 (legacy)</option>` : ""}${EFFORT_LABELS.map((label, i) => `<option value="${i + 1}" ${!legacy && Number(value) === i + 1 ? "selected" : ""}>${i + 1} - ${label}</option>`).join("")}</select><small>1 = very easy; 6 = failure</small></label>`;
 }
 export function countControls(p) {
   return `<div class="form-grid"><label>Working sets<select name="workingSets">${Array.from({ length: 6 }, (_, i) => `<option ${p.workingSets === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label><label>Warm-up sets<select name="warmupSets">${[0, 1, 2].map((n) => `<option ${p.warmupSets === n ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`;

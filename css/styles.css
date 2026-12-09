@@ -1945,3 +1945,36 @@ img.brand-mark {
   font-size: 0.75rem;
   color: var(--muted);
 }
+
+#profile-form .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#profile-form label {
+  min-width: 0;
+}
+#profile-form input,
+#profile-form select {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+@media (max-width: 600px) {
+  #profile-form .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.skip-reasons {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.skip-reasons label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem;
+}
+.skip-reasons input {
+  width: auto;
+}

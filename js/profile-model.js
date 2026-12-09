@@ -57,6 +57,12 @@ export function saveProfile(
   { forceMeasurement = false, today = new Date() } = {},
 ) {
   const p = { ...state.profile };
+  delete p.gender;
+  if (input.sex !== undefined) {
+    if (!["", "Male", "Female"].includes(input.sex))
+      throw Error("Choose Male or Female, or leave Sex blank.");
+    p.sex = input.sex;
+  }
   if (input.experience !== undefined) {
     const g = {
       experience: input.experience,
@@ -67,14 +73,10 @@ export function saveProfile(
       throw Error("Choose valid experience and set counts.");
     p.guidancePreferences = g;
   }
-  for (const k of ["firstName", "lastName", "dateOfBirth", "gender"])
+  for (const k of ["firstName", "lastName", "dateOfBirth", "sex"])
     if (input[k] !== undefined) p[k] = String(input[k]).trim();
-  if (
-    (p.firstName || "").length > 80 ||
-    (p.lastName || "").length > 80 ||
-    (p.gender || "").length > 80
-  )
-    throw Error("Keep names and gender under 80 characters.");
+  if ((p.firstName || "").length > 80 || (p.lastName || "").length > 80)
+    throw Error("Keep names under 80 characters.");
   if (p.dateOfBirth) {
     const age = ageOn(p.dateOfBirth, today);
     if (age === null || age > 125) throw Error("Enter a valid date of birth.");
@@ -117,9 +119,12 @@ export function saveProfile(
 }
 export function validateProfileExtras(state) {
   const p = state.profile;
+  delete p.gender;
+  if (p.sex != null && !["", "Male", "Female"].includes(p.sex))
+    throw Error("Invalid sex selection.");
   if (p.guidancePreferences && !validGuidance(p.guidancePreferences))
     throw Error("Invalid guidance preferences.");
-  for (const k of ["firstName", "lastName", "gender"])
+  for (const k of ["firstName", "lastName"])
     if (p[k] != null && (typeof p[k] !== "string" || p[k].length > 80))
       throw Error("Invalid profile details.");
   if (

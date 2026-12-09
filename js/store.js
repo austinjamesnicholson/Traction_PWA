@@ -139,10 +139,29 @@ export function validateState(state, exercises, templates) {
       throw new Error("Backup has an active workout with an unknown template.");
   }
   for (const row of [...state.sets, ...Object.values(state.drafts).flat()]) {
-    effortValue(row.effort);
-    if (row.setType != null && !["warmUp", "working"].includes(row.setType))
+    if (row.effortScale != null && ![6, 10].includes(row.effortScale))
+      throw Error("Invalid effort scale.");
+    effortValue(row.effort, row.effortScale || 10);
+    if (
+      row.setType != null &&
+      !["warmUp", "working", "dropSet"].includes(row.setType)
+    )
       throw Error("Invalid set type.");
   }
+  if (
+    state.skips.some(
+      (s) =>
+        s.reason != null &&
+        ![
+          "Equipment occupied",
+          "Fatigue",
+          "Not enough time",
+          "Pain/discomfort",
+          "Other",
+        ].includes(s.reason),
+    )
+  )
+    throw Error("Invalid skip reason.");
   validateAIHistory(state);
   if (
     (state.aiRecommendations || []).some(

@@ -4,9 +4,10 @@ const keys = (x, allowed) =>
 const text = (x, n) => typeof x === "string" && x.length <= n;
 const integer = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
 const number = (x, min, max) => Number.isFinite(x) && x >= min && x <= max;
-export const validEffort = (x) => x == null || integer(x, 1, 10);
+export const validEffort = (x, scale = 10) =>
+  [6, 10].includes(scale) && (x == null || integer(x, 1, scale));
 export const validSetType = (x) =>
-  x == null || ["warmUp", "working"].includes(x);
+  x == null || ["warmUp", "working", "dropSet"].includes(x);
 export function validTraining(x) {
   return (
     keys(x, ["experience", "workingSets", "warmupSets"]) &&
@@ -31,6 +32,7 @@ export function validWorkoutContext(rows) {
           "weight",
           "reps",
           "effort",
+          "effortScale",
           "setType",
         ]) &&
         text(r.exercise, 160) &&
@@ -41,14 +43,14 @@ export function validWorkoutContext(rows) {
         Number.isFinite(Date.parse(r.time)) &&
         number(r.weight, 0, 5000) &&
         integer(r.reps, 1, 1000) &&
-        validEffort(r.effort) &&
+        validEffort(r.effort, r.effortScale ?? 10) &&
         validSetType(r.setType),
     )
   );
 }
 const target = (s) =>
   keys(s, ["setType", "weight", "unit", "repsMin", "repsMax"]) &&
-  ["warmUp", "working"].includes(s.setType) &&
+  ["warmUp", "working", "dropSet"].includes(s.setType) &&
   number(s.weight, 0, 5000) &&
   s.unit === "lb" &&
   integer(s.repsMin, 1, 100) &&
@@ -75,6 +77,7 @@ export function validComparisons(rows) {
               "weight",
               "reps",
               "effort",
+              "effortScale",
               "setType",
               "weightDelta",
               "repsDelta",
@@ -82,7 +85,7 @@ export function validComparisons(rows) {
             integer(s.slot, 0, 1000) &&
             number(s.weight, 0, 5000) &&
             integer(s.reps, 1, 1000) &&
-            validEffort(s.effort) &&
+            validEffort(s.effort, s.effortScale ?? 10) &&
             validSetType(s.setType) &&
             (s.weightDelta === null || number(s.weightDelta, -5000, 5000)) &&
             (s.repsDelta === null || integer(s.repsDelta, -1000, 1000)),
@@ -109,6 +112,7 @@ export function contextPayload(p) {
       weight: r.weight,
       reps: r.reps,
       effort: r.effort ?? null,
+      effortScale: r.effortScale ?? 10,
       setType: r.setType ?? null,
     })),
     priorGuidance: (p.priorGuidance || []).map((r) => ({
@@ -125,6 +129,7 @@ export function contextPayload(p) {
         weight: s.weight,
         reps: s.reps,
         effort: s.effort ?? null,
+        effortScale: s.effortScale ?? 10,
         setType: s.setType ?? null,
         weightDelta: s.weightDelta,
         repsDelta: s.repsDelta,

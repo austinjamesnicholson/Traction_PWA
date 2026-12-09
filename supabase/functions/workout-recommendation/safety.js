@@ -70,6 +70,7 @@ export function workoutModelPayload(p) {
       reps: v.reps,
       note: v.note,
       effort: v.effort ?? null,
+      effortScale: v.effortScale ?? 10,
       setType: v.setType ?? null,
     })),
   });
@@ -91,6 +92,7 @@ export function workoutModelPayload(p) {
       skips: p.sessionChanges.skips.map((s) => ({
         block: s.block,
         note: s.note,
+        reason: s.reason || null,
       })),
     },
   };

@@ -128,7 +128,16 @@ export function replaceBlock(state, session, block, name) {
     timestamp: now(),
   });
 }
-export function skipBlock(state, session, block, note) {
+export const SKIP_REASONS = [
+  "Equipment occupied",
+  "Fatigue",
+  "Not enough time",
+  "Pain/discomfort",
+  "Other",
+];
+export function skipBlock(state, session, block, note, reason = null) {
+  if (reason != null && !SKIP_REASONS.includes(reason))
+    throw Error("Choose a valid skip reason.");
   if (typeof note !== "string" || note.length > 2000)
     throw Error("Skip notes must be 2,000 characters or fewer.");
   state.replacements = state.replacements.filter(
@@ -145,6 +154,7 @@ export function skipBlock(state, session, block, note) {
       block.kind === "singleExercise" ? block.exercises[0] : block.title,
     templateItemID: block.id,
     note,
+    reason,
     timestamp: now(),
   });
 }

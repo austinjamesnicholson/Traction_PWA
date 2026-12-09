@@ -124,3 +124,9 @@ Each logged set can record optional effort from 1 (very easy) to 10 (maximum) an
 AI guidance receives up to 64 saved sets across the current workout, with muscle groups, order, effort and set type. Unsaved drafts, private machine setups, names and body metrics are excluded. The existing request size and per-account quotas remain enforced.
 
 Recommendations are saved as private journal records in `aiRecommendations`, synchronized and included in backups. Newly logged sets link to the latest recommendation and the matching set type; editing an existing set retains its original link. Up to three recent recommendations with linked actual performance are sent to future guidance. Weight deltas compare to the target; rep deltas are zero within the target range, or the distance outside it. Extra sets without a matching target are identified separately. Saved original targets can be reviewed in History and are never overwritten by actual performance. This is explicit request context, not model training.
+
+### Feedback fixes (December 8)
+
+The profile now offers optional Sex (Male/Female) and no Gender field. The removal migration strips old Gender values without guessing a Sex value, advances cloud revisions, and prevents old clients from reintroducing the retired field. Apply `supabase/migrations/*_remove_profile_gender.sql` after the base schema for a fresh installation.
+
+New effort entries use six labeled levels from Very easy to Failure. Existing 1-10 values retain their legacy scale until explicitly replaced. Dropset is available in logging/history and AI context. Skips include a common reason plus optional notes. AI guidance remains visible after saves and refresh failures, with an explicit stale notice and refresh button. Profile inputs are constrained to their grid cells and stack on phones.

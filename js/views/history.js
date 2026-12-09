@@ -1,5 +1,9 @@
 import { savedGuidanceHistory } from "./recommendation-card.js";
-import { effortControl, effortValue } from "../training-context.js";
+import {
+  effortControl,
+  effortInput,
+  effortLabel,
+} from "../training-context.js";
 import {
   heading,
   esc,
@@ -62,7 +66,7 @@ export function history(ctx, id, name) {
         .filter((s) => s.sessionID === id)
         .map(
           (s) =>
-            `<div class="change-row"><span class="badge">Skipped</span><div><strong>${esc(s.exerciseName)}</strong><p>${esc(s.note) || "No note"}</p></div></div>`,
+            `<div class="change-row"><span class="badge">Skipped</span><div><strong>${esc(s.exerciseName)}</strong><p>${esc(s.reason || "")}${s.reason && s.note ? ": " : ""}${esc(s.note) || (s.reason ? "" : "No note")}</p></div></div>`,
         ),
       ...state.replacements
         .filter((r) => r.sessionID === id)
@@ -103,7 +107,7 @@ export function history(ctx, id, name) {
   );
 }
 function setTable(sets) {
-  return `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th>Notes</th><th>Time</th><th>Action</th></tr></thead><tbody>${sets.map((s, i) => `<tr><td>${i + 1}</td><td>${s.weight}</td><td>${s.reps}<small class="set-effort">${s.effort == null ? "Effort not recorded" : "Effort " + s.effort + "/10"}${s.setType === "warmUp" ? " / warm-up" : ""}</small></td><td>${esc(s.notes) || "—"}</td><td>${time(s.timestamp)}</td><td><button class="quiet" data-edit="${esc(s.setID)}">Edit</button></td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th>Notes</th><th>Time</th><th>Action</th></tr></thead><tbody>${sets.map((s, i) => `<tr><td>${i + 1}</td><td>${s.weight}</td><td>${s.reps}<small class="set-effort">${esc(effortLabel(s))}${s.setType === "warmUp" ? " / warm-up" : s.setType === "dropSet" ? " / dropset" : ""}</small></td><td>${esc(s.notes) || "—"}</td><td>${time(s.timestamp)}</td><td><button class="quiet" data-edit="${esc(s.setID)}">Edit</button></td></tr>`).join("")}</tbody></table></div>`;
 }
 export function bindHistory(ctx, id, name) {
   if (id === "exercises") {
@@ -187,7 +191,7 @@ export function bindEdit(ctx) {
         );
         modal(
           "Edit saved set",
-          `<p>${esc(set.exerciseName)} · ${date(set.timestamp)}</p><div class="form-grid"><label>Weight (lb)<input type="number" name="weight" required min="0" max="5000" step="any" value="${set.weight}"></label><label>Reps<input type="number" name="reps" required min="1" max="1000" step="1" value="${set.reps}"></label></div>${effortControl(set.effort)}<label>Set type<select name="setType"><option value="working" ${set.setType !== "warmUp" ? "selected" : ""}>Working</option><option value="warmUp" ${set.setType === "warmUp" ? "selected" : ""}>Warm-up</option></select></label><label>Notes<textarea name="notes" maxlength="2000">${esc(set.notes)}</textarea></label>`,
+          `<p>${esc(set.exerciseName)} · ${date(set.timestamp)}</p><div class="form-grid"><label>Weight (lb)<input type="number" name="weight" required min="0" max="5000" step="any" value="${set.weight}"></label><label>Reps<input type="number" name="reps" required min="1" max="1000" step="1" value="${set.reps}"></label></div>${effortControl(set.effort, set.effortScale || 10)}<label>Set type<select name="setType"><option value="working" ${!set.setType || set.setType === "working" ? "selected" : ""}>Working</option><option value="warmUp" ${set.setType === "warmUp" ? "selected" : ""}>Warm-up</option><option value="dropSet" ${set.setType === "dropSet" ? "selected" : ""}>Dropset</option></select></label><label>Notes<textarea name="notes" maxlength="2000">${esc(set.notes)}</textarea></label>`,
           (data) => {
             if (!validSet(data.get("weight"), data.get("reps")))
               throw new Error(
@@ -207,7 +211,7 @@ export function bindEdit(ctx) {
                   weight: Number(data.get("weight")),
                   reps: Number(data.get("reps")),
                   notes: data.get("notes"),
-                  effort: effortValue(data.get("effort")),
+                  ...effortInput(data.get("effort")),
                   setType: data.get("setType"),
                 },
               ),

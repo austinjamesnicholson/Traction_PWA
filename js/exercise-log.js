@@ -24,7 +24,16 @@ export function draftRows(rows, saved = [], clock = Date.now()) {
 }
 export function newDraft(rows = [], saved = [], clock = Date.now()) {
   return draftRows(
-    [{ id: uid(), setID: null, weight: "", reps: "", notes: "" }],
+    [
+      {
+        id: uid(),
+        setID: null,
+        weight: "",
+        reps: "",
+        notes: "",
+        effortScale: 6,
+      },
+    ],
     [...saved, ...rows],
     clock,
   )[0];
@@ -32,8 +41,11 @@ export function newDraft(rows = [], saved = [], clock = Date.now()) {
 export function commitExerciseSets(state, sessionID, exerciseName, rows) {
   rows.forEach((r) => {
     assertText(r.notes, 2000, "Set notes");
-    effortValue(r.effort);
-    if (r.setType != null && !["warmUp", "working"].includes(r.setType))
+    effortValue(r.effort, r.effortScale || 10);
+    if (
+      r.setType != null &&
+      !["warmUp", "working", "dropSet"].includes(r.setType)
+    )
       throw Error("Invalid set type.");
   });
   if (rows.some((r) => !validSet(r.weight, r.reps)))
@@ -61,7 +73,8 @@ export function commitExerciseSets(state, sessionID, exerciseName, rows) {
       weight: Number(row.weight),
       reps: Number(row.reps),
       notes: row.notes,
-      effort: effortValue(row.effort),
+      effort: effortValue(row.effort, row.effortScale || 10),
+      effortScale: row.effortScale || 10,
       setType: row.setType || "working",
     };
     if (existing) {
@@ -70,6 +83,7 @@ export function commitExerciseSets(state, sessionID, exerciseName, rows) {
         existing.reps !== values.reps ||
         existing.notes !== values.notes ||
         (existing.effort ?? null) !== values.effort ||
+        (existing.effortScale || 10) !== values.effortScale ||
         (existing.setType || "working") !== values.setType
       )
         changed = true;

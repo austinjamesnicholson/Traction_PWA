@@ -19,8 +19,10 @@ const canonical = (value) =>
 export const equal = (a, b) =>
   JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 export function cloudDocument(state) {
+  const privateState = copy(state);
+  delete privateState.profile.gender;
   return {
-    ...copy(state),
+    ...privateState,
     customRoutines: copy(state.customRoutines || []),
     customExercises: copy(state.customExercises || []),
     measurements: copy(state.measurements || []),
@@ -78,6 +80,7 @@ export function mergeDocuments(base, local, remote, prefer) {
     ...Object.keys(local.profile),
     ...Object.keys(remote.profile),
   ])) {
+    if (field === "gender") continue;
     const value = choose(
       base.profile[field],
       local.profile[field],

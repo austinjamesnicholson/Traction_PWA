@@ -1,3 +1,12 @@
+## Feedback fixes (2026-12-08)
+
+- Added Dropset across logging, editing, backups, validation and AI context. New effort entries use six labeled levels; old 1-10 values remain explicitly marked as legacy in UI and AI requests.
+- Saved AI guidance takes precedence over older memory cache entries. It stays visible after set saves, cache clearing/reload, and failed refreshes; errors use a separate status area. Regression coverage exercises these paths.
+- Skip dialog uses required common-reason radio buttons plus optional notes, with structured validation and AI context. Phone profile grids stack, with minimum/maximum input sizing to constrain native date inputs.
+- Gender removed from profile UI, serialized journals, merging and saved cloud profiles. Migration advances affected revisions, strips retired fields on subsequent writes, and validates optional Male/Female Sex. No conversion of Gender to Sex. Old local backups are normalized on load.
+- `npm test`: 118 passing tests. `npm run check`: passed with 56 offline assets and generated prompt consistency. A live tester1-only transaction verified field removal on writes and was rolled back; zero cloud profiles retain Gender. Feedback submissions now report version pwa-v17 rather than the stale pwa-v12 label.
+- Physical iPhone rendering and real authenticated model generation remain unverified. No unrelated personal data or feedback statuses were changed.
+
 ## Workout context, effort and saved AI guidance (2026-12-05)
 
 - Profile experience and set-count defaults; exercise-level overrides reuse private synchronized settings. Optional effort (1-10) and set type survive drafts, save, historical editing and sync. Legacy records remain compatible.

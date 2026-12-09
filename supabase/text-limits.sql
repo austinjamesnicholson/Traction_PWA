@@ -10,7 +10,7 @@ create function public.traction_text_within_limits(document jsonb) returns boole
  and coalesce(length(document->'profile'->'trainingPreferences'->>'anythingElse'),0)<=2000
  and coalesce(length(document->'profile'->>'firstName'),0)<=80
  and coalesce(length(document->'profile'->>'lastName'),0)<=80
- and coalesce(length(document->'profile'->>'gender'),0)<=80;
+ and coalesce(length(document->'profile'->>'sex'),0)<=80;
 $$;
 revoke all on function public.traction_text_within_limits(jsonb) from public,anon;
 grant execute on function public.traction_text_within_limits(jsonb) to authenticated,service_role;

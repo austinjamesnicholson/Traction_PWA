@@ -40,3 +40,5 @@ Automated tests cover auth adapter contracts and simulated two-device behavior. 
 Feedback, pending exercise requests, and the shared exercise catalog use the additive `supabase/community-schema.sql` setup, already applied to the hosted project. See [COMMUNITY_ADMIN.md](COMMUNITY_ADMIN.md) for access rules and review/publishing instructions. Profile measurements and personal exercises sync inside the existing private journal with per-record merge handling.
 
 The AI burst/cooldown upgrade is in `supabase/ai-request-limits.sql` (apply after `ai-schema.sql`), and journal field limits are in `supabase/text-limits.sql` (apply after `schema.sql`). Both are already deployed. Existing journal data was checked for compatibility before adding the text constraint.
+
+Apply `supabase/migrations/*_remove_profile_gender.sql` after the base schema. This retires Gender from saved profiles, validates optional Sex, and strips the retired field on future writes. It does not infer Sex from old entries.

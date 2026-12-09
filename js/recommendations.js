@@ -30,6 +30,7 @@ export function recommendationPayload(
       reps: s.reps,
       note: s.notes.trim().slice(0, 2000) || null,
       effort: s.effort ?? null,
+      effortScale: s.effortScale || 10,
       setType: s.setType ?? null,
     })),
   });
@@ -49,6 +50,7 @@ export function recommendationPayload(
           weight: s.weight,
           reps: s.reps,
           effort: s.effort ?? null,
+          effortScale: s.effortScale || 10,
           setType: s.setType ?? null,
         };
       }),
@@ -77,7 +79,11 @@ export function recommendationPayload(
         })),
       skips: state.skips
         .filter((s) => s.sessionID === session.sessionID)
-        .map((s) => ({ block: s.exerciseName, note: s.note || null })),
+        .map((s) => ({
+          block: s.exerciseName,
+          note: s.note || null,
+          reason: s.reason || null,
+        })),
     },
   };
 }
@@ -92,7 +98,7 @@ export function validRecommendation(r) {
     r.sets.length <= 8 &&
     r.sets.every(
       (s) =>
-        ["warmUp", "working"].includes(s.setType) &&
+        ["warmUp", "working", "dropSet"].includes(s.setType) &&
         s.unit === "lb" &&
         Number.isFinite(s.weight) &&
         s.weight >= 0 &&
@@ -208,6 +214,7 @@ export function recommendationComparisons(state, name) {
             weight: s.weight,
             reps: s.reps,
             effort: s.effort ?? null,
+            effortScale: s.effortScale || 10,
             setType: s.setType ?? null,
             weightDelta: target ? s.weight - target.weight : null,
             repsDelta: target
