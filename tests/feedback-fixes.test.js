@@ -75,13 +75,13 @@ const ctx = (s) => ({
   },
   render() {},
 });
-test("six effort choices preserve legacy values; dropsets round trip and reach model with scale", () => {
-  assert.equal(newDraft().effortScale, 6);
-  assert.deepEqual(effortInput("6"), { effort: 6, effortScale: 6 });
+test("five effort choices preserve legacy values; dropsets round trip and reach model with scale", () => {
+  assert.equal(newDraft().effortScale, 5);
+  assert.deepEqual(effortInput("5"), { effort: 5, effortScale: 5 });
   assert.deepEqual(effortInput("legacy:8"), { effort: 8, effortScale: 10 });
-  assert.throws(() => effortInput("7"));
+  assert.throws(() => effortInput("6"));
   assert.match(effortControl(8, 10), /Keep 8\/10/);
-  assert.match(effortLabel({ effort: 6, effortScale: 6 }), /Failure/);
+  assert.match(effortLabel({ effort: 5, effortScale: 5 }), /Failure/);
   assert.match(effortLabel({ effort: 6 }), /legacy/);
   const s = state();
   commitExerciseSets(s, "s", e.name, [
@@ -90,7 +90,7 @@ test("six effort choices preserve legacy values; dropsets round trip and reach m
       weight: 50,
       reps: 8,
       notes: "",
-      ...effortInput("6"),
+      ...effortInput("5"),
       setType: "dropSet",
     },
   ]);
@@ -98,7 +98,7 @@ test("six effort choices preserve legacy values; dropsets round trip and reach m
   const p = recommendationPayload(s, e, session, exercises);
   assert.ok(validPayload(p));
   const m = workoutModelPayload(p);
-  assert.equal(m.workoutContext[0].effortScale, 6);
+  assert.equal(m.workoutContext[0].effortScale, 5);
   assert.equal(m.workoutContext[0].setType, "dropSet");
   p.workoutContext[0].effort = 7;
   assert.equal(validPayload(p), false);
@@ -167,7 +167,7 @@ test("guidance stays visible after set save, cache clear, reload and failed refr
   assert.match(recommendationCard(context, "s", e.name), /Keep this guidance/);
   assert.match(
     recommendationCard(context, "s", e.name),
-    /Saved recommendation retained/,
+    /Saved targets retained/,
   );
   const map = new Map(),
     storage = {

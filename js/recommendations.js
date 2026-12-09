@@ -90,9 +90,11 @@ export function recommendationPayload(
 export function validRecommendation(r) {
   return (
     r &&
-    ["headline", "summary", "sessionSuggestion"].every(
+    ["headline", "summary"].every(
       (k) => typeof r[k] === "string" && r[k].trim() && r[k].length <= 2000,
     ) &&
+    typeof r.sessionSuggestion === "string" &&
+    r.sessionSuggestion.length <= 2000 &&
     Array.isArray(r.sets) &&
     r.sets.length > 0 &&
     r.sets.length <= 8 &&

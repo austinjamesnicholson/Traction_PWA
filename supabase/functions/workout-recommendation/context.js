@@ -5,7 +5,7 @@ const text = (x, n) => typeof x === "string" && x.length <= n;
 const integer = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
 const number = (x, min, max) => Number.isFinite(x) && x >= min && x <= max;
 export const validEffort = (x, scale = 10) =>
-  [6, 10].includes(scale) && (x == null || integer(x, 1, scale));
+  [5, 6, 10].includes(scale) && (x == null || integer(x, 1, scale));
 export const validSetType = (x) =>
   x == null || ["warmUp", "working", "dropSet"].includes(x);
 export function validTraining(x) {

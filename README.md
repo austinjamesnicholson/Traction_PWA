@@ -134,3 +134,9 @@ New effort entries use six labeled levels from Very easy to Failure. Existing 1-
 ### Exercise Entry SVG design
 
 The header and mobile footer follow the supplied Exercise Entry.svg concept, using vector wordmark/navigation assets. Compact set cards use the supplied flame (warm-up), green diamond (working), and purple down arrow (dropset). Select a Type symbol to change it. Effort is a keyboard-accessible dot strip retaining the existing six-level scale and explicitly marked legacy values, with a Clear control. Saved guidance stays open after returning to the exercise. Private setup notes and previous sets are available in collapsible sections; set saving remains explicit.
+
+### Compact comparison and five-level effort
+
+AI guidance now keeps previous recorded sets beside the target weights and rep ranges, including before guidance is requested. New AI responses use a short history-based justification (240 characters maximum); the caution field is empty unless there is a specific safety concern (160 characters maximum). Older long guidance remains stored, with lengthy notes collapsed. The chart overlay is a separate concept for review, not part of the deployed app yet.
+
+New effort entries use the SVG labels: Very Low / Too Easy, Low / Easy Set, Moderate, High / Near Failure, Very High / Failure. They carry effortScale 5. Existing effortScale 6 and legacy 10 records remain on their original scales and are explicitly labeled; no historical scores are converted. Both AI functions understand all three scales. Prompt example documents are regenerated after these changes.

@@ -1,3 +1,4 @@
+import { previousSets } from "../model.js";
 import { setTypeSymbol } from "./set-entry.js";
 import {
   guidancePreferences,
@@ -27,7 +28,7 @@ function guidance(ctx, id, name, entry) {
       session,
       ctx.exercises,
     );
-  return `<h3>${esc(result.headline)}</h3><p>${esc(result.summary)}</p><ul class="recommendation-sets">${result.sets.map((s) => `<li><span>${setTypeSymbol(s.setType)} ${s.setType === "warmUp" ? "Warm-up" : s.setType === "dropSet" ? "Dropset" : "Working"}</span><strong>${s.weight} lb × ${s.repsMin === s.repsMax ? s.repsMin : s.repsMin + "–" + s.repsMax} reps</strong></li>`).join("")}</ul><p>${esc(result.sessionSuggestion)}</p>${comparisonPreview(ctx, name)}${stale ? '<p class="warning">Saved recommendation retained. Your workout data changed; refresh only when you want new guidance.</p>' : ""}`;
+  return `<p class="guidance-headline">${esc(result.headline)}</p>${comparisonColumns(ctx, id, name, result)}<p class="guidance-why">${esc(shortText(result.summary, 240))}</p>${result.sessionSuggestion ? (result.sessionSuggestion.length <= 160 ? `<p class="guidance-caution">${esc(result.sessionSuggestion)}</p>` : `<details class="guidance-original"><summary>Original guidance notes</summary><p>${esc(result.sessionSuggestion)}</p></details>`) : ""}${comparisonPreview(ctx, name)}${stale ? '<p class="fine-print">Saved targets retained; refresh when you want new guidance.</p>' : ""}`;
 }
 export function recommendationCard(ctx, id, name) {
   const user = ctx.cloud?.account;
@@ -37,7 +38,7 @@ export function recommendationCard(ctx, id, name) {
     saved && (!cached || saved.generatedAt >= cached.generatedAt)
       ? saved
       : cached;
-  return `<section class="card ai-card"><p class="eyebrow">A LITTLE DIRECTION</p><h2>AI session guidance</h2><p id="ai-error" class="warning" role="status"></p><div id="ai-result" aria-live="polite">${entry ? guidance(ctx, id, name, entry) : "<p>Get suggested warm-up and working sets based on your saved history and current workout.</p>"}</div>${user ? `<button class="secondary" id="recommend">${entry ? "Refresh recommendation" : "Get recommendation"}</button>` : '<a class="secondary" href="#profile">Sign in for guidance</a>'}${guidanceOptions(ctx, name)}<p class="fine-print">Recommendations are saved privately and compared with subsequently logged sets. When requested, relevant saved workout history and notes are sent through Supabase to OpenAI. Guidance is advisory; it does not change your logged sets. Completed workout sets, effort, experience, set-count preferences, and recent suggestion-versus-actual comparisons are included. Unsaved drafts, identity, machine setup notes, and body metrics are not sent.</p></section>`;
+  return `<section class="card ai-card"><p class="eyebrow">A LITTLE DIRECTION</p><h2>AI session guidance</h2><p id="ai-error" class="warning" role="status"></p><div id="ai-result" aria-live="polite">${entry ? guidance(ctx, id, name, entry) : comparisonColumns(ctx, id, name, null)}</div>${user ? `<button class="secondary" id="recommend">${entry ? "Refresh recommendation" : "Get recommendation"}</button>` : '<a class="secondary" href="#profile">Sign in for guidance</a>'}${guidanceOptions(ctx, name)}<details class="guidance-about"><summary>About AI guidance</summary><p class="fine-print">Recommendations are saved privately and compared with subsequently logged sets. When requested, relevant saved workout history and notes are sent through Supabase to OpenAI. Guidance is advisory; it does not change your logged sets. Completed workout sets, effort, experience, set-count preferences, and recent suggestion-versus-actual comparisons are included. Unsaved drafts, identity, machine setup notes, and body metrics are not sent.</p></details></section>`;
 }
 export function bindRecommendation(ctx, id, name) {
   const preferences = document.querySelector("#guidance-options");
@@ -145,4 +146,21 @@ export function savedGuidanceHistory(state, { sessionID, name } = {}) {
     .join(
       "",
     )}<p class="fine-print">Showing up to 20 saved recommendations. Full history is included in backups. Recommendations retain their original targets when logged sets are edited.</p></section>`;
+}
+
+function shortText(text, max) {
+  if (text.length <= max) return text;
+  return text.slice(0, max - 1).replace(/\s+\S*$/, "") + "?";
+}
+function comparisonColumns(ctx, id, name, result) {
+  const previous = previousSets(ctx.store.state, name, id);
+  return `<div class="guidance-columns"><section><h3>Previous session</h3><ol>${
+    previous
+      .slice(0, 8)
+      .map(
+        (s, i) =>
+          `<li><span>Set ${i + 1}</span><strong>${s.weight} lb <small>? ${s.reps} reps</small></strong></li>`,
+      )
+      .join("") || '<li class="fine-print">No previous sets</li>'
+  }</ol>${previous.length > 8 ? "<small>First eight shown; full session below.</small>" : ""}</section><section><h3>AI targets</h3><ol>${result ? result.sets.map((s, i) => `<li><span>${setTypeSymbol(s.setType)} ${s.setType === "warmUp" ? "Warm-up" : s.setType === "dropSet" ? "Dropset" : "Working"}</span><strong>${s.weight} lb <small>? ${s.repsMin === s.repsMax ? s.repsMin : s.repsMin + "?" + s.repsMax} reps</small></strong></li>`).join("") : '<li class="fine-print">Get guidance to compare targets here.</li>'}</ol></section></div>`;
 }

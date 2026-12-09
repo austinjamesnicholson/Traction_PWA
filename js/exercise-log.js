@@ -31,7 +31,7 @@ export function newDraft(rows = [], saved = [], clock = Date.now()) {
         weight: "",
         reps: "",
         notes: "",
-        effortScale: 6,
+        effortScale: 5,
       },
     ],
     [...saved, ...rows],

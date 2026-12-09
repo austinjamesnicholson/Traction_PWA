@@ -299,7 +299,7 @@
 }
 .effort-stops {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0;
 }
 .effort-stops label {
@@ -497,4 +497,76 @@
 }
 .entry-context {
   max-width: 440px;
+}
+
+.effort-stops small {
+  font:
+    400 8px/1.15 Arial,
+    sans-serif;
+  color: #8b9ab1;
+  min-height: 9px;
+}
+
+.guidance-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 12px 0;
+}
+.guidance-columns h3 {
+  font-size: 12px;
+  color: #a0afc5;
+  margin: 0 0 8px;
+}
+.guidance-columns ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.guidance-columns li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.guidance-columns li > span {
+  font-size: 10px;
+  color: #a0afc5;
+}
+.guidance-columns strong {
+  font-size: 16px;
+  color: #dce8ff;
+  line-height: 1.3;
+}
+.guidance-columns strong small {
+  display: block;
+  font-size: 12px;
+  color: #c1cfe4;
+  font-weight: 400;
+}
+.guidance-columns .set-type-symbol {
+  width: 13px;
+  height: 14px;
+}
+.guidance-headline {
+  font-size: 12px;
+  margin: 0;
+  color: #a0afc5;
+}
+.guidance-why,
+.guidance-caution {
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 10px 0;
+}
+.guidance-about {
+  margin-top: 8px;
+}
+.guidance-about summary,
+.guidance-original summary {
+  font-size: 12px;
+  color: #a0afc5;
+  cursor: pointer;
 }

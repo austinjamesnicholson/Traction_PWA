@@ -139,7 +139,7 @@ export function validateState(state, exercises, templates) {
       throw new Error("Backup has an active workout with an unknown template.");
   }
   for (const row of [...state.sets, ...Object.values(state.drafts).flat()]) {
-    if (row.effortScale != null && ![6, 10].includes(row.effortScale))
+    if (row.effortScale != null && ![5, 6, 10].includes(row.effortScale))
       throw Error("Invalid effort scale.");
     effortValue(row.effort, row.effortScale || 10);
     if (

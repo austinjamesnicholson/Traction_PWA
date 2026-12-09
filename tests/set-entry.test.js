@@ -36,7 +36,7 @@ test("SVG symbols map to set types and dot groups preserve legacy values, labels
     b = setEntry({ ...newDraft(), id: "b" }, 1, "Saved");
   assert.ok(a.includes('name="effort-a"'));
   assert.ok(b.includes('name="effort-b"'));
-  assert.equal((a.match(/type="radio"/g) || []).length, 6);
+  assert.equal((a.match(/type="radio"/g) || []).length, 5);
   assert.ok(a.includes("&lt;script&gt;"));
   assert.ok(a.includes('data-set-type="warmUp"'));
   assert.ok(a.includes('aria-label="Remove set 1"'));
@@ -46,7 +46,7 @@ test("SVG symbols map to set types and dot groups preserve legacy values, labels
     "Saved",
   );
   assert.ok(old.includes("Keep 8/10 (legacy)"));
-  assert.ok(old.includes('value="legacy:8" checked'));
+  assert.ok(old.includes('value="legacy:10:8" checked'));
 });
 test("type picker and effort radio handlers update drafts and retain saved order", () => {
   const state = freshState();
@@ -59,7 +59,7 @@ test("type picker and effort radio handlers update drafts and retain saved order
     };
   const input = {
       name: `effort-${row.id}`,
-      value: "6",
+      value: "5",
       closest: () => container,
     },
     type = { dataset: { setType: "dropSet" }, closest: () => container };
@@ -90,14 +90,14 @@ test("type picker and effort radio handlers update drafts and retain saved order
   try {
     bindHub(context, "s", e.name);
     input.oninput();
-    assert.equal(row.effort, 6);
-    assert.equal(row.effortScale, 6);
+    assert.equal(row.effort, 5);
+    assert.equal(row.effortScale, 5);
     type.onclick();
     assert.equal(row.setType, "dropSet");
     assert.equal(state.drafts[context.draftKey][0].setType, "dropSet");
     commitExerciseSets(state, "s", e.name, context.rows);
     assert.equal(state.sets[0].setType, "dropSet");
-    assert.equal(state.sets[0].effortScale, 6);
+    assert.equal(state.sets[0].effortScale, 5);
   } finally {
     globalThis.document = previous;
   }

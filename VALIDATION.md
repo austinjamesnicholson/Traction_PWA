@@ -1,3 +1,11 @@
+## Compact guidance and five-level effort (2026-12-08)
+
+- Previous recorded sets and AI targets share one compact comparison view. Existing history automatically opens the guidance section before a new request. Targets lead; justification follows. Long archived notes are collapsed without changing stored responses.
+- Server enforces new output limits: headline 80, justification 240, optional caution 160 characters. Prompt explicitly excludes step-by-step narration and duplicated targets. Empty caution is supported end-to-end; archived responses remain compatible.
+- New effortScale 5 uses the exact SVG labels/hints. Old six- and ten-level values are preserved and explicitly tagged in controls, history and AI payloads. Clear/new-draft behavior uses scale 5. No account records were changed.
+- Read-only tester1 queries supplied the private in-conversation concept: recorded Machine Chest Flye sample sessions and the existing saved AI target values. The concept chart is not deployed or included in public app assets. Its warm-up target is separate from the working-set comparison, and missing old set types are disclosed.
+- `npm test`: 126 passing tests. `npm run check`: passed with 67 offline assets and regenerated prompt examples. Concept JavaScript was parsed and its weight/reps toggle and effort selection were checked with an isolated DOM stub. Browser and physical iPhone rendering remain unverified. Local tests cover concise-output boundaries, mixed-scale compatibility, prior data before/after requesting AI, and unchanged sync/account separation.
+
 ## SVG fidelity corrections (2026-12-08)
 
 - User screenshots identified legacy set-row selectors overriding Notes placement and shared input minimum height stretching the effort controls. The new component now has independent top/bottom layout rows, explicit circular radio dimensions, horizontal Type/Notes alignment, compact proportions, and a 440px maximum width. Supporting save/discard controls remain available below Add set.

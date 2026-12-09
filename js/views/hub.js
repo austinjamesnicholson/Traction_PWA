@@ -53,7 +53,7 @@ export function hub(ctx, id, name) {
   );
   dirty = Boolean(ctx.store.state.drafts[key]);
   return (
-    `<div class="exercise-entry-heading"><a class="entry-back" href="#session/${encodeURIComponent(id)}"><span aria-hidden="true">&#8249;</span> Back</a><h1>${esc(name)}</h1><details class="exercise-guidance" ${savedRecommendation(ctx.store.state, id, name) ? "open" : ""}><summary>AI session guidance</summary>${recommendationCard(ctx, id, name)}</details></div>` +
+    `<div class="exercise-entry-heading"><a class="entry-back" href="#session/${encodeURIComponent(id)}"><span aria-hidden="true">&#8249;</span> Back</a><h1>${esc(name)}</h1><details class="exercise-guidance" ${savedRecommendation(ctx.store.state, id, name) || previous.length ? "open" : ""}><summary>AI session guidance</summary>${recommendationCard(ctx, id, name)}</details></div>` +
     `    <section class="card logging-card"><div class="section-head"><div><p class="eyebrow">THE WORK HAPPENS HERE</p><h2>Current session</h2></div><span class="badge" id="draft-status">${dirty ? "Draft restored" : "Ready to log"}</span></div><form id="sets-form"><div id="set-rows"></div><p class="form-error" id="set-error" role="alert"></p><div class="actions"><button type="button" id="add-set" class="secondary">＋ Add set</button><button type="button" id="discard" class="quiet">Discard changes</button><button type="submit" class="primary">Save sets</button></div></form><p class="fine-print">Drafts stay on this device until you save or discard them. Use 0 lb for bodyweight sets.</p></section><details class="entry-context"><summary>Your machine setup</summary>${setupNotesEditor(ctx, name)}</details><details class="entry-context"><summary>Previous sets</summary><div class="hub-top"><section class="card"><div class="section-head"><div><p class="eyebrow">YOUR LAST SESSION</p><h2>Previous sets</h2></div><span class="muted">${previous.length ? date(previous[0].timestamp) : ""}</span></div>${previous.length ? `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th>Notes</th></tr></thead><tbody>${previous.map((s, i) => `<tr><td>${i + 1}</td><td>${s.weight}</td><td>${s.reps}<small class="set-effort">${esc(effortLabel(s))}</small></td><td>${esc(s.notes) || "—"}</td></tr>`).join("")}</tbody></table></div><button class="quiet" id="copy-previous">Use previous sets as a starting point</button>` : empty("No previous sets", "Your next session will have something to build on.")}</section></div></details>
 ${charts(ctx.store.state.sets.filter((s) => s.exerciseName === name))}`
   );
@@ -127,7 +127,7 @@ export function bindHub(ctx, id, name) {
             (r) => r.id === button.closest("[data-row]").dataset.row,
           );
           row.effort = null;
-          row.effortScale = 6;
+          row.effortScale = 5;
           persist();
           drawRows();
         }),
