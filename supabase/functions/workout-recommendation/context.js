@@ -1,3 +1,12 @@
+export const validQuality = (s) =>
+  s.qualityFlags == null ||
+  (Array.isArray(s.qualityFlags) &&
+    s.qualityFlags.length <= 3 &&
+    s.qualityFlags.every((f) =>
+      ["pain", "technique", "interrupted"].includes(f),
+    ));
+export const validEffortModel = (s) =>
+  s.effortModel == null || (s.effortModel === "rir-v1" && s.effortScale === 5);
 const record = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const keys = (x, allowed) =>
   record(x) && Object.keys(x).every((k) => allowed.includes(k));
@@ -33,6 +42,8 @@ export function validWorkoutContext(rows) {
           "reps",
           "effort",
           "effortScale",
+          "effortModel",
+          "qualityFlags",
           "setType",
         ]) &&
         text(r.exercise, 160) &&
@@ -44,6 +55,8 @@ export function validWorkoutContext(rows) {
         number(r.weight, 0, 5000) &&
         integer(r.reps, 1, 1000) &&
         validEffort(r.effort, r.effortScale ?? 10) &&
+        validEffortModel(r) &&
+        validQuality(r) &&
         validSetType(r.setType),
     )
   );
@@ -78,6 +91,8 @@ export function validComparisons(rows) {
               "reps",
               "effort",
               "effortScale",
+              "effortModel",
+              "qualityFlags",
               "setType",
               "weightDelta",
               "repsDelta",
@@ -86,6 +101,8 @@ export function validComparisons(rows) {
             number(s.weight, 0, 5000) &&
             integer(s.reps, 1, 1000) &&
             validEffort(s.effort, s.effortScale ?? 10) &&
+            validEffortModel(s) &&
+            validQuality(s) &&
             validSetType(s.setType) &&
             (s.weightDelta === null || number(s.weightDelta, -5000, 5000)) &&
             (s.repsDelta === null || integer(s.repsDelta, -1000, 1000)),
@@ -113,6 +130,8 @@ export function contextPayload(p) {
       reps: r.reps,
       effort: r.effort ?? null,
       effortScale: r.effortScale ?? 10,
+      effortModel: r.effortModel ?? null,
+      qualityFlags: r.qualityFlags || [],
       setType: r.setType ?? null,
     })),
     priorGuidance: (p.priorGuidance || []).map((r) => ({
@@ -130,6 +149,8 @@ export function contextPayload(p) {
         reps: s.reps,
         effort: s.effort ?? null,
         effortScale: s.effortScale ?? 10,
+        effortModel: s.effortModel ?? null,
+        qualityFlags: s.qualityFlags || [],
         setType: s.setType ?? null,
         weightDelta: s.weightDelta,
         repsDelta: s.repsDelta,

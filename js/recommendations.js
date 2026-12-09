@@ -31,6 +31,8 @@ export function recommendationPayload(
       note: s.notes.trim().slice(0, 2000) || null,
       effort: s.effort ?? null,
       effortScale: s.effortScale || 10,
+      effortModel: s.effortModel ?? null,
+      qualityFlags: s.qualityFlags || [],
       setType: s.setType ?? null,
     })),
   });
@@ -51,6 +53,8 @@ export function recommendationPayload(
           reps: s.reps,
           effort: s.effort ?? null,
           effortScale: s.effortScale || 10,
+          effortModel: s.effortModel ?? null,
+          qualityFlags: s.qualityFlags || [],
           setType: s.setType ?? null,
         };
       }),
@@ -217,6 +221,8 @@ export function recommendationComparisons(state, name) {
             reps: s.reps,
             effort: s.effort ?? null,
             effortScale: s.effortScale || 10,
+            effortModel: s.effortModel ?? null,
+            qualityFlags: s.qualityFlags || [],
             setType: s.setType ?? null,
             weightDelta: target ? s.weight - target.weight : null,
             repsDelta: target

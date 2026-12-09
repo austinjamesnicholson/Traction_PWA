@@ -1,3 +1,4 @@
+import { EFFORT_MODEL } from "./set-metadata.js";
 export const EXPERIENCE = [
   "Unspecified",
   "Beginner",
@@ -36,18 +37,18 @@ export function guidancePreferences(state, name) {
   };
 }
 export const EFFORT_LABELS = [
-  "Very Low",
-  "Low",
+  "Very easy",
   "Moderate",
-  "High",
-  "Very High",
+  "Challenging",
+  "Near failure",
+  "Failure",
 ];
 export const EFFORT_HINTS = [
-  "Too Easy",
-  "Easy Set",
-  "",
-  "Near Failure",
-  "Failure",
+  "5+ reps left",
+  "About 3–5 left",
+  "2 reps left",
+  "1 rep left",
+  "0 reps left",
 ];
 export function effortValue(value, scale = 10) {
   if (value === "" || value == null) return null;
@@ -60,20 +61,39 @@ export function effortInput(value) {
   if (String(value).startsWith("legacy:")) {
     const parts = String(value).split(":");
     const scale = parts.length === 3 ? Number(parts[1]) : 10;
-    return { effort: effortValue(parts.at(-1), scale), effortScale: scale };
+    return {
+      effort: effortValue(parts.at(-1), scale),
+      effortScale: scale,
+      effortModel: null,
+    };
   }
-  return { effort: effortValue(value, 5), effortScale: 5 };
+  return {
+    effort: effortValue(value, 5),
+    effortScale: 5,
+    effortModel: EFFORT_MODEL,
+  };
 }
 export function effortLabel(row) {
   if (row.effort == null || row.effort === "") return "Effort not recorded";
   const scale = row.effortScale || 10;
+  if (scale === 5 && row.effortModel !== EFFORT_MODEL) {
+    const labels = [
+      "Very Low / Too Easy",
+      "Low / Easy Set",
+      "Moderate",
+      "High / Near Failure",
+      "Very High / Failure",
+    ];
+    return `${row.effort}/5 - ${labels[row.effort - 1]} (previous definition)`;
+  }
   return scale === 5
     ? `${row.effort}/5 - ${EFFORT_LABELS[row.effort - 1]}${EFFORT_HINTS[row.effort - 1] ? " / " + EFFORT_HINTS[row.effort - 1] : ""}`
     : `${row.effort}/${scale} (legacy)`;
 }
-export function effortControl(value = null, scale = 10) {
-  const legacy = value != null && value !== "" && scale !== 5;
-  return `<label>Effort (optional)<select name="effort"><option value="">Not recorded</option>${legacy ? `<option value="legacy:${scale}:${value}" selected>Keep ${value}/${scale} (legacy)</option>` : ""}${EFFORT_LABELS.map((label, i) => `<option value="${i + 1}" ${!legacy && Number(value) === i + 1 ? "selected" : ""}>${label}${EFFORT_HINTS[i] ? " - " + EFFORT_HINTS[i] : ""}</option>`).join("")}</select><small>Very Low = Too Easy; Very High = Failure</small></label>`;
+export function effortControl(value = null, scale = 10, model = null) {
+  const legacy =
+    value != null && value !== "" && (scale !== 5 || model !== EFFORT_MODEL);
+  return `<label>Effort (optional)<select name="effort"><option value="">Not recorded</option>${legacy ? `<option value="legacy:${scale}:${value}" selected>Keep ${value}/${scale} (legacy)</option>` : ""}${EFFORT_LABELS.map((label, i) => `<option value="${i + 1}" ${!legacy && Number(value) === i + 1 ? "selected" : ""}>${label}${EFFORT_HINTS[i] ? " - " + EFFORT_HINTS[i] : ""}</option>`).join("")}</select><small>Rate reps left with good form. Failure is optional, not a target.</small></label>`;
 }
 export function countControls(p) {
   return `<div class="form-grid"><label>Working sets<select name="workingSets">${Array.from({ length: 6 }, (_, i) => `<option ${p.workingSets === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label><label>Warm-up sets<select name="warmupSets">${[0, 1, 2].map((n) => `<option ${p.warmupSets === n ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`;

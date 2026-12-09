@@ -77,11 +77,22 @@ const ctx = (s) => ({
 });
 test("five effort choices preserve legacy values; dropsets round trip and reach model with scale", () => {
   assert.equal(newDraft().effortScale, 5);
-  assert.deepEqual(effortInput("5"), { effort: 5, effortScale: 5 });
-  assert.deepEqual(effortInput("legacy:8"), { effort: 8, effortScale: 10 });
+  assert.deepEqual(effortInput("5"), {
+    effort: 5,
+    effortScale: 5,
+    effortModel: "rir-v1",
+  });
+  assert.deepEqual(effortInput("legacy:8"), {
+    effort: 8,
+    effortScale: 10,
+    effortModel: null,
+  });
   assert.throws(() => effortInput("6"));
   assert.match(effortControl(8, 10), /Keep 8\/10/);
-  assert.match(effortLabel({ effort: 5, effortScale: 5 }), /Failure/);
+  assert.match(
+    effortLabel({ effort: 5, effortScale: 5, effortModel: "rir-v1" }),
+    /Failure/,
+  );
   assert.match(effortLabel({ effort: 6 }), /legacy/);
   const s = state();
   commitExerciseSets(s, "s", e.name, [

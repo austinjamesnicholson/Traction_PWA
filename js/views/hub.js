@@ -1,3 +1,4 @@
+import { metadataOf, EFFORT_MODEL, restBefore } from "../set-metadata.js";
 import { savedRecommendation } from "../recommendations.js";
 import { setEntry } from "./set-entry.js";
 import {
@@ -38,6 +39,7 @@ export function hub(ctx, id, name) {
       ctx.store.state.drafts[key] ||
         (saved.length
           ? saved.map((s) => ({
+              ...metadataOf(s),
               id: s.setID,
               setID: s.setID,
               weight: s.weight,
@@ -71,6 +73,8 @@ export function bindHub(ctx, id, name) {
       : String(saved.weight) === String(row.weight) &&
           String(saved.reps) === String(row.reps) &&
           saved.notes === row.notes &&
+          JSON.stringify(metadataOf(saved)) ===
+            JSON.stringify(metadataOf(row)) &&
           String(saved.effort ?? "") === String(row.effort ?? "") &&
           (saved.effortScale || 10) === (row.effortScale || 10) &&
           (saved.setType || "working") === (row.setType || "working")
@@ -85,9 +89,20 @@ export function bindHub(ctx, id, name) {
     document.querySelector("#draft-status").textContent = "Draft on device";
   };
   function drawRows() {
+    const openTiming = new Set(
+      [...rowsNode.querySelectorAll(".set-timing[open]")].map(
+        (node) => node.closest("[data-row]").dataset.row,
+      ),
+    );
     rowsNode.innerHTML =
-      ctx.rows.map((r, i) => setEntry(r, i, rowState(r))).join("") ||
-      '<p class="muted">No rows. Add a set to begin.</p>';
+      ctx.rows
+        .map((r, i) =>
+          setEntry(r, i, rowState(r), restBefore(ctx.rows[i - 1], r)),
+        )
+        .join("") || '<p class="muted">No rows. Add a set to begin.</p>';
+    rowsNode.querySelectorAll(".set-timing").forEach((node) => {
+      node.open = openTiming.has(node.closest("[data-row]").dataset.row);
+    });
     rowsNode.querySelectorAll("input, select").forEach(
       (input) =>
         (input.oninput = () => {
@@ -95,6 +110,8 @@ export function bindHub(ctx, id, name) {
             row = ctx.rows.find((r) => r.id === container.dataset.row);
           if (input.name.startsWith("effort-"))
             Object.assign(row, effortInput(input.value));
+          else if (input.name === "qualityReason")
+            row.qualityFlags = input.value ? [input.value] : [];
           else row[input.name] = input.value;
           const status = container.querySelector("[data-state]");
           status.textContent = rowState(row);
@@ -103,12 +120,29 @@ export function bindHub(ctx, id, name) {
             persist();
             if (input.name.startsWith("effort-"))
               container.querySelector(".legacy-effort")?.remove();
+            if (input.name === "qualityReason") drawRows();
             document.querySelector("#set-error").textContent = "";
           } catch (error) {
             document.querySelector("#set-error").textContent = error.message;
           }
         }),
     );
+    rowsNode.querySelectorAll("[data-timing]").forEach((button) => {
+      button.onclick = () => {
+        const row = ctx.rows.find(
+          (r) => r.id === button.closest("[data-row]").dataset.row,
+        );
+        const action = button.dataset.timing;
+        if (action === "clear") {
+          row.setStartedAt = null;
+          row.completedAt = null;
+        } else
+          row[action === "start" ? "setStartedAt" : "completedAt"] =
+            new Date().toISOString();
+        persist();
+        drawRows();
+      };
+    });
     rowsNode.querySelectorAll("[data-set-type]").forEach(
       (button) =>
         (button.onclick = () => {
@@ -128,6 +162,7 @@ export function bindHub(ctx, id, name) {
           );
           row.effort = null;
           row.effortScale = 5;
+          row.effortModel = EFFORT_MODEL;
           persist();
           drawRows();
         }),
@@ -160,7 +195,7 @@ export function bindHub(ctx, id, name) {
       const sound = prepareSaveSound();
       let changed = false;
       ctx.store.update((state) => {
-        changed = commitExerciseSets(state, id, name, ctx.rows);
+        changed = commitExerciseSets(state, id, name, ctx.rows, exercise);
       });
       if (changed) playSaveChime(sound);
       dirty = false;

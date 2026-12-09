@@ -1,4 +1,5 @@
 import { validateAIHistory } from "./recommendations.js";
+import { validateSetMetadata } from "./set-metadata.js";
 import { effortValue } from "./training-context.js";
 import {
   allExercises,
@@ -142,6 +143,7 @@ export function validateState(state, exercises, templates) {
     if (row.effortScale != null && ![5, 6, 10].includes(row.effortScale))
       throw Error("Invalid effort scale.");
     effortValue(row.effort, row.effortScale || 10);
+    validateSetMetadata(row);
     if (
       row.setType != null &&
       !["warmUp", "working", "dropSet"].includes(row.setType)

@@ -71,6 +71,8 @@ export function workoutModelPayload(p) {
       note: v.note,
       effort: v.effort ?? null,
       effortScale: v.effortScale ?? 10,
+      effortModel: v.effortModel ?? null,
+      qualityFlags: v.qualityFlags || [],
       setType: v.setType ?? null,
     })),
   });

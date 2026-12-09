@@ -1,3 +1,4 @@
+import { addAnalyticsExamples } from "./analytics-fixture.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -289,6 +290,7 @@ export function refreshTesterFixture(
       ).toISOString(),
     });
   }
+  addAnalyticsExamples(state, allExercises(state, builtin));
   validateState(state, builtin, templates);
   return state;
 }

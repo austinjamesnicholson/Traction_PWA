@@ -50,24 +50,39 @@ test("new AI output is concise and allows no caution; archived longer guidance r
 });
 test("five SVG levels leave six and ten level records on their original scales", () => {
   assert.deepEqual(EFFORT_LABELS, [
-    "Very Low",
-    "Low",
+    "Very easy",
     "Moderate",
-    "High",
-    "Very High",
-  ]);
-  assert.deepEqual(EFFORT_HINTS, [
-    "Too Easy",
-    "Easy Set",
-    "",
-    "Near Failure",
+    "Challenging",
+    "Near failure",
     "Failure",
   ]);
-  assert.deepEqual(effortInput("5"), { effort: 5, effortScale: 5 });
+  assert.deepEqual(EFFORT_HINTS, [
+    "5+ reps left",
+    "About 3–5 left",
+    "2 reps left",
+    "1 rep left",
+    "0 reps left",
+  ]);
+  assert.deepEqual(effortInput("5"), {
+    effort: 5,
+    effortScale: 5,
+    effortModel: "rir-v1",
+  });
   assert.throws(() => effortInput("6"));
-  assert.deepEqual(effortInput("legacy:6:6"), { effort: 6, effortScale: 6 });
-  assert.deepEqual(effortInput("legacy:10:8"), { effort: 8, effortScale: 10 });
-  assert.match(effortLabel({ effort: 6, effortScale: 6 }), /6\/6.*legacy/);
+  assert.deepEqual(effortInput("legacy:6:6"), {
+    effort: 6,
+    effortScale: 6,
+    effortModel: null,
+  });
+  assert.deepEqual(effortInput("legacy:10:8"), {
+    effort: 8,
+    effortScale: 10,
+    effortModel: null,
+  });
+  assert.match(
+    effortLabel({ effort: 6, effortScale: 6, effortModel: null }),
+    /6\/6.*legacy/,
+  );
   assert.equal(effortValue(10, 10), 10);
 });
 test("previous data is visible beside targets, including before AI is requested", () => {

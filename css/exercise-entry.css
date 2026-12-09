@@ -1,3 +1,18 @@
+.set-timing {
+  margin-top: 0.65rem;
+  font-size: 0.85rem;
+}
+.set-timing summary {
+  cursor: pointer;
+}
+.set-timing .actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.set-timing select {
+  width: 100%;
+  min-width: 0;
+}
 /* Exercise Entry.svg: shell and compact set-entry cards. */
 .brand-wordmark {
   display: block;

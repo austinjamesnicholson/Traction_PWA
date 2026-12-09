@@ -1,3 +1,10 @@
+import {
+  metadataOf,
+  validateSetMetadata,
+  restBefore,
+  setupKey,
+} from "./set-metadata.js";
+import { equipmentFor } from "./personal-exercises.js";
 import { effortValue } from "./training-context.js";
 import { assertText } from "./text-limits.js";
 import { uid, validSet, sessionSets } from "./model.js";
@@ -38,8 +45,15 @@ export function newDraft(rows = [], saved = [], clock = Date.now()) {
     clock,
   )[0];
 }
-export function commitExerciseSets(state, sessionID, exerciseName, rows) {
+export function commitExerciseSets(
+  state,
+  sessionID,
+  exerciseName,
+  rows,
+  exercise = null,
+) {
   rows.forEach((r) => {
+    validateSetMetadata(r);
     assertText(r.notes, 2000, "Set notes");
     effortValue(r.effort, r.effortScale || 10);
     if (
@@ -62,6 +76,7 @@ export function commitExerciseSets(state, sessionID, exerciseName, rows) {
       kept.has(r.setID),
   );
   let changed = before.length !== rows.length;
+  let nextNumber = Math.max(0, ...before.map((s, i) => s.setNumber || i + 1));
   for (const [index, row] of normalized.entries()) {
     const existing = state.sets.find(
       (s) =>
@@ -69,7 +84,43 @@ export function commitExerciseSets(state, sessionID, exerciseName, rows) {
         s.sessionID === sessionID &&
         s.exerciseName === exerciseName,
     );
+    const equipment = exercise ? equipmentFor(exercise) : "Other";
+    const mode = /assisted/i.test(exerciseName)
+      ? "assisted"
+      : equipment === "Bodyweight" && !/bench press/i.test(exerciseName)
+        ? "bodyweight"
+        : ["Other", "Resistance bands"].includes(equipment)
+          ? "unsupported"
+          : "external";
+    const rest = restBefore(normalized[index - 1], row);
     const values = {
+      ...metadataOf(existing || {}),
+      ...metadataOf(row),
+      exerciseID: existing?.exerciseID || exercise?.id || null,
+      weightUnit: existing?.weightUnit || "lb",
+      setNumber: existing?.setNumber || (existing ? index + 1 : ++nextNumber),
+      setupKey: existing
+        ? (existing.setupKey ?? null)
+        : setupKey(
+            state.exerciseSettings?.find((s) => s.exerciseName === exerciseName)
+              ?.setupNotes || "",
+          ),
+      resistanceMode: existing
+        ? existing.resistanceMode || "unsupported"
+        : mode,
+      setStartedAt:
+        row.setStartedAt !== undefined
+          ? row.setStartedAt
+          : (existing?.setStartedAt ?? null),
+      completedAt:
+        row.completedAt !== undefined
+          ? row.completedAt
+          : (existing?.completedAt ?? null),
+      restSeconds: rest.restSeconds,
+      restSource: rest.restSource,
+      prescribedRestSeconds:
+        row.prescribedRestSeconds ?? existing?.prescribedRestSeconds ?? null,
+      qualityFlags: row.qualityFlags || existing?.qualityFlags || [],
       weight: Number(row.weight),
       reps: Number(row.reps),
       notes: row.notes,
@@ -79,6 +130,8 @@ export function commitExerciseSets(state, sessionID, exerciseName, rows) {
     };
     if (existing) {
       if (
+        JSON.stringify(metadataOf(existing)) !==
+          JSON.stringify(metadataOf(values)) ||
         existing.weight !== values.weight ||
         existing.reps !== values.reps ||
         existing.notes !== values.notes ||
