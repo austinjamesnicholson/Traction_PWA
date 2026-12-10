@@ -338,6 +338,7 @@ test("mouse rotation, reset, opt-in touch rotation, cancellation and stale-accou
   f.plot.onpointercancel();
   f.single.get("data-reset").onclick();
   assert.equal(c.state.yaw, initial);
+  f.single.get("data-touch-rotate").onclick(); // Explicitly disable the new default.
   f.plot.onpointerdown(event({ pointerType: "touch" }));
   f.plot.onpointermove(event({ pointerType: "touch", clientX: 140 }));
   assert.equal(c.state.yaw, initial);

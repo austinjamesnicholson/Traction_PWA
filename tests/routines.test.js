@@ -157,7 +157,7 @@ test("save, edit conflict protection and delete preserve active and completed wo
     t,
   );
   deleteRoutine(state, r.id);
-  assert.equal(state.routine, "austin");
+  assert.equal(state.routine, "");
   assert.deepEqual(state.sessions, before);
   validateState(state, exercises, templates);
 });

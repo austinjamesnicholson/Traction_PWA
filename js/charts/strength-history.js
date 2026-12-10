@@ -10,6 +10,30 @@ import {
 } from "./strength-data.js";
 import { pointDescription, strengthSVG } from "./strength-svg.js";
 
+export function chartPreferences(storage) {
+  try {
+    const value = JSON.parse(
+      (storage || globalThis.localStorage)?.getItem(
+        "traction-chart-preferences-v1",
+      ) || "{}",
+    );
+    return typeof value?.touchRotate === "boolean"
+      ? { touchRotate: value.touchRotate }
+      : {};
+  } catch {
+    return {};
+  }
+}
+export function saveChartPreferences(touchRotate, storage) {
+  try {
+    (storage || globalThis.localStorage)?.setItem(
+      "traction-chart-preferences-v1",
+      JSON.stringify({ touchRotate: !!touchRotate }),
+    );
+  } catch {
+    /* Preference failure must not block chart use. */
+  }
+}
 const types = {
   working: "Working",
   warmUp: "Warm-up",
@@ -79,7 +103,7 @@ export function bindStrengthHistory(
   } = {},
 ) {
   const original = strengthData(sets),
-    state = initialStrengthState(original),
+    state = { ...initialStrengthState(original), ...chartPreferences() },
     dataByUnit = new Map([["lb", original]]);
   const plot = root.querySelector("[data-strength-plot]"),
     picker = root.querySelector("[data-set-picker]"),
@@ -208,6 +232,7 @@ export function bindStrengthHistory(
   };
   root.querySelector("[data-touch-rotate]").onclick = () => {
     state.touchRotate = !state.touchRotate;
+    saveChartPreferences(state.touchRotate);
     drag = null;
     render({ updatePicker: false });
   };
@@ -287,6 +312,7 @@ export function bindStrengthHistory(
     }
     if (event.key === "Escape") {
       state.touchRotate = false;
+      saveChartPreferences(false);
       drag = null;
       render({ updatePicker: false });
       return;

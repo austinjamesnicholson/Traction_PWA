@@ -123,7 +123,7 @@ export function createRoutine(
 }
 export function listRoutines(state) {
   return [
-    ...BUILTIN_ROUTINES,
+    // Original routines are archived as private custom routines for their owner.
     ...(state?.customRoutines || []).map((r) => ({
       ...r,
       subtitle: `${r.workouts.length} workouts · ${FORMATS.find((f) => f.id === r.format)?.name || "Custom"}`,
@@ -144,7 +144,7 @@ export function asTemplate(workout, routine) {
 }
 export function listTemplates(state, builtin) {
   return [
-    ...builtin,
+    // Bundled templates remain available only to legacy history resolution.
     ...(state?.customRoutines || []).flatMap((r) =>
       r.workouts.map((w) => asTemplate(w, r)),
     ),
@@ -386,7 +386,7 @@ export function deleteRoutine(state, id) {
   state.customRoutines = (state.customRoutines || []).filter(
     (r) => r.id !== id,
   );
-  if (state.routine === id) state.routine = "austin";
+  if (state.routine === id) state.routine = state.customRoutines[0]?.id || "";
 }
 export function copyRoutine(source, templates) {
   const result = createRoutine(

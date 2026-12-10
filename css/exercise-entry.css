@@ -156,6 +156,9 @@
   align-self: start;
   color: #c3aa7e;
 }
+.entry-card .set-number:has(small.saved) > span {
+  color: #67c99a;
+}
 .entry-card .set-number > span {
   display: block;
   font:
@@ -713,4 +716,16 @@
 .guidance-table thead tr:nth-child(2) th:nth-child(5),
 .guidance-table tbody td:nth-child(6) {
   border-left: 1px solid rgba(160, 175, 197, 0.22);
+}
+
+.guidance-request {
+  text-align: center;
+  vertical-align: middle;
+  padding: 0.5rem !important;
+}
+.guidance-request .secondary {
+  white-space: normal;
+  max-width: 100%;
+  padding: 0.6rem 0.4rem;
+  font-size: 0.8rem;
 }

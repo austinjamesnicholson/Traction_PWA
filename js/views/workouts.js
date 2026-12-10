@@ -1,3 +1,4 @@
+import { openSessionEditor } from "../session-editor.js";
 import { SKIP_REASONS } from "../model.js";
 import { heading, esc, empty, modal, notify } from "../ui.js";
 import {
@@ -13,13 +14,16 @@ import { workoutCard, bindWorkoutPreviews } from "./workout-card.js";
 import { sessionTemplate, DAYS, SHOW_ROUTINE_SCHEDULE } from "../routines.js";
 export function workouts(ctx) {
   const { store, templates, routines } = ctx;
-  const routine = routines.find((r) => r.id === store.state.routine);
+  const routine =
+    routines.find((r) => r.id === store.state.routine) || routines[0];
   const active = store.state.sessions.filter((s) => !s.endedAt);
   return (
     heading(
       "YOUR NEXT SESSION",
       "Let’s get to work.",
-      routine.name + " · " + routine.subtitle,
+      routine
+        ? routine.name + " · " + routine.subtitle
+        : "Create a routine to choose your workouts.",
       `<a class="secondary" href="#routines">Manage routines</a>`,
     ) +
     active
@@ -28,16 +32,16 @@ export function workouts(ctx) {
           `<a class="resume-banner" href="#session/${encodeURIComponent(s.sessionID)}"><span>◷ <strong>${esc(s.templateName)}</strong> is in progress</span><span>Resume workout</span></a>`,
       )
       .join("") +
-    (routine.custom && SHOW_ROUTINE_SCHEDULE
+    (routine?.custom && SHOW_ROUTINE_SCHEDULE
       ? `<section class="card"><div class="section-head"><h2>Your weekly plan</h2><a href="#routines/edit/${encodeURIComponent(routine.id)}">Edit routine</a></div><div class="routine-week">${routine.days.map((id, i) => `<div class="plan-day ${i === (new Date().getDay() + 6) % 7 ? "today" : ""}"><span>${DAYS[i]}</span><strong>${esc(routine.workouts.find((w) => w.id === id)?.name || "Rest")}</strong></div>`).join("")}</div></section>`
       : "") +
-    `<div class="workout-selection-grid">${templates
-      .filter((t) => routine.templateIDs.includes(t.id))
+    `${!routine ? `<section class="card"><p>No saved routines yet.</p><a class="primary" href="#routines/new">New routine</a></section>` : ""}<div class="workout-selection-grid">${templates
+      .filter((t) => routine?.templateIDs.includes(t.id))
       .map((t) => workoutCard(t, ctx.exercises, routine.name))
       .join(
         "",
       )}</div><details class="card other-workouts"><summary>Other workout templates</summary><div class="workout-selection-grid">${templates
-      .filter((t) => !routine.templateIDs.includes(t.id))
+      .filter((t) => !routine?.templateIDs.includes(t.id))
       .map((t) =>
         workoutCard(
           t,
@@ -64,7 +68,9 @@ export function bindWorkouts(ctx) {
           templateName: ctx.templates.find((t) => t.id === b.dataset.start)
             .name,
           templateID: b.dataset.start,
-          routineID: ctx.store.state.routine,
+          routineID:
+            ctx.routines.find((r) => r.templateIDs.includes(b.dataset.start))
+              ?.id || ctx.store.state.routine,
           templateSnapshot: structuredClone(
             ctx.templates.find((t) => t.id === b.dataset.start),
           ),
@@ -84,7 +90,10 @@ export function session(ctx, id) {
       "This workout is complete",
       "Open History to review or correct its saved sets.",
     );
-  const template = sessionTemplate(s, ctx.templates);
+  const template = sessionTemplate(s, [
+    ...ctx.templates,
+    ...(ctx.builtinTemplates || []),
+  ]);
   const blocks = blocksFor(template, ctx.exercises);
   const done = blocks.filter((b) =>
     ["Completed", "Skipped"].includes(blockStatus(ctx.store.state, id, b)),
@@ -94,7 +103,7 @@ export function session(ctx, id) {
       "WORKOUT IN PROGRESS",
       s.templateName,
       `${done} of ${blocks.length} blocks completed or skipped · ${sessionSets(ctx.store.state, id).length} saved sets`,
-      `<button class="danger" id="end-workout">Finish workout</button>`,
+      `<div class="actions"><button class="secondary" id="edit-session">Edit workout</button><button class="danger" id="end-workout">Finish workout</button></div>`,
     ) +
     `<div class="progress-track"><span style="width:${blocks.length ? (done / blocks.length) * 100 : 0}%"></span></div><div class="session-list">${
       blocks
@@ -122,8 +131,13 @@ export function session(ctx, id) {
 export function bindSession(ctx, id) {
   const s = ctx.store.state.sessions.find((s) => s.sessionID === id);
   if (!s || s.endedAt) return;
-  const blocks = blocksFor(sessionTemplate(s, ctx.templates), ctx.exercises);
+  const blocks = blocksFor(
+    sessionTemplate(s, [...ctx.templates, ...(ctx.builtinTemplates || [])]),
+    ctx.exercises,
+  );
   const find = (b) => blocks.find((x) => x.id === b);
+  const edit = document.querySelector("#edit-session");
+  if (edit) edit.onclick = () => openSessionEditor(ctx, id);
   document.querySelector("#end-workout").onclick = () => {
     if (
       Object.keys(ctx.store.state.drafts).some((key) =>
@@ -210,8 +224,11 @@ export function bindSession(ctx, id) {
           (e) =>
             (preferredTypes.size
               ? preferredTypes.has(e.type)
-              : e.type === sessionTemplate(s, ctx.templates).exerciseType) &&
-            !block.exercises.includes(e.name),
+              : e.type ===
+                sessionTemplate(s, [
+                  ...ctx.templates,
+                  ...(ctx.builtinTemplates || []),
+                ]).exerciseType) && !block.exercises.includes(e.name),
         );
         const recommended = all.filter(
           (e) => muscles.has(e.majorMuscle) || muscles.has(e.minorMuscle),

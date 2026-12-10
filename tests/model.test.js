@@ -177,7 +177,7 @@ test("storage failures never report changes saved", () => {
       }),
     /could not save/,
   );
-  assert.equal(store.state.routine, "austin");
+  assert.equal(store.state.routine, "");
 });
 test("concurrent tabs cannot overwrite one another", () => {
   const disk = memory(),

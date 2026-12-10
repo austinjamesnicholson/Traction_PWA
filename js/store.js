@@ -19,7 +19,7 @@ export function freshState() {
   return {
     version: 1,
     revision: 0,
-    routine: "austin",
+    routine: "",
     customRoutines: [],
     customExercises: [],
     measurements: [],
@@ -54,7 +54,7 @@ export function validateState(state, exercises, templates) {
   validateExerciseSettings(state.exerciseSettings || [], exercises);
   validateRoutines(state.customRoutines || [], exercises);
   if (
-    !["austin", "lizzie"].includes(state.routine) &&
+    !["", "austin", "lizzie"].includes(state.routine) &&
     !(state.customRoutines || []).some((r) => r.id === state.routine)
   )
     throw new Error("The active routine is missing from this journal.");

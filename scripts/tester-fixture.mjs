@@ -1,3 +1,4 @@
+import { sessionEditDraft } from "../js/session-editor.js";
 import { addAnalyticsExamples } from "./analytics-fixture.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -291,6 +292,41 @@ export function refreshTesterFixture(
     });
   }
   addAnalyticsExamples(state, allExercises(state, builtin));
+  const demo = state.sessions.find(
+    (s) => s.sessionID === "tester-demo-session-0",
+  );
+  if (
+    demo?.templateSnapshot &&
+    demo.templateSnapshot.id !== "custom-session-" + demo.sessionID
+  ) {
+    const edited = sessionEditDraft(
+      { ...demo, endedAt: null },
+      templates,
+      allExercises(state, builtin),
+    );
+    edited.items.reverse();
+    const removable = edited.items.findIndex(
+      (b) =>
+        !state.sets.some(
+          (s) =>
+            s.sessionID === demo.sessionID &&
+            b.exercises.includes(s.exerciseName),
+        ),
+    );
+    if (removable >= 0) edited.items.splice(removable, 1);
+    const extra = allExercises(state, builtin).find(
+      (e) => !edited.items.some((b) => b.exercises.includes(e.name)),
+    );
+    if (extra)
+      edited.items.push({
+        id: "tester-session-extra-block",
+        title: extra.name,
+        subtitle: "Example: added to this workout only",
+        kind: "singleExercise",
+        exercises: [extra.name],
+      });
+    demo.templateSnapshot = edited;
+  }
   validateState(state, builtin, templates);
   return state;
 }

@@ -80,7 +80,7 @@ export function recentVolume(state, exercises, at = new Date()) {
     .sort((a, b) => b.total - a.total || a.muscle.localeCompare(b.muscle));
 }
 export function blocksFor(template, exercises) {
-  return template.items.length
+  return template.items.length || template.id.startsWith("custom-")
     ? template.items
     : exercises
         .filter((e) => e.type === template.exerciseType)

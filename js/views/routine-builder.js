@@ -153,7 +153,7 @@ export function bindRoutinePage(ctx, action, id) {
           );
           modal(
             "Delete " + r.name + "?",
-            `<p>This removes the saved routine. Workout history and any already-started workout stay in your journal.${ctx.store.state.routine === r.id ? " Austin’s Routine will become active." : ""}</p>`,
+            `<p>This removes the saved routine. Workout history and any already-started workout stay in your journal.${ctx.store.state.routine === r.id ? " Another saved routine will become active, or you can create a new one." : ""}</p>`,
             () => {
               ctx.store.update((s) => deleteRoutine(s, r.id));
               ctx.render();

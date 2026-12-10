@@ -38,7 +38,7 @@ export function recommendationCard(ctx, id, name) {
     saved && (!cached || saved.generatedAt >= cached.generatedAt)
       ? saved
       : cached;
-  return `<section class="card ai-card"><p class="eyebrow">A LITTLE DIRECTION</p><h2>AI session guidance</h2><p id="ai-error" class="warning" role="status"></p><div id="ai-result" aria-live="polite">${entry ? guidance(ctx, id, name, entry) : guidanceTable(ctx, id, name, null)}</div>${user ? `<button class="secondary" id="recommend">${entry ? "Refresh recommendation" : "Get recommendation"}</button>` : '<a class="secondary" href="#profile">Sign in for guidance</a>'}${guidanceOptions(ctx, name)}<details class="guidance-about"><summary>About AI guidance</summary><p class="fine-print">Recommendations are saved privately and compared with subsequently logged sets. When requested, relevant saved workout history and notes are sent through Supabase to OpenAI. Guidance is advisory; it does not change your logged sets. Completed workout sets, effort, experience, set-count preferences, and recent suggestion-versus-actual comparisons are included. Unsaved drafts, identity, machine setup notes, and body metrics are not sent.</p></details></section>`;
+  return `<section class="card ai-card"><p class="eyebrow">A LITTLE DIRECTION</p><h2>AI session guidance</h2><p id="ai-error" class="warning" role="status"></p><div id="ai-result" aria-live="polite">${entry ? guidance(ctx, id, name, entry) : guidanceTable(ctx, id, name, null)}</div>${entry ? (user ? `<button class="secondary" id="recommend">Refresh recommendation</button>` : '<a class="secondary" href="#profile">Sign in for guidance</a>') : ""}${guidanceOptions(ctx, name)}<details class="guidance-about"><summary>About AI guidance</summary><p class="fine-print">Recommendations are saved privately and compared with subsequently logged sets. When requested, relevant saved workout history and notes are sent through Supabase to OpenAI. Guidance is advisory; it does not change your logged sets. Completed workout sets, effort, experience, set-count preferences, and recent suggestion-versus-actual comparisons are included. Unsaved drafts, identity, machine setup notes, and body metrics are not sent.</p></details></section>`;
 }
 export function bindRecommendation(ctx, id, name) {
   bindGuidanceNotes(ctx, id, name);
@@ -79,6 +79,8 @@ export function bindRecommendation(ctx, id, name) {
     const node = document.querySelector("#ai-result");
     const errorNode = document.querySelector("#ai-error");
     if (errorNode) errorNode.textContent = "";
+    const wasRefresh = button.textContent === "Refresh recommendation";
+    let generated = false;
     button.disabled = true;
     button.textContent = "Getting guidance…";
     const stillHere = () =>
@@ -97,6 +99,8 @@ export function bindRecommendation(ctx, id, name) {
       if (ctx.cloud.account?.id === owner)
         ctx.store.update((s) => saveRecommendation(s, entry));
       if (stillHere()) {
+        generated = true;
+        node.after?.(button);
         node.innerHTML = guidance(ctx, id, name, entry);
         bindGuidanceNotes(ctx, id, name, node);
       }
@@ -105,7 +109,10 @@ export function bindRecommendation(ctx, id, name) {
     } finally {
       if (stillHere()) {
         button.disabled = false;
-        button.textContent = "Refresh recommendation";
+        button.textContent =
+          generated || wasRefresh
+            ? "Refresh recommendation"
+            : "Get recommendation";
       }
     }
   };
