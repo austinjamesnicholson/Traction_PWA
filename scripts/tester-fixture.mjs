@@ -371,6 +371,15 @@ export function refreshTesterFixture(
         : session.sessionID === "tester-demo-session-1"
           ? "fixed"
           : "manual";
+  if (!state.sessions.some((s) => s.sessionID === "tester-cancelled-example"))
+    state.sessions.push({
+      sessionID: "tester-cancelled-example",
+      templateName: "Canceled example · no completed workout",
+      startedAt: "2026-12-10T18:00:00.000Z",
+      endedAt: "2026-12-10T18:02:00.000Z",
+      cancelledAt: "2026-12-10T18:02:00.000Z",
+      scheduleMode: "manual",
+    });
   validateState(state, builtin, templates);
   return state;
 }

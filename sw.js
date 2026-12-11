@@ -1,5 +1,5 @@
 // Increment the version after changing app-shell files.
-const CACHE = "traction-shell-v26";
+const CACHE = "traction-shell-v27";
 const ASSETS = [
   "./icons/brand-wordmark.svg",
   "./icons/brand-lockup.svg",

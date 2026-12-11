@@ -3,11 +3,11 @@ import { calendarDays, weekView } from "../schedule.js";
 import { weekSettingsMarkup, bindWeekSettings } from "./week-settings.js";
 export const bindDashboard = (ctx) => bindWeekSettings(ctx);
 import { greeting } from "../profile-model.js";
-import { recentVolume, sessionSets } from "../model.js";
+import { recentVolume, sessionSets, completedWorkout } from "../model.js";
 export function dashboard({ store, exercises }) {
   const state = store.state;
   const completed = state.sessions
-    .filter((s) => s.endedAt)
+    .filter(completedWorkout)
     .sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt));
   const active = state.sessions.filter((s) => !s.endedAt);
   const volume = recentVolume(state, exercises);
@@ -27,8 +27,8 @@ export function dashboard({ store, exercises }) {
     `<div class="dashboard-grid"><section class="card"><div class="section-head"><div><p class="eyebrow">BUILD YOUR CONSISTENCY</p><h2>Your week at a glance</h2></div><span class="muted">${days[0].toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${days[6].toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div><details class="calendar-preferences"><summary>Week settings</summary>${weekSettingsMarkup(state.profile)}</details><div class="week">${days
       .map((d, i) => {
         const sessions = daySessions(d);
-        const done = sessions.filter((s) => s.endedAt).length;
-        return `<div class="day ${d.toDateString() === today.toDateString() ? "today" : ""}"><span>${esc(d.toLocaleDateString(undefined, { weekday: "short" }))}</span><strong>${d.getDate()}</strong><span class="day-status ${done ? "done" : ""}">${done || (sessions.length ? "◷" : "·")}</span></div>`;
+        const done = sessions.filter(completedWorkout).length;
+        return `<div class="day ${d.toDateString() === today.toDateString() ? "today" : ""}"><span>${esc(d.toLocaleDateString(undefined, { weekday: "short" }))}</span><strong>${d.getDate()}</strong><span class="day-status ${done ? "done" : ""}">${done || (sessions.some((s) => !s.endedAt) ? "◷" : "·")}</span></div>`;
       })
       .join(
         "",

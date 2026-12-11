@@ -80,7 +80,7 @@ export function history(ctx, id, name) {
       heading(
         "YOUR WORKOUT JOURNAL",
         session.templateName,
-        `${date(session.startedAt)} · ${time(session.startedAt)} · ${session.endedAt ? "Completed" : "In progress"}`,
+        `${date(session.startedAt)} · ${time(session.startedAt)} · ${session.cancelledAt ? "Canceled" : session.endedAt ? "Completed" : "In progress"}`,
         `<a class="secondary" href="#history">All history</a>`,
       ) +
       `<div class="stats"><article class="stat"><span>Saved sets</span><strong>${sets.length}</strong></article><article class="stat"><span>Exercises</span><strong>${names.length}</strong></article><article class="stat"><span>Total volume</span><strong>${number(sets.reduce((sum, s) => sum + s.weight * s.reps, 0))}<em> lb</em></strong></article></div>` +
@@ -104,7 +104,7 @@ export function history(ctx, id, name) {
       "Review by workout or explore your exercise progress.",
     ) +
     historyToggle("workouts") +
-    `<div class="filters"><label class="search-label">Search workouts<input type="search" id="history-search" placeholder="Workout or exercise name"></label><label>Status<select id="history-status"><option value="">All workouts</option value="completed">Completed</option><option value="active">In progress</option></select></label><a class="secondary" href="#database">Review database</a></div><div id="history-list"></div>`
+    `<div class="filters"><label class="search-label">Search workouts<input type="search" id="history-search" placeholder="Workout or exercise name"></label><label>Status<select id="history-status"><option value="">All workouts</option value="completed">Completed</option><option value="active">In progress</option><option value="cancelled">Canceled</option></select></label><a class="secondary" href="#database">Review database</a></div><div id="history-list"></div>`
   );
 }
 function setTable(sets) {
@@ -127,7 +127,12 @@ export function bindHistory(ctx, id, name) {
         .sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt))
         .filter(
           (s) =>
-            (!status || (status === "completed" ? s.endedAt : !s.endedAt)) &&
+            (!status ||
+              (status === "completed"
+                ? s.endedAt && !s.cancelledAt
+                : status === "cancelled"
+                  ? !!s.cancelledAt
+                  : !s.endedAt)) &&
             (s.templateName.toLowerCase().includes(query) ||
               sessionSets(ctx.store.state, s.sessionID).some((set) =>
                 set.exerciseName.toLowerCase().includes(query),
@@ -137,7 +142,7 @@ export function bindHistory(ctx, id, name) {
         sessions
           .map(
             (s) =>
-              `<a class="card workout-row" href="#${s.endedAt ? "history" : "session"}/${encodeURIComponent(s.sessionID)}"><span class="workout-icon">${s.endedAt ? "✓" : "◷"}</span><div><h2>${esc(s.templateName)}</h2><p>${date(s.startedAt)} · ${time(s.startedAt)} · ${sessionSets(ctx.store.state, s.sessionID).length} sets</p></div><span class="badge ${s.endedAt ? "success" : ""}">${s.endedAt ? "Completed" : "Resume"}</span></a>`,
+              `<a class="card workout-row" href="#${s.endedAt ? "history" : "session"}/${encodeURIComponent(s.sessionID)}"><span class="workout-icon">${s.cancelledAt ? "×" : s.endedAt ? "✓" : "◷"}</span><div><h2>${esc(s.templateName)}</h2><p>${date(s.startedAt)} · ${time(s.startedAt)} · ${sessionSets(ctx.store.state, s.sessionID).length} sets</p></div><span class="badge ${s.endedAt && !s.cancelledAt ? "success" : ""}">${s.cancelledAt ? "Canceled" : s.endedAt ? "Completed" : "Resume"}</span></a>`,
           )
           .join("") ||
         empty(

@@ -203,3 +203,20 @@ export function importLegacy(current, input, exercises) {
   }
   return { state: next, count };
 }
+
+export const completedWorkout = (session) =>
+  Boolean(session.endedAt) && !session.cancelledAt;
+export function cancelWorkout(state, id, timestamp = now()) {
+  const session = state.sessions.find((s) => s.sessionID === id);
+  if (!session || session.endedAt)
+    throw Error("This workout is no longer active.");
+  if (
+    !Number.isFinite(Date.parse(timestamp)) ||
+    Date.parse(timestamp) < Date.parse(session.startedAt)
+  )
+    throw Error("Cancellation time cannot precede the workout start.");
+  session.endedAt = timestamp;
+  session.cancelledAt = timestamp;
+  for (const key of Object.keys(state.drafts))
+    if (key.startsWith(id + "|")) delete state.drafts[key];
+}

@@ -135,6 +135,12 @@ export function validateState(state, exercises, templates) {
       throw new Error("Backup contains invalid profile fields.");
   for (const session of state.sessions) {
     if (
+      session.cancelledAt != null &&
+      (!Number.isFinite(Date.parse(session.cancelledAt)) ||
+        session.cancelledAt !== session.endedAt)
+    )
+      throw Error("Invalid canceled workout.");
+    if (
       session.scheduleMode !== undefined &&
       !["flexible", "fixed", "manual"].includes(session.scheduleMode)
     )

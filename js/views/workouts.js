@@ -11,6 +11,7 @@ import {
   replaceBlock,
   skipBlock,
   sessionSets,
+  cancelWorkout,
 } from "../model.js";
 import { workoutCard, bindWorkoutPreviews } from "./workout-card.js";
 import { sessionTemplate, DAYS, SHOW_ROUTINE_SCHEDULE } from "../routines.js";
@@ -96,7 +97,7 @@ export function session(ctx, id) {
   if (!s) return empty("Workout not found");
   if (s.endedAt)
     return empty(
-      "This workout is complete",
+      s.cancelledAt ? "This workout was canceled" : "This workout is complete",
       "Open History to review or correct its saved sets.",
     );
   const template = sessionTemplate(s, [
@@ -112,7 +113,7 @@ export function session(ctx, id) {
       "WORKOUT IN PROGRESS",
       s.templateName,
       `${done} of ${blocks.length} blocks completed or skipped · ${sessionSets(ctx.store.state, id).length} saved sets`,
-      `<div class="actions"><button class="secondary" id="edit-session">Edit workout</button><button class="danger" id="end-workout">Finish workout</button></div>`,
+      `<div class="actions"><button class="secondary" id="edit-session">Edit workout</button><button class="quiet" id="cancel-workout">Cancel workout</button><button class="danger" id="end-workout">Finish workout</button></div>`,
     ) +
     `<div class="progress-track"><span style="width:${blocks.length ? (done / blocks.length) * 100 : 0}%"></span></div><div class="session-list">${
       blocks
@@ -145,6 +146,26 @@ export function bindSession(ctx, id) {
     ctx.exercises,
   );
   const find = (b) => blocks.find((x) => x.id === b);
+  const owner = ctx.cloud?.account?.id || "device";
+  const cancel = document.querySelector("#cancel-workout");
+  if (cancel)
+    cancel.onclick = () => {
+      const dialog = modal(
+        "Cancel this workout?",
+        "<p>This will not count as a completed workout or advance your routine. Saved sets and notes stay in History. Unsaved set drafts for this workout will be discarded.</p>",
+        () => {
+          if ((ctx.cloud?.account?.id || "device") !== owner)
+            throw Error("Your account changed. Reopen the workout.");
+          ctx.store.update((state) => cancelWorkout(state, id));
+          location.hash = "#workouts";
+          ctx.render();
+          notify("Workout canceled.");
+        },
+        "Cancel workout",
+      );
+      const keep = dialog?.querySelector(".actions [data-close]");
+      if (keep) keep.textContent = "Keep workout";
+    };
   const edit = document.querySelector("#edit-session");
   if (edit) edit.onclick = () => openSessionEditor(ctx, id);
   document.querySelector("#end-workout").onclick = () => {
@@ -163,7 +184,12 @@ export function bindSession(ctx, id) {
       `<p>Saved sets, skip notes, and alternates will stay in your history.</p>`,
       () => {
         ctx.store.update((state) => {
-          state.sessions.find((x) => x.sessionID === id).endedAt = now();
+          if ((ctx.cloud?.account?.id || "device") !== owner)
+            throw Error("Your account changed. Reopen the workout.");
+          const current = state.sessions.find((x) => x.sessionID === id);
+          if (!current || current.endedAt)
+            throw Error("This workout is no longer active.");
+          current.endedAt = now();
           for (const key of Object.keys(state.drafts))
             if (key.startsWith(id + "|")) delete state.drafts[key];
         });

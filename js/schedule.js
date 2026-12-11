@@ -85,6 +85,7 @@ export function nextFlexibleWorkout(routine, sessions, at = new Date()) {
     .filter(
       (s) =>
         s.endedAt &&
+        !s.cancelledAt &&
         Number.isFinite(Date.parse(s.endedAt)) &&
         Date.parse(s.endedAt) <= +at &&
         s.scheduleMode !== "fixed" &&
