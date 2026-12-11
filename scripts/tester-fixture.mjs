@@ -1,3 +1,4 @@
+import { flexibleWeek } from "../js/schedule.js";
 import { sessionEditDraft } from "../js/session-editor.js";
 import { addAnalyticsExamples } from "./analytics-fixture.mjs";
 import { readFile, writeFile } from "node:fs/promises";
@@ -327,6 +328,49 @@ export function refreshTesterFixture(
       });
     demo.templateSnapshot = edited;
   }
+  state.profile.weekView ??= { mode: "fixed", startDay: 0 };
+  for (const r of state.customRoutines) r.weeklySchedule ??= flexibleWeek();
+  const scheduledDemo = state.customRoutines.find(
+    (r) => r.id === "routine-tester-demo",
+  );
+  if (
+    scheduledDemo &&
+    !scheduledDemo.workouts.some((w) => w.id === "custom-tester-rotation")
+  ) {
+    const e = builtin.find((e) => e.id === "barbell_bench_press");
+    scheduledDemo.workouts.push({
+      id: "custom-tester-rotation",
+      name: "Rotation example",
+      type: "weightlifting",
+      exerciseType: "Push",
+      items: [
+        {
+          id: "tester-schedule-block",
+          title: e.name,
+          subtitle: "",
+          kind: "singleExercise",
+          exercises: [e.name],
+        },
+      ],
+    });
+    scheduledDemo.scheduleEnabled = false;
+    scheduledDemo.weeklySchedule = [
+      { mode: "flexible" },
+      { mode: "fixed", workoutID: "custom-tester-rotation" },
+      { mode: "flexible" },
+      { mode: "rest" },
+      { mode: "flexible" },
+      { mode: "fixed", workoutID: scheduledDemo.workouts[0].id },
+      { mode: "rest" },
+    ];
+  }
+  for (const session of state.sessions)
+    session.scheduleMode ??=
+      session.sessionID === "tester-demo-session-0"
+        ? "flexible"
+        : session.sessionID === "tester-demo-session-1"
+          ? "fixed"
+          : "manual";
   validateState(state, builtin, templates);
   return state;
 }

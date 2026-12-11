@@ -1,3 +1,5 @@
+import { todayPlan } from "../schedule.js";
+import { scheduleMarkup } from "./routine-schedule.js";
 import { openSessionEditor } from "../session-editor.js";
 import { SKIP_REASONS } from "../model.js";
 import { heading, esc, empty, modal, notify } from "../ui.js";
@@ -17,6 +19,7 @@ export function workouts(ctx) {
   const routine =
     routines.find((r) => r.id === store.state.routine) || routines[0];
   const active = store.state.sessions.filter((s) => !s.endedAt);
+  const plan = todayPlan(routine, store.state.sessions);
   return (
     heading(
       "YOUR NEXT SESSION",
@@ -32,8 +35,8 @@ export function workouts(ctx) {
           `<a class="resume-banner" href="#session/${encodeURIComponent(s.sessionID)}"><span>◷ <strong>${esc(s.templateName)}</strong> is in progress</span><span>Resume workout</span></a>`,
       )
       .join("") +
-    (routine?.custom && SHOW_ROUTINE_SCHEDULE
-      ? `<section class="card"><div class="section-head"><h2>Your weekly plan</h2><a href="#routines/edit/${encodeURIComponent(routine.id)}">Edit routine</a></div><div class="routine-week">${routine.days.map((id, i) => `<div class="plan-day ${i === (new Date().getDay() + 6) % 7 ? "today" : ""}"><span>${DAYS[i]}</span><strong>${esc(routine.workouts.find((w) => w.id === id)?.name || "Rest")}</strong></div>`).join("")}</div></section>`
+    (routine?.custom
+      ? `<section class="card"><h2>Today’s plan</h2><p>${plan.mode === "rest" ? "Rest day · no workout scheduled. You may still choose a workout manually below." : `${plan.mode === "fixed" ? "Fixed" : "Flexible"} · ${esc(plan.workout?.name || "No workout available")}`}</p>${plan.workout ? `<button class="primary" data-start="${esc(plan.workout.id)}">Start planned workout</button>` : ""}<details><summary>Weekly schedule</summary>${scheduleMarkup(routine)}</details></section>`
       : "") +
     `${!routine ? `<section class="card"><p>No saved routines yet.</p><a class="primary" href="#routines/new">New routine</a></section>` : ""}<div class="workout-selection-grid">${templates
       .filter((t) => routine?.templateIDs.includes(t.id))
@@ -63,7 +66,13 @@ export function bindWorkouts(ctx) {
           );
           return;
         }
+        const selectedRoutine = ctx.routines.find((r) =>
+          r.templateIDs.includes(b.dataset.start),
+        );
+        const plan = todayPlan(selectedRoutine, ctx.store.state.sessions);
         const session = {
+          scheduleMode:
+            plan.workout?.id === b.dataset.start ? plan.mode : "manual",
           sessionID: uid(),
           templateName: ctx.templates.find((t) => t.id === b.dataset.start)
             .name,

@@ -1,3 +1,4 @@
+import { validWeekView } from "./schedule.js";
 import { validGuidance } from "./training-context.js";
 import { uid, now } from "./model.js";
 export function ageOn(dob, today = new Date()) {
@@ -119,6 +120,8 @@ export function saveProfile(
 }
 export function validateProfileExtras(state) {
   const p = state.profile;
+  if (p.weekView !== undefined && !validWeekView(p.weekView))
+    throw Error("Invalid home calendar settings.");
   delete p.gender;
   if (p.sex != null && !["", "Male", "Female"].includes(p.sex))
     throw Error("Invalid sex selection.");

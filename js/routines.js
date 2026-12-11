@@ -1,3 +1,4 @@
+import { flexibleWeek, validateSchedule } from "./schedule.js";
 import { uid, now } from "./model.js";
 export const BUILTIN_ROUTINES = [
   {
@@ -19,7 +20,7 @@ export const BUILTIN_ROUTINES = [
   },
 ];
 // Retained for a future optional scheduling UI. Existing day data is preserved.
-export const SHOW_ROUTINE_SCHEDULE = false;
+export const SHOW_ROUTINE_SCHEDULE = true;
 export const MAX_WORKOUTS = 50;
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export const FORMATS = [
@@ -116,7 +117,8 @@ export function createRoutine(
     format,
     workouts,
     days,
-    ...(count > 7 ? { scheduleEnabled: false } : {}),
+    weeklySchedule: flexibleWeek(),
+    scheduleEnabled: false,
     createdAt: now(),
     updatedAt: now(),
   };
@@ -242,6 +244,7 @@ export function validateRoutines(
         throw new Error(`Add at least one exercise to ${w.name}.`);
       workoutIDs.push(w.id);
     }
+    validateSchedule(r);
     const scheduled = r.days.filter(Boolean);
     if (
       (!allowEmpty &&
@@ -282,6 +285,10 @@ export function removeWorkout(routine, id) {
     throw new Error("Keep at least one workout in your routine.");
   routine.workouts = routine.workouts.filter((w) => w.id !== id);
   routine.days = routine.days.map((value) => (value === id ? null : value));
+  if (routine.weeklySchedule)
+    routine.weeklySchedule = routine.weeklySchedule.map((day) =>
+      day.mode === "fixed" && day.workoutID === id ? { mode: "flexible" } : day,
+    );
 }
 export function addExercise(workout, name, blockID, optionIndex) {
   if (
@@ -421,6 +428,16 @@ export function copyRoutine(source, templates) {
       (day, i) => {
         result.days[day] = result.workouts[i].id;
       },
+    );
+  if (source.weeklySchedule)
+    result.weeklySchedule = source.weeklySchedule.map((day) =>
+      day.mode === "fixed"
+        ? {
+            ...day,
+            workoutID:
+              result.workouts[source.templateIDs.indexOf(day.workoutID)].id,
+          }
+        : { ...day },
     );
   return result;
 }

@@ -11,7 +11,7 @@ import { listRoutines, listTemplates } from "./routines.js";
 import { routinePage, bindRoutinePage } from "./views/routine-builder.js";
 import { empty, notify, download } from "./ui.js";
 import { setupPWA, activateUpdate } from "./pwa.js";
-import { dashboard } from "./views/dashboard.js";
+import { dashboard, bindDashboard } from "./views/dashboard.js";
 import {
   workouts,
   bindWorkouts,
@@ -58,7 +58,7 @@ try {
     routeKey: "",
   };
   const routes = {
-    dashboard: [dashboard],
+    dashboard: [dashboard, bindDashboard],
     workouts: [workouts, bindWorkouts],
     session: [session, bindSession],
     hub: [hub, bindHub],

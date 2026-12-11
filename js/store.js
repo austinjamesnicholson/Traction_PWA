@@ -134,6 +134,11 @@ export function validateState(state, exercises, templates) {
     if (!["string", "number"].includes(typeof state.profile[key]))
       throw new Error("Backup contains invalid profile fields.");
   for (const session of state.sessions) {
+    if (
+      session.scheduleMode !== undefined &&
+      !["flexible", "fixed", "manual"].includes(session.scheduleMode)
+    )
+      throw Error("Invalid workout schedule mode.");
     if (session.templateSnapshot)
       validateTemplate(session.templateSnapshot, exercises);
     if (!session.endedAt && !sessionTemplate(session, templates))

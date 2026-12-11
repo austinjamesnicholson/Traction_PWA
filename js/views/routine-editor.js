@@ -1,3 +1,4 @@
+import { scheduleMarkup, bindSchedule } from "./routine-schedule.js";
 import { esc, modal, notify } from "../ui.js";
 import {
   DAYS,
@@ -13,18 +14,13 @@ import {
 import { icon } from "../icons.js";
 import { pickExercise } from "./exercise-picker.js";
 import { bindBlockDrag } from "../routine-drag.js";
-// Kept for later use when day scheduling is enabled again.
-function scheduleMarkup(routine) {
-  return `<section class="card routine-planner"><div class="section-head"><div><p class="eyebrow">MAKE ROOM FOR YOUR TRAINING</p><h2>Your weekly rhythm</h2></div><span class="badge">${routine.workouts.length} workouts · ${7 - routine.workouts.length} rest days</span></div><div class="routine-week editable-week">${routine.days.map((id, i) => `<label class="plan-day"><span>${DAYS[i]}</span><select data-day="${i}" aria-label="${DAYS[i]} workout"><option value="">Rest day</option>${routine.workouts.map((w) => `<option value="${esc(w.id)}" ${w.id === id ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select></label>`).join("")}</div><p class="fine-print">Schedule each workout once. Choosing a workout already on another day swaps the two days.</p></section>
-`;
-}
 export function routineEditorMarkup(ctx, draft) {
   const routine = draft.routine,
     workout =
       routine.workouts.find((w) => w.id === draft.selectedWorkout) ||
       routine.workouts[0];
   draft.selectedWorkout = workout.id;
-  return `${SHOW_ROUTINE_SCHEDULE ? scheduleMarkup(routine) : ""}
+  return `${SHOW_ROUTINE_SCHEDULE ? scheduleMarkup(routine, true) : ""}
     <section class="workout-builder"><div class="section-head"><div><p class="eyebrow">${esc(routine.name)}</p><h2>Workouts</h2></div><button class="secondary icon-label" id="add-workout" ${routine.workouts.length === MAX_WORKOUTS ? "disabled" : ""}>${icon("plus")} Add workout</button></div><div class="workout-tabs" role="tablist" aria-label="Workouts in this routine">${routine.workouts.map((w) => `<button role="tab" aria-selected="${w.id === workout.id}" aria-controls="workout-editor" data-workout="${esc(w.id)}" class="workout-tab ${w.id === workout.id ? "selected" : ""}"><span>${esc(w.name)}</span><small>${w.items.length} blocks</small></button>`).join("")}</div>
     <section class="card workout-editor" id="workout-editor" role="tabpanel" aria-label="${esc(workout.name)} editor"><div class="workout-heading"><div class="workout-fields"><label>Workout name<input id="workout-name" maxlength="80" value="${esc(workout.name)}" required></label><label>Session type<select id="workout-type">${[
       ["weightlifting", "Weightlifting"],
@@ -76,9 +72,11 @@ export function bindRoutineEditor(ctx, draft, persist) {
       if (button.dataset.workout === workout.id)
         button.querySelector("span").textContent = workout.name;
     });
-    document.querySelectorAll("[data-day] option").forEach((option) => {
-      if (option.value === workout.id) option.textContent = workout.name;
-    });
+    document
+      .querySelectorAll("[data-schedule-workout] option")
+      .forEach((option) => {
+        if (option.value === workout.id) option.textContent = workout.name;
+      });
   };
   document.querySelector("#workout-type").onchange = (event) =>
     mutate(() => {
@@ -96,19 +94,7 @@ export function bindRoutineEditor(ctx, draft, persist) {
     mutate(() => {
       workout.exerciseType = event.target.value;
     });
-  document
-    .querySelectorAll("[data-day]")
-    .forEach(
-      (select) =>
-        (select.onchange = () =>
-          mutate(() =>
-            assignDay(
-              routine,
-              Number(select.dataset.day),
-              select.value || null,
-            ),
-          )),
-    );
+  bindSchedule(routine, mutate);
   document.querySelectorAll("[data-workout]").forEach(
     (button) =>
       (button.onclick = () =>

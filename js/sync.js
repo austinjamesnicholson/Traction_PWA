@@ -70,10 +70,10 @@ export function mergeDocuments(base, local, remote, prefer) {
     "routine",
   );
   if (
-    !["austin", "lizzie"].includes(result.routine) &&
+    !["", "austin", "lizzie"].includes(result.routine) &&
     !result.customRoutines.some((r) => r.id === result.routine)
   )
-    result.routine = "austin";
+    result.routine = result.customRoutines[0]?.id || "";
   result.profile = {};
   for (const field of new Set([
     ...Object.keys(base.profile),

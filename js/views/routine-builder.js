@@ -1,3 +1,4 @@
+import { scheduleMarkup } from "./routine-schedule.js";
 import { heading, esc, empty, modal, notify } from "../ui.js";
 import {
   FORMATS,
@@ -65,7 +66,7 @@ function library(ctx) {
         (r) =>
           `<article class="card routine-card ${ctx.store.state.routine === r.id ? "active-routine" : ""}"><div class="section-head"><h2>${esc(r.name)}</h2><span class="badge ${ctx.store.state.routine === r.id ? "success" : ""}">${ctx.store.state.routine === r.id ? "Active routine" : r.custom ? "Your routine" : "Original routine"}</span></div><p class="routine-description">${esc(r.subtitle)}</p>${
             r.custom && SHOW_ROUTINE_SCHEDULE
-              ? `<div class="routine-miniweek">${r.days.map((id, i) => `<span class="${id ? "training-day" : ""}" title="${DAYS[i]}: ${esc(r.workouts.find((w) => w.id === id)?.name || "Rest")}">${DAYS[i].slice(0, 1)}</span>`).join("")}</div>`
+              ? `<small>Flexible, Fixed, and Rest days · Edit routine to change</small>`
               : `<div class="routine-workout-names">${r.templateIDs
                   .slice(0, 3)
                   .map(
@@ -88,7 +89,7 @@ function setup(draft) {
 
 function review(ctx, draft) {
   const r = draft.routine;
-  return `<section class="card review-intro"><p class="eyebrow">YOUR ROUTINE, READY TO GO</p><h2>${esc(r.name)}</h2>${SHOW_ROUTINE_SCHEDULE ? `<div class="routine-week">${r.days.map((id, i) => `<div class="plan-day"><span>${DAYS[i]}</span><strong>${esc(r.workouts.find((w) => w.id === id)?.name || "Rest day")}</strong></div>`).join("")}</div>` : ""}<label class="check-label"><input type="checkbox" id="activate-routine" ${draft.activate ? "checked" : ""}><span>Make this my active routine</span></label></section><div class="routine-review-grid">${r.workouts.map((w) => `<section class="card"><div class="section-head"><div><span class="eyebrow">${esc(w.type)}</span><h2>${esc(w.name)}</h2></div><button class="quiet icon-label" data-review-edit="${esc(w.id)}">${icon("edit")} Edit</button></div><ol class="review-exercises">${w.items.map((b) => `<li><strong>${b.exercises.map(esc).join(b.kind === "circuit" ? " + " : ' <span class="muted">or</span> ')}</strong>${b.exercises.length > 1 ? `<small>${b.kind === "circuit" ? "Circuit movements" : "Choose one when training"}</small>` : ""}</li>`).join("") || "<li>Open session · no exercise blocks</li>"}</ol></section>`).join("")}</div>`;
+  return `<section class="card review-intro"><p class="eyebrow">YOUR ROUTINE, READY TO GO</p><h2>${esc(r.name)}</h2>${SHOW_ROUTINE_SCHEDULE ? scheduleMarkup(r) : ""}<label class="check-label"><input type="checkbox" id="activate-routine" ${draft.activate ? "checked" : ""}><span>Make this my active routine</span></label></section><div class="routine-review-grid">${r.workouts.map((w) => `<section class="card"><div class="section-head"><div><span class="eyebrow">${esc(w.type)}</span><h2>${esc(w.name)}</h2></div><button class="quiet icon-label" data-review-edit="${esc(w.id)}">${icon("edit")} Edit</button></div><ol class="review-exercises">${w.items.map((b) => `<li><strong>${b.exercises.map(esc).join(b.kind === "circuit" ? " + " : ' <span class="muted">or</span> ')}</strong>${b.exercises.length > 1 ? `<small>${b.kind === "circuit" ? "Circuit movements" : "Choose one when training"}</small>` : ""}</li>`).join("") || "<li>Open session · no exercise blocks</li>"}</ol></section>`).join("")}</div>`;
 }
 export function routinePage(ctx, action, id) {
   if (!action) return library(ctx);

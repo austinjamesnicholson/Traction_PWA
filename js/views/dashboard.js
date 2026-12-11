@@ -1,4 +1,7 @@
 import { heading, esc, date, number, empty } from "../ui.js";
+import { calendarDays, weekView } from "../schedule.js";
+import { weekSettingsMarkup, bindWeekSettings } from "./week-settings.js";
+export const bindDashboard = (ctx) => bindWeekSettings(ctx);
 import { greeting } from "../profile-model.js";
 import { recentVolume, sessionSets } from "../model.js";
 export function dashboard({ store, exercises }) {
@@ -9,11 +12,7 @@ export function dashboard({ store, exercises }) {
   const active = state.sessions.filter((s) => !s.endedAt);
   const volume = recentVolume(state, exercises);
   const today = new Date();
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(today);
-    d.setDate(d.getDate() + i - 3);
-    return d;
-  });
+  const days = calendarDays(weekView(state.profile), today);
   const daySessions = (d) =>
     state.sessions.filter(
       (s) => new Date(s.startedAt).toDateString() === d.toDateString(),
@@ -25,11 +24,11 @@ export function dashboard({ store, exercises }) {
       "Small steps. Stronger every session.",
       `<a class="primary" href="${active.length ? "#session/" + encodeURIComponent(active[0].sessionID) : "#workouts"}">${active.length ? "Resume workout" : "＋ Start workout"}</a>`,
     ) +
-    `<div class="dashboard-grid"><section class="card"><div class="section-head"><div><p class="eyebrow">BUILD YOUR CONSISTENCY</p><h2>Your week at a glance</h2></div><span class="muted">${days[0].toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${days[6].toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div><div class="week">${days
+    `<div class="dashboard-grid"><section class="card"><div class="section-head"><div><p class="eyebrow">BUILD YOUR CONSISTENCY</p><h2>Your week at a glance</h2></div><span class="muted">${days[0].toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${days[6].toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div><details class="calendar-preferences"><summary>Week settings</summary>${weekSettingsMarkup(state.profile)}</details><div class="week">${days
       .map((d, i) => {
         const sessions = daySessions(d);
         const done = sessions.filter((s) => s.endedAt).length;
-        return `<div class="day ${i === 3 ? "today" : ""}"><span>${esc(d.toLocaleDateString(undefined, { weekday: "short" }))}</span><strong>${d.getDate()}</strong><span class="day-status ${done ? "done" : ""}">${done || (sessions.length ? "◷" : "·")}</span></div>`;
+        return `<div class="day ${d.toDateString() === today.toDateString() ? "today" : ""}"><span>${esc(d.toLocaleDateString(undefined, { weekday: "short" }))}</span><strong>${d.getDate()}</strong><span class="day-status ${done ? "done" : ""}">${done || (sessions.length ? "◷" : "·")}</span></div>`;
       })
       .join(
         "",

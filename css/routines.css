@@ -846,3 +846,47 @@ dialog.exercise-picker {
 .routine-entry-actions {
   margin: 0;
 }
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 0.6rem;
+}
+.schedule-day {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem;
+}
+.schedule-day label {
+  font-size: 0.8rem;
+  min-width: 0;
+  margin: 0;
+}
+.schedule-day select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.calendar-preferences {
+  margin-bottom: 1rem;
+}
+.calendar-preferences summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-size: 0.85rem;
+}
+.week-settings {
+  padding: 0.6rem 0;
+}
+.week-settings .form-grid > label {
+  min-width: 0;
+}
+
+.schedule-day > strong,
+.schedule-day > span {
+  overflow-wrap: anywhere;
+}

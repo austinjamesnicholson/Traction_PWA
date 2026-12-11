@@ -87,8 +87,9 @@ test("exercise alternatives, edits, removal and block order match the workflow",
   removeExercise(w, id, 0);
   assert.equal(w.items.length, 1);
 });
-test("weekly reassignment swaps workouts and rejects unscheduled workouts", () => {
+test("legacy weekly reassignment swaps workouts and rejects unscheduled workouts", () => {
   const r = complete();
+  r.scheduleEnabled = true;
   const first = r.days[0],
     third = r.days[4];
   assignDay(r, 0, third);
@@ -207,10 +208,7 @@ test("routine merges combine independent additions, expose same-routine conflict
   original.routine = a.id;
   const deleted = structuredClone(original);
   deleteRoutine(deleted, a.id);
-  assert.equal(
-    mergeDocuments(original, original, deleted).data.routine,
-    "austin",
-  );
+  assert.equal(mergeDocuments(original, original, deleted).data.routine, "");
 });
 test("unfinished drafts restore blank names and alternatives while remaining account-separated", () => {
   const storage = disk(),
