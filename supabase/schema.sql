@@ -67,7 +67,10 @@ begin
     returning * into saved;
   end if;
   if saved.user_id is null then
-    raise exception 'Journal changed on another device' using errcode = '40001';
+    -- Return a conflict to Traction's bounded retry loop. Raising SQLSTATE
+    -- 40001 instead can cause the same stale transaction to be retried.
+    perform set_config('response.status', '409', true);
+    return jsonb_build_object('code', '40001', 'message', 'Journal changed on another device');
   end if;
   return jsonb_build_object('data', saved.data, 'revision', saved.revision);
 end;
