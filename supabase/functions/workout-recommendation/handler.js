@@ -427,7 +427,7 @@ export function buildModelRequest(payload, spec = null, model = "gpt-5-mini") {
         : workoutModelPayload(payload),
     ),
     store: false,
-    reasoning: { effort: "minimal" },
+    reasoning: { effort: "low" },
     text: {
       format: {
         type: "json_schema",
