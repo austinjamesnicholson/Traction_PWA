@@ -162,7 +162,7 @@ test("calendar and schedules round trip through private cloud documents, merges 
   m.data.profile.weekView.startDay = 10;
   assert.throws(() => validateState(m.data, ex, templates));
 });
-test("week settings bind on Home, retain the starting weekday when rolling, and guard account changes", () => {
+test("week settings remain in Settings, retain the starting weekday when rolling, and guard account changes", () => {
   const state = freshState(),
     ctx = {
       store: { state, update: (fn) => fn(state) },
@@ -196,7 +196,7 @@ test("week settings bind on Home, retain the starting weekday when rolling, and 
     globalThis.document = old;
   }
   assert.match(weekSettingsMarkup({}), /today in the center/);
-  assert.match(
+  assert.doesNotMatch(
     dashboard({ store: { state: freshState() }, exercises: ex }),
     /Week settings/,
   );

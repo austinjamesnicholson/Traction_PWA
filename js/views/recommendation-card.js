@@ -1,3 +1,11 @@
+import {
+  weightUnit,
+  weightText,
+  inputWeight,
+  toPounds,
+  fromPounds,
+  setPounds,
+} from "../display-settings.js";
 import { guidanceTable, bindGuidanceNotes } from "./guidance-table.js";
 import { setTypeSymbol } from "./set-entry.js";
 import {
@@ -136,7 +144,9 @@ function comparisonPreview(ctx, name) {
     (r) => r.actual.length,
   );
   if (!comparisons.length) return "";
-  return `<details><summary>Recent guidance vs. actual</summary>${comparisons.map((r) => `<p>${esc(r.generatedAt.slice(0, 10))}</p><ul>${r.actual.map((a) => `<li>${a.weight} lb / ${a.reps} reps${a.effort ? ` / ${esc(effortLabel(a))}` : ""}: ${a.weightDelta === null ? "extra set (no matching target)" : `${a.weightDelta >= 0 ? "+" : ""}${Math.round(a.weightDelta * 100) / 100} lb, ${a.repsDelta >= 0 ? "+" : ""}${a.repsDelta} reps outside target range`}</li>`).join("")}</ul>`).join("")}</details>`;
+  const profile = ctx.store.state.profile,
+    unit = weightUnit(profile);
+  return `<details><summary>Recent guidance vs. actual</summary>${comparisons.map((r) => `<p>${esc(r.generatedAt.slice(0, 10))}</p><ul>${r.actual.map((a) => `<li>${weightText(a, profile)} ${unit} / ${a.reps} reps${a.effort ? ` / ${esc(effortLabel(a))}` : ""}: ${a.weightDelta === null ? "extra set (no matching target)" : `${a.weightDelta >= 0 ? "+" : ""}${Math.round(fromPounds(a.weightDelta, unit) * 100) / 100} ${unit}, ${a.repsDelta >= 0 ? "+" : ""}${a.repsDelta} reps outside target range`}</li>`).join("")}</ul>`).join("")}</details>`;
 }
 
 export function savedGuidanceHistory(state, { sessionID, name } = {}) {
@@ -152,7 +162,7 @@ export function savedGuidanceHistory(state, { sessionID, name } = {}) {
     .slice(0, 20)
     .map(
       (r) =>
-        `<details><summary>${esc(r.exerciseName)} / ${esc(r.generatedAt.slice(0, 16).replace("T", " "))} UTC</summary><p>${esc(r.result.headline)}</p><p>${esc(r.result.summary)}</p><ol>${r.result.sets.map((s) => `<li>${s.setType === "warmUp" ? "Warm-up" : s.setType === "dropSet" ? "Dropset" : "Working"}: ${s.weight} lb / ${s.repsMin}-${s.repsMax} reps</li>`).join("")}</ol><p>${esc(r.result.sessionSuggestion)}</p><p>${state.sets.filter((s) => s.recommendationID === r.id).length} logged sets linked to this recommendation.</p></details>`,
+        `<details><summary>${esc(r.exerciseName)} / ${esc(r.generatedAt.slice(0, 16).replace("T", " "))} UTC</summary><p>${esc(r.result.headline)}</p><p>${esc(r.result.summary)}</p><ol>${r.result.sets.map((s) => `<li>${s.setType === "warmUp" ? "Warm-up" : s.setType === "dropSet" ? "Dropset" : "Working"}: ${weightText(s, state.profile)} ${weightUnit(state.profile)} / ${s.repsMin}-${s.repsMax} reps</li>`).join("")}</ol><p>${esc(r.result.sessionSuggestion)}</p><p>${state.sets.filter((s) => s.recommendationID === r.id).length} logged sets linked to this recommendation.</p></details>`,
     )
     .join(
       "",

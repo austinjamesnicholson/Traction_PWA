@@ -1,3 +1,11 @@
+import {
+  weightUnit,
+  weightText,
+  inputWeight,
+  toPounds,
+  fromPounds,
+  setPounds,
+} from "../display-settings.js";
 import { metadataOf, EFFORT_MODEL, restBefore } from "../set-metadata.js";
 import { savedRecommendation } from "../recommendations.js";
 import { setEntry } from "./set-entry.js";
@@ -42,7 +50,7 @@ export function hub(ctx, id, name) {
               ...metadataOf(s),
               id: s.setID,
               setID: s.setID,
-              weight: s.weight,
+              weight: setPounds(s),
               reps: s.reps,
               notes: s.notes,
               effort: s.effort ?? null,
@@ -56,8 +64,11 @@ export function hub(ctx, id, name) {
   dirty = Boolean(ctx.store.state.drafts[key]);
   return (
     `<div class="exercise-entry-heading"><a class="entry-back" href="#session/${encodeURIComponent(id)}"><span aria-hidden="true">&#8249;</span> Back</a><h1>${esc(name)}</h1><details class="exercise-guidance" ${savedRecommendation(ctx.store.state, id, name) || previous.length ? "open" : ""}><summary>AI session guidance</summary>${recommendationCard(ctx, id, name)}</details></div>` +
-    `    <section class="card logging-card"><div class="section-head"><div><p class="eyebrow">THE WORK HAPPENS HERE</p><h2>Current session</h2></div><span class="badge" id="draft-status">${dirty ? "Draft restored" : "Ready to log"}</span></div><form id="sets-form"><div id="set-rows"></div><p class="form-error" id="set-error" role="alert"></p><div class="actions"><button type="button" id="add-set" class="secondary">＋ Add set</button><button type="button" id="discard" class="quiet">Discard changes</button><button type="submit" class="primary">Save sets</button></div></form><p class="fine-print">Drafts stay on this device until you save or discard them. Use 0 lb for bodyweight sets.</p></section><details class="entry-context"><summary>Your machine setup</summary>${setupNotesEditor(ctx, name)}</details><details class="entry-context"><summary>Previous sets</summary><div class="hub-top"><section class="card"><div class="section-head"><div><p class="eyebrow">YOUR LAST SESSION</p><h2>Previous sets</h2></div><span class="muted">${previous.length ? date(previous[0].timestamp) : ""}</span></div>${previous.length ? `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th>Notes</th></tr></thead><tbody>${previous.map((s, i) => `<tr><td>${i + 1}</td><td>${s.weight}</td><td>${s.reps}<small class="set-effort">${esc(effortLabel(s))}</small></td><td>${esc(s.notes) || "—"}</td></tr>`).join("")}</tbody></table></div><button class="quiet" id="copy-previous">Use previous sets as a starting point</button>` : empty("No previous sets", "Your next session will have something to build on.")}</section></div></details>
-${charts(ctx.store.state.sets.filter((s) => s.exerciseName === name))}`
+    `    <section class="card logging-card"><div class="section-head"><div><p class="eyebrow">THE WORK HAPPENS HERE</p><h2>Current session</h2></div><span class="badge" id="draft-status">${dirty ? "Draft restored" : "Ready to log"}</span></div><form id="sets-form"><div id="set-rows"></div><p class="form-error" id="set-error" role="alert"></p><div class="actions"><button type="button" id="add-set" class="secondary">＋ Add set</button><button type="button" id="discard" class="quiet">Discard changes</button><button type="submit" class="primary">Save sets</button></div></form><p class="fine-print">Drafts stay on this device until you save or discard them. Use 0 ${weightUnit(ctx.store.state.profile)} for bodyweight sets.</p></section><details class="entry-context"><summary>Your machine setup</summary>${setupNotesEditor(ctx, name)}</details><details class="entry-context"><summary>Previous sets</summary><div class="hub-top"><section class="card"><div class="section-head"><div><p class="eyebrow">YOUR LAST SESSION</p><h2>Previous sets</h2></div><span class="muted">${previous.length ? date(previous[0].timestamp) : ""}</span></div>${previous.length ? `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (${weightUnit(ctx.store.state.profile)})</th><th>Reps</th><th>Notes</th></tr></thead><tbody>${previous.map((s, i) => `<tr><td>${i + 1}</td><td>${weightText(s, ctx.store.state.profile)}</td><td>${s.reps}<small class="set-effort">${esc(effortLabel(s))}</small></td><td>${esc(s.notes) || "—"}</td></tr>`).join("")}</tbody></table></div><button class="quiet" id="copy-previous">Use previous sets as a starting point</button>` : empty("No previous sets", "Your next session will have something to build on.")}</section></div></details>
+${charts(
+  ctx.store.state.sets.filter((s) => s.exerciseName === name),
+  ctx.store.state.profile,
+)}`
   );
 }
 export function bindHub(ctx, id, name) {
@@ -70,7 +81,7 @@ export function bindHub(ctx, id, name) {
     const saved = ctx.store.state.sets.find((s) => s.setID === row.setID);
     return !saved
       ? "Unsaved"
-      : String(saved.weight) === String(row.weight) &&
+      : String(setPounds(saved)) === String(row.weight) &&
           String(saved.reps) === String(row.reps) &&
           saved.notes === row.notes &&
           JSON.stringify(metadataOf(saved)) ===
@@ -97,7 +108,13 @@ export function bindHub(ctx, id, name) {
     rowsNode.innerHTML =
       ctx.rows
         .map((r, i) =>
-          setEntry(r, i, rowState(r), restBefore(ctx.rows[i - 1], r)),
+          setEntry(
+            r,
+            i,
+            rowState(r),
+            restBefore(ctx.rows[i - 1], r),
+            weightUnit(ctx.store.state.profile),
+          ),
         )
         .join("") || '<p class="muted">No rows. Add a set to begin.</p>';
     rowsNode.querySelectorAll(".set-timing").forEach((node) => {
@@ -112,6 +129,11 @@ export function bindHub(ctx, id, name) {
             Object.assign(row, effortInput(input.value));
           else if (input.name === "qualityReason")
             row.qualityFlags = input.value ? [input.value] : [];
+          else if (input.name === "weight")
+            row.weight = toPounds(
+              input.value,
+              weightUnit(ctx.store.state.profile),
+            );
           else row[input.name] = input.value;
           const status = container.querySelector("[data-state]");
           status.textContent = rowState(row);
@@ -188,7 +210,7 @@ export function bindHub(ctx, id, name) {
     event.preventDefault();
     if (ctx.rows.some((r) => !validSet(r.weight, r.reps))) {
       document.querySelector("#set-error").textContent =
-        "Enter a weight of 0–5,000 lb and a whole-number rep count of 1–1,000 for every row.";
+        `Enter a weight of 0–${inputWeight(5000, weightUnit(ctx.store.state.profile))} ${weightUnit(ctx.store.state.profile)} and a whole-number rep count of 1–1,000 for every row.`;
       return;
     }
     try {
@@ -229,7 +251,7 @@ export function bindHub(ctx, id, name) {
             previousSets(ctx.store.state, name, id).map((s) => ({
               id: uid(),
               setID: null,
-              weight: s.weight,
+              weight: setPounds(s),
               reps: s.reps,
               notes: "",
             })),

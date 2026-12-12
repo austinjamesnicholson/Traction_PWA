@@ -1,3 +1,5 @@
+import { routineStart } from "../js/routine-period.js";
+import { DEFAULT_CHART_OPTIONS } from "../js/display-settings.js";
 import { flexibleWeek } from "../js/schedule.js";
 import { sessionEditDraft } from "../js/session-editor.js";
 import { addAnalyticsExamples } from "./analytics-fixture.mjs";
@@ -327,6 +329,16 @@ export function refreshTesterFixture(
         exercises: [extra.name],
       });
     demo.templateSnapshot = edited;
+  }
+  state.profile.weightUnit ??= "lb";
+  state.profile.chartOptions = {
+    ...DEFAULT_CHART_OPTIONS,
+    ...state.profile.chartOptions,
+  };
+  for (const r of state.customRoutines) {
+    r.durationWeeks ??= 8;
+    const start = routineStart(r, state.sessions);
+    if (start) r.startedAt ??= start;
   }
   state.profile.weekView ??= { mode: "fixed", startDay: 0 };
   for (const r of state.customRoutines) r.weeklySchedule ??= flexibleWeek();

@@ -97,7 +97,7 @@ export function commitExerciseSets(
       ...metadataOf(existing || {}),
       ...metadataOf(row),
       exerciseID: existing?.exerciseID || exercise?.id || null,
-      weightUnit: existing?.weightUnit || "lb",
+      weightUnit: "lb",
       setNumber: existing?.setNumber || (existing ? index + 1 : ++nextNumber),
       setupKey: existing
         ? (existing.setupKey ?? null)

@@ -1,3 +1,5 @@
+import { validDuration } from "./routine-period.js";
+import { validateDisplaySettings } from "./display-settings.js";
 import { validWeekView } from "./schedule.js";
 import { validGuidance } from "./training-context.js";
 import { uid, now } from "./model.js";
@@ -120,6 +122,7 @@ export function saveProfile(
 }
 export function validateProfileExtras(state) {
   const p = state.profile;
+  validateDisplaySettings(p);
   if (p.weekView !== undefined && !validWeekView(p.weekView))
     throw Error("Invalid home calendar settings.");
   delete p.gender;
@@ -139,6 +142,7 @@ export function validateProfileExtras(state) {
     const t = p.trainingPreferences;
     if (
       typeof t !== "object" ||
+      (t.durationWeeks != null && !validDuration(t.durationWeeks)) ||
       !Number.isInteger(t.frequency) ||
       t.frequency < 1 ||
       t.frequency > 7 ||

@@ -9,7 +9,7 @@ Content-Type: application/json
 REQUEST SETTINGS
 Model: gpt-5-mini (OPENAI_MODEL may override this on the server)
 Store response: false
-Reasoning effort: minimal
+Reasoning effort: low
 Maximum output tokens: 2400
 
 INSTRUCTIONS (verbatim)

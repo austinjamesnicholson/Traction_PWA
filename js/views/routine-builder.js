@@ -64,7 +64,7 @@ function library(ctx) {
     `<div class="routine-library">${routines
       .map(
         (r) =>
-          `<article class="card routine-card ${ctx.store.state.routine === r.id ? "active-routine" : ""}"><div class="section-head"><h2>${esc(r.name)}</h2><span class="badge ${ctx.store.state.routine === r.id ? "success" : ""}">${ctx.store.state.routine === r.id ? "Active routine" : r.custom ? "Your routine" : "Original routine"}</span></div><p class="routine-description">${esc(r.subtitle)}</p>${
+          `<article class="card routine-card ${ctx.store.state.routine === r.id ? "active-routine" : ""}"><div class="section-head"><h2>${esc(r.name)}</h2><span class="badge ${ctx.store.state.routine === r.id ? "success" : ""}">${ctx.store.state.routine === r.id ? "Active routine" : r.custom ? "Your routine" : "Original routine"}</span></div><p class="routine-description">${esc(r.subtitle)}${r.durationWeeks ? ` · ${r.durationWeeks} weeks` : ""}${r.startedAt ? ` · Started ${esc(new Date(r.startedAt).toLocaleDateString())}` : ""}</p>${
             r.custom && SHOW_ROUTINE_SCHEDULE
               ? `<small>Flexible, Fixed, and Rest days · Edit routine to change</small>`
               : `<div class="routine-workout-names">${r.templateIDs
@@ -89,7 +89,7 @@ function setup(draft) {
 
 function review(ctx, draft) {
   const r = draft.routine;
-  return `<section class="card review-intro"><p class="eyebrow">YOUR ROUTINE, READY TO GO</p><h2>${esc(r.name)}</h2>${SHOW_ROUTINE_SCHEDULE ? scheduleMarkup(r) : ""}<label class="check-label"><input type="checkbox" id="activate-routine" ${draft.activate ? "checked" : ""}><span>Make this my active routine</span></label></section><div class="routine-review-grid">${r.workouts.map((w) => `<section class="card"><div class="section-head"><div><span class="eyebrow">${esc(w.type)}</span><h2>${esc(w.name)}</h2></div><button class="quiet icon-label" data-review-edit="${esc(w.id)}">${icon("edit")} Edit</button></div><ol class="review-exercises">${w.items.map((b) => `<li><strong>${b.exercises.map(esc).join(b.kind === "circuit" ? " + " : ' <span class="muted">or</span> ')}</strong>${b.exercises.length > 1 ? `<small>${b.kind === "circuit" ? "Circuit movements" : "Choose one when training"}</small>` : ""}</li>`).join("") || "<li>Open session · no exercise blocks</li>"}</ol></section>`).join("")}</div>`;
+  return `<section class="card review-intro"><p class="eyebrow">YOUR ROUTINE, READY TO GO</p><h2>${esc(r.name)}</h2><p>${r.durationWeeks || 8} planned weeks · ${r.startedAt ? `Started ${esc(new Date(r.startedAt).toLocaleDateString())}` : "Starts with your first workout"}</p>${SHOW_ROUTINE_SCHEDULE ? scheduleMarkup(r) : ""}<label class="check-label"><input type="checkbox" id="activate-routine" ${draft.activate ? "checked" : ""}><span>Make this my active routine</span></label></section><div class="routine-review-grid">${r.workouts.map((w) => `<section class="card"><div class="section-head"><div><span class="eyebrow">${esc(w.type)}</span><h2>${esc(w.name)}</h2></div><button class="quiet icon-label" data-review-edit="${esc(w.id)}">${icon("edit")} Edit</button></div><ol class="review-exercises">${w.items.map((b) => `<li><strong>${b.exercises.map(esc).join(b.kind === "circuit" ? " + " : ' <span class="muted">or</span> ')}</strong>${b.exercises.length > 1 ? `<small>${b.kind === "circuit" ? "Circuit movements" : "Choose one when training"}</small>` : ""}</li>`).join("") || "<li>Open session · no exercise blocks</li>"}</ol></section>`).join("")}</div>`;
 }
 export function routinePage(ctx, action, id) {
   if (!action) return library(ctx);
@@ -285,6 +285,10 @@ export function bindRoutinePage(ctx, action, id) {
           if (draft.original) {
             next.id = draft.original.id;
             next.createdAt = draft.original.createdAt;
+            next.durationWeeks =
+              draft.routine?.durationWeeks ?? draft.original.durationWeeks ?? 8;
+            if (draft.original.startedAt)
+              next.startedAt = draft.original.startedAt;
           }
           draft.routine = next;
         } else draft.routine.name = draft.name;

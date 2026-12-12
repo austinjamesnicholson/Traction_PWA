@@ -1,3 +1,4 @@
+import { inputWeight } from "../display-settings.js";
 import { EFFORT_MODEL } from "../set-metadata.js";
 import { esc } from "../ui.js";
 import { EFFORT_LABELS, EFFORT_HINTS } from "../training-context.js";
@@ -15,13 +16,14 @@ export function setEntry(
   index,
   status,
   rest = { restSeconds: null, restSource: "unavailable" },
+  unit = "lb",
 ) {
   const type = row.setType || "working",
     legacy =
       row.effort != null &&
       row.effort !== "" &&
       ((row.effortScale || 10) !== 5 || row.effortModel !== EFFORT_MODEL);
-  return `<div class="set-row entry-card" data-row="${esc(row.id)}"><div class="entry-top"><div class="set-number"><span>${index + 1}</span><small data-state class="${status === "Saved" ? "saved" : ""}">${status}</small></div><label class="entry-weight">Weight (lb)<input name="weight" type="number" inputmode="decimal" min="0" max="5000" step="any" required value="${esc(row.weight)}" aria-label="Set ${index + 1} weight in pounds"></label><label class="entry-reps">Reps<input name="reps" type="number" inputmode="numeric" min="1" max="1000" step="1" required value="${esc(row.reps)}" aria-label="Set ${index + 1} reps"></label><button type="button" class="quiet remove-set" data-remove="${esc(row.id)}" aria-label="Remove set ${index + 1}"><span aria-hidden="true">&#215;</span></button></div><div class="entry-bottom"><div class="entry-type"><span>Type</span><details class="type-picker"><summary aria-label="Set ${index + 1} type: ${SET_TYPES[type].label}">${setTypeSymbol(type)}</summary><div class="type-options">${Object.entries(
+  return `<div class="set-row entry-card" data-row="${esc(row.id)}"><div class="entry-top"><div class="set-number"><span>${index + 1}</span><small data-state class="${status === "Saved" ? "saved" : ""}">${status}</small></div><label class="entry-weight">Weight (${unit})<input name="weight" type="number" inputmode="decimal" min="0" max="${inputWeight(5000, unit)}" step="any" required value="${esc(inputWeight(row.weight, unit))}" aria-label="Set ${index + 1} weight in ${unit === "kg" ? "kilograms" : "pounds"}"></label><label class="entry-reps">Reps<input name="reps" type="number" inputmode="numeric" min="1" max="1000" step="1" required value="${esc(row.reps)}" aria-label="Set ${index + 1} reps"></label><button type="button" class="quiet remove-set" data-remove="${esc(row.id)}" aria-label="Remove set ${index + 1}"><span aria-hidden="true">&#215;</span></button></div><div class="entry-bottom"><div class="entry-type"><span>Type</span><details class="type-picker"><summary aria-label="Set ${index + 1} type: ${SET_TYPES[type].label}">${setTypeSymbol(type)}</summary><div class="type-options">${Object.entries(
     SET_TYPES,
   )
     .map(

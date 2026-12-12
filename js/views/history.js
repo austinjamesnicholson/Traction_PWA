@@ -1,3 +1,12 @@
+import {
+  weightUnit,
+  weightText,
+  inputWeight,
+  readWeight,
+  toPounds,
+  fromPounds,
+  setPounds,
+} from "../display-settings.js";
 import { setTypeSymbol } from "./set-entry.js";
 import { savedGuidanceHistory } from "./recommendation-card.js";
 import {
@@ -44,7 +53,7 @@ export function history(ctx, id, name) {
             sessionIDs
               .map((id) => {
                 const workout = state.sessions.find((s) => s.sessionID === id);
-                return `<details><summary>${esc(workout.templateName)} &middot; ${date(workout.startedAt)}</summary>${setTable(sessionSets(state, id, name))}</details>`;
+                return `<details><summary>${esc(workout.templateName)} &middot; ${date(workout.startedAt)}</summary>${setTable(sessionSets(state, id, name), state.profile)}</details>`;
               })
               .join("") || "<p>No saved sets for this exercise yet.</p>"
           }</section>`
@@ -83,11 +92,14 @@ export function history(ctx, id, name) {
         `${date(session.startedAt)} · ${time(session.startedAt)} · ${session.cancelledAt ? "Canceled" : session.endedAt ? "Completed" : "In progress"}`,
         `<a class="secondary" href="#history">All history</a>`,
       ) +
-      `<div class="stats"><article class="stat"><span>Saved sets</span><strong>${sets.length}</strong></article><article class="stat"><span>Exercises</span><strong>${names.length}</strong></article><article class="stat"><span>Total volume</span><strong>${number(sets.reduce((sum, s) => sum + s.weight * s.reps, 0))}<em> lb</em></strong></article></div>` +
+      `<div class="stats"><article class="stat"><span>Saved sets</span><strong>${sets.length}</strong></article><article class="stat"><span>Exercises</span><strong>${names.length}</strong></article><article class="stat"><span>Total volume</span><strong>${number(sets.reduce((sum, s) => sum + fromPounds(setPounds(s), weightUnit(state.profile)) * s.reps, 0))}<em> ${weightUnit(state.profile)}</em></strong></article></div>` +
       names
         .map(
           (name) =>
-            `<section class="card"><div class="section-head"><h2>${esc(name)}</h2><span class="muted">${sets.filter((s) => s.exerciseName === name).length} sets</span></div>${setTable(sets.filter((s) => s.exerciseName === name))}</section>`,
+            `<section class="card"><div class="section-head"><h2>${esc(name)}</h2><span class="muted">${sets.filter((s) => s.exerciseName === name).length} sets</span></div>${setTable(
+              sets.filter((s) => s.exerciseName === name),
+              state.profile,
+            )}</section>`,
         )
         .join("") +
       savedGuidanceHistory(state, { sessionID: id }) +
@@ -107,8 +119,8 @@ export function history(ctx, id, name) {
     `<div class="filters"><label class="search-label">Search workouts<input type="search" id="history-search" placeholder="Workout or exercise name"></label><label>Status<select id="history-status"><option value="">All workouts</option value="completed">Completed</option><option value="active">In progress</option><option value="cancelled">Canceled</option></select></label><a class="secondary" href="#database">Review database</a></div><div id="history-list"></div>`
   );
 }
-function setTable(sets) {
-  return `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th>Notes</th><th>Time</th><th>Action</th></tr></thead><tbody>${sets.map((s, i) => `<tr><td>${i + 1}</td><td>${s.weight}</td><td>${s.setType ? setTypeSymbol(s.setType) : ""} ${s.reps}<small class="set-effort">${esc(effortLabel(s))}${s.setType === "warmUp" ? " / warm-up" : s.setType === "dropSet" ? " / dropset" : ""}</small></td><td>${esc(s.notes) || "—"}</td><td>${time(s.timestamp)}</td><td><button class="quiet" data-edit="${esc(s.setID)}">Edit</button></td></tr>`).join("")}</tbody></table></div>`;
+function setTable(sets, profile = {}) {
+  return `<div class="table-scroll"><table><thead><tr><th>Set</th><th>Weight (${weightUnit(profile)})</th><th>Reps</th><th>Notes</th><th>Time</th><th>Action</th></tr></thead><tbody>${sets.map((s, i) => `<tr><td>${i + 1}</td><td>${weightText(s, profile)}</td><td>${s.setType ? setTypeSymbol(s.setType) : ""} ${s.reps}<small class="set-effort">${esc(effortLabel(s))}${s.setType === "warmUp" ? " / warm-up" : s.setType === "dropSet" ? " / dropset" : ""}</small></td><td>${esc(s.notes) || "—"}</td><td>${time(s.timestamp)}</td><td><button class="quiet" data-edit="${esc(s.setID)}">Edit</button></td></tr>`).join("")}</tbody></table></div>`;
 }
 export function bindHistory(ctx, id, name) {
   if (id === "exercises") {
@@ -178,7 +190,7 @@ export function database(ctx) {
           ]
             .map((id) => {
               const session = s.sessions.find((x) => x.sessionID === id);
-              return `<details class="nested"><summary>${esc(session.templateName)} · ${date(session.startedAt)}</summary>${setTable(sessionSets(s, id, e.name))}</details>`;
+              return `<details class="nested"><summary>${esc(session.templateName)} · ${date(session.startedAt)}</summary>${setTable(sessionSets(s, id, e.name), s.profile)}</details>`;
             })
             .join("") || "<p>No saved sets.</p>"
         }</details>`;
@@ -195,11 +207,13 @@ export function bindEdit(ctx) {
         const set = ctx.store.state.sets.find(
           (s) => s.setID === button.dataset.edit,
         );
+        const profile = ctx.store.state.profile;
+        const unit = weightUnit(profile);
         modal(
           "Edit saved set",
-          `<p>${esc(set.exerciseName)} · ${date(set.timestamp)}</p><div class="form-grid"><label>Weight (lb)<input type="number" name="weight" required min="0" max="5000" step="any" value="${set.weight}"></label><label>Reps<input type="number" name="reps" required min="1" max="1000" step="1" value="${set.reps}"></label></div>${effortControl(set.effort, set.effortScale || 10, set.effortModel)}<label>Set type<select name="setType"><option value="working" ${!set.setType || set.setType === "working" ? "selected" : ""}>Working</option><option value="warmUp" ${set.setType === "warmUp" ? "selected" : ""}>Warm-up</option><option value="dropSet" ${set.setType === "dropSet" ? "selected" : ""}>Dropset</option></select></label><label>Notes<textarea name="notes" maxlength="2000">${esc(set.notes)}</textarea></label>`,
+          `<p>${esc(set.exerciseName)} · ${date(set.timestamp)}</p><div class="form-grid"><label>Weight (${weightUnit(profile)})<input type="number" name="weight" required min="0" max="${inputWeight(5000, unit)}" step="any" value="${inputWeight(setPounds(set), unit)}"></label><label>Reps<input type="number" name="reps" required min="1" max="1000" step="1" value="${set.reps}"></label></div>${effortControl(set.effort, set.effortScale || 10, set.effortModel)}<label>Set type<select name="setType"><option value="working" ${!set.setType || set.setType === "working" ? "selected" : ""}>Working</option><option value="warmUp" ${set.setType === "warmUp" ? "selected" : ""}>Warm-up</option><option value="dropSet" ${set.setType === "dropSet" ? "selected" : ""}>Dropset</option></select></label><label>Notes<textarea name="notes" maxlength="2000">${esc(set.notes)}</textarea></label>`,
           (data) => {
-            if (!validSet(data.get("weight"), data.get("reps")))
+            if (!validSet(toPounds(data.get("weight"), unit), data.get("reps")))
               throw new Error(
                 "Enter a valid weight and whole-number rep count.",
               );
@@ -214,7 +228,10 @@ export function bindEdit(ctx) {
               Object.assign(
                 s.sets.find((x) => x.setID === set.setID),
                 {
-                  weight: Number(data.get("weight")),
+                  weight: Number(
+                    readWeight(data.get("weight"), setPounds(set), unit),
+                  ),
+                  weightUnit: "lb",
                   reps: Number(data.get("reps")),
                   notes: data.get("notes"),
                   ...effortInput(data.get("effort")),

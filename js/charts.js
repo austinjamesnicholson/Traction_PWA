@@ -1,3 +1,4 @@
+import { weightUnit, fromPounds, setPounds } from "./display-settings.js";
 import { strengthHistory } from "./charts/strength-history.js";
 import { esc, date, number } from "./ui.js";
 import { ordered } from "./model.js";
@@ -9,8 +10,10 @@ const palette = [
   "#ef84a7",
   "#d2d66b",
 ];
-export function charts(sets) {
-  const history = strengthHistory(sets);
+export function charts(sets, profile = {}) {
+  const history = strengthHistory(sets, { profile });
+  const unit = weightUnit(profile);
+  sets = sets.map((s) => ({ ...s, weight: fromPounds(setPounds(s), unit) }));
   sets = sets.filter((s) => s.weight > 0 && s.reps > 0);
   if (!sets.length) return history;
   const groups = [
@@ -33,7 +36,7 @@ export function charts(sets) {
       const v = (i * ymax) / 4;
       return `<line x1="52" y1="${y(v, ymax)}" x2="530" y2="${y(v, ymax)}" stroke="#ffffff16"/><text x="44" y="${y(v, ymax) + 4}" text-anchor="end">${number(v)}</text>`;
     }).join("");
-    return `<svg class="chart" viewBox="0 0 560 270" role="img" aria-label="${fatigue ? "Fatigue: set number versus weight times reps" : "Weight in pounds versus reps"}">${grid}${Array.from(
+    return `<svg class="chart" viewBox="0 0 560 270" role="img" aria-label="${fatigue ? "Fatigue: set number versus weight times reps" : "Weight in " + unit + " versus reps"}">${grid}${Array.from(
       { length: 5 },
       (_, i) => {
         const v = (i * xmax) / 4;
@@ -41,14 +44,14 @@ export function charts(sets) {
       },
     ).join(
       "",
-    )}<text x="290" y="266" text-anchor="middle">${fatigue ? "Set number" : "Weight (lb)"}</text><text x="15" y="18">${fatigue ? "Volume (lb × reps)" : "Reps"}</text>${groups
+    )}<text x="290" y="266" text-anchor="middle">${fatigue ? "Set number" : "Weight (" + unit + ")"}</text><text x="15" y="18">${fatigue ? "Volume (" + unit + " × reps)" : "Reps"}</text>${groups
       .map((g, idx) => {
         const color = palette[idx % palette.length];
         const points = g.map((s, i) => [
           x(fatigue ? i + 1 : s.weight, xmax),
           y(fatigue ? s.weight * s.reps : s.reps, ymax),
         ]);
-        return `${fatigue ? `<polyline points="${points.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="2"/>` : ""}${g.map((s, i) => `<circle cx="${points[i][0]}" cy="${points[i][1]}" r="4.5" fill="${color}"><title>${esc(date(s.timestamp) + " · Set " + (i + 1) + " · " + s.weight + " lb × " + s.reps + " reps · " + s.notes)}</title></circle>`).join("")}`;
+        return `${fatigue ? `<polyline points="${points.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="2"/>` : ""}${g.map((s, i) => `<circle cx="${points[i][0]}" cy="${points[i][1]}" r="4.5" fill="${color}"><title>${esc(date(s.timestamp) + " · Set " + (i + 1) + " · " + s.weight + " " + unit + " × " + s.reps + " reps · " + s.notes)}</title></circle>`).join("")}`;
       })
       .reverse()
       .join("")}</svg>`;

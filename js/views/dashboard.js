@@ -1,10 +1,9 @@
 import { heading, esc, date, number, empty } from "../ui.js";
-import { calendarDays, weekView } from "../schedule.js";
-import { weekSettingsMarkup, bindWeekSettings } from "./week-settings.js";
-export const bindDashboard = (ctx) => bindWeekSettings(ctx);
+import { calendarDays, weekView, routineSchedule } from "../schedule.js";
+export const bindDashboard = () => {};
 import { greeting } from "../profile-model.js";
 import { recentVolume, sessionSets, completedWorkout } from "../model.js";
-export function dashboard({ store, exercises }) {
+export function dashboard({ store, exercises, routines = [] }) {
   const state = store.state;
   const completed = state.sessions
     .filter(completedWorkout)
@@ -12,6 +11,7 @@ export function dashboard({ store, exercises }) {
   const active = state.sessions.filter((s) => !s.endedAt);
   const volume = recentVolume(state, exercises);
   const today = new Date();
+  const routine = routines.find((r) => r.id === state.routine) || routines[0];
   const days = calendarDays(weekView(state.profile), today);
   const daySessions = (d) =>
     state.sessions.filter(
@@ -24,15 +24,15 @@ export function dashboard({ store, exercises }) {
       "Small steps. Stronger every session.",
       `<a class="primary" href="${active.length ? "#session/" + encodeURIComponent(active[0].sessionID) : "#workouts"}">${active.length ? "Resume workout" : "＋ Start workout"}</a>`,
     ) +
-    `<div class="dashboard-grid"><section class="card"><div class="section-head"><div><p class="eyebrow">BUILD YOUR CONSISTENCY</p><h2>Your week at a glance</h2></div><span class="muted">${days[0].toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${days[6].toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div><details class="calendar-preferences"><summary>Week settings</summary>${weekSettingsMarkup(state.profile)}</details><div class="week">${days
+    `<div class="dashboard-grid"><section class="card"><div class="section-head"><div><p class="eyebrow">BUILD YOUR CONSISTENCY</p><h2>Your week at a glance</h2></div><span class="muted">${days[0].toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${days[6].toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div><div class="week">${days
       .map((d, i) => {
         const sessions = daySessions(d);
         const done = sessions.filter(completedWorkout).length;
-        return `<div class="day ${d.toDateString() === today.toDateString() ? "today" : ""}"><span>${esc(d.toLocaleDateString(undefined, { weekday: "short" }))}</span><strong>${d.getDate()}</strong><span class="day-status ${done ? "done" : ""}">${done || (sessions.some((s) => !s.endedAt) ? "◷" : "·")}</span></div>`;
+        return `<div class="day ${d.toDateString() === today.toDateString() ? "today" : ""} ${routine && routineSchedule(routine)[(d.getDay() + 6) % 7].mode === "rest" ? "rest-day" : ""}"><span>${esc(d.toLocaleDateString(undefined, { weekday: "short" }))}</span><strong>${d.getDate()}</strong><span class="day-status ${done ? "done" : ""}">${done ? '<span aria-label="Workout completed">✓</span>' : sessions.some((s) => !s.endedAt) ? "◷" : "·"}</span></div>`;
       })
       .join(
         "",
-      )}</div><p class="legend"><span class="legend-dot"></span> Completed workout <span class="muted">◷ In progress</span></p></section>
+      )}</div><p class="legend"><span class="legend-dot"></span> Completed workout <span class="muted">◷ In progress · Purple: scheduled rest</span></p></section>
     <section class="card volume-card"><div class="section-head"><div><p class="eyebrow">BALANCE YOUR TRAINING</p><h2>Recent muscle volume</h2></div><span class="muted">7 days</span></div>${volume.length ? `<div class="volume-list">${volume.map((v) => `<div><div class="row between"><strong>${esc(v.muscle)}</strong><span>${number(v.total)} sets</span></div><div class="volume-bar"><span style="width:${(v.primary / volume[0].total) * 100}%"></span><i style="width:${(v.secondary / volume[0].total) * 100}%"></i></div><small>Primary ${number(v.primary)} · Secondary ${number(v.secondary)}</small></div>`).join("")}</div><p class="legend"><span class="legend-dot blue"></span> Primary <span class="legend-dot"></span> Secondary (½ set)</p>` : empty("Your effort will show here", "Log sets to see your muscle balance.")}</section>
     <section class="card recent-card"><div class="section-head"><div><p class="eyebrow">THE WORK YOU PUT IN</p><h2>Recent workouts</h2></div><a href="#history">View history</a></div>${active.map((s) => `<a class="workout-row" href="#session/${encodeURIComponent(s.sessionID)}"><span class="workout-icon">◷</span><div><h3>${esc(s.templateName)}</h3><p>In progress · ${date(s.startedAt)}</p></div><span class="badge">Resume</span></a>`).join("")}${
       completed.length

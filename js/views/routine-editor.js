@@ -20,7 +20,7 @@ export function routineEditorMarkup(ctx, draft) {
       routine.workouts.find((w) => w.id === draft.selectedWorkout) ||
       routine.workouts[0];
   draft.selectedWorkout = workout.id;
-  return `${SHOW_ROUTINE_SCHEDULE ? scheduleMarkup(routine, true) : ""}
+  return `<section class="card"><label>Planned routine duration (weeks)<input id="routine-duration" type="number" min="1" max="104" step="1" required value="${esc(routine.durationWeeks ?? 8)}"></label><p class="fine-print">Your start date is recorded when you begin the first workout. You can keep training beyond the planned duration.${routine.startedAt ? ` Started ${esc(new Date(routine.startedAt).toLocaleDateString())}.` : ""}</p></section>${SHOW_ROUTINE_SCHEDULE ? scheduleMarkup(routine, true) : ""}
     <section class="workout-builder"><div class="section-head"><div><p class="eyebrow">${esc(routine.name)}</p><h2>Workouts</h2></div><button class="secondary icon-label" id="add-workout" ${routine.workouts.length === MAX_WORKOUTS ? "disabled" : ""}>${icon("plus")} Add workout</button></div><div class="workout-tabs" role="tablist" aria-label="Workouts in this routine">${routine.workouts.map((w) => `<button role="tab" aria-selected="${w.id === workout.id}" aria-controls="workout-editor" data-workout="${esc(w.id)}" class="workout-tab ${w.id === workout.id ? "selected" : ""}"><span>${esc(w.name)}</span><small>${w.items.length} blocks</small></button>`).join("")}</div>
     <section class="card workout-editor" id="workout-editor" role="tabpanel" aria-label="${esc(workout.name)} editor"><div class="workout-heading"><div class="workout-fields"><label>Workout name<input id="workout-name" maxlength="80" value="${esc(workout.name)}" required></label><label>Session type<select id="workout-type">${[
       ["weightlifting", "Weightlifting"],
@@ -64,6 +64,11 @@ export function bindRoutineEditor(ctx, draft, persist) {
     } catch (error) {
       notify(error.message);
     }
+  };
+  document.querySelector("#routine-duration").oninput = (event) => {
+    routine.durationWeeks =
+      event.target.value === "" ? null : Number(event.target.value);
+    persist();
   };
   document.querySelector("#workout-name").oninput = (event) => {
     workout.name = event.target.value;

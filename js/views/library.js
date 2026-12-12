@@ -18,7 +18,10 @@ export function library(ctx, name, { embedded = false } = {}) {
       ) +
       preferenceControls(ctx, name) +
       setupNotesEditor(ctx, name) +
-      charts(ctx.store.state.sets.filter((s) => s.exerciseName === name))
+      charts(
+        ctx.store.state.sets.filter((s) => s.exerciseName === name),
+        ctx.store.state.profile,
+      )
     );
   }
   return (

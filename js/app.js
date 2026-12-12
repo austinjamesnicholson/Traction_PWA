@@ -120,6 +120,12 @@ try {
     if (!node) return;
     const active = ctx.store?.state.sessions.find((s) => !s.endedAt);
     node.hidden = !active;
+    document.querySelectorAll('[data-page="workouts"]').forEach((link) => {
+      link.href = active
+        ? "#session/" + encodeURIComponent(active.sessionID)
+        : "#workouts";
+      link.classList.toggle("workout-in-progress", Boolean(active));
+    });
     if (active) {
       node.href = "#session/" + encodeURIComponent(active.sessionID);
       node.textContent =

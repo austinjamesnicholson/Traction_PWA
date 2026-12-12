@@ -729,3 +729,15 @@
   padding: 0.6rem 0.4rem;
   font-size: 0.8rem;
 }
+
+.sidebar nav a.workout-in-progress {
+  color: #77d5a1;
+}
+.sidebar nav a.workout-in-progress[aria-current] {
+  background: #23493b;
+  color: #a3f3c2;
+}
+.day.rest-day {
+  background: #463065;
+  border-color: #7e59ac;
+}

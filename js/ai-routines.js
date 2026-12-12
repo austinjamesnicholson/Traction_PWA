@@ -1,3 +1,4 @@
+import { validDuration } from "./routine-period.js";
 import { guidancePreferences } from "./training-context.js";
 import { exercisePreference } from "./exercise-settings.js";
 import { createRoutine, addExercise, validateRoutines } from "./routines.js";
@@ -24,6 +25,7 @@ export function routinePayload(preferences, exercises, state = {}) {
   return {
     training: guidancePreferences(state),
     frequency: Number(preferences.frequency),
+    durationWeeks: preferences.durationWeeks ?? null,
     goals: preferences.goals || [],
     equipment: mode,
     availableEquipment: available,
@@ -57,6 +59,8 @@ export function routinePayload(preferences, exercises, state = {}) {
 export function generatedRoutine(result, preferences, exercises) {
   if (
     !result ||
+    (result.durationWeeks != null && !validDuration(result.durationWeeks)) ||
+    (preferences.durationWeeks != null && !validDuration(preferences.durationWeeks)) ||
     typeof result.name !== "string" ||
     !result.name.trim() ||
     result.name.length > 80 ||
@@ -67,6 +71,7 @@ export function generatedRoutine(result, preferences, exercises) {
   )
     throw Error("The AI routine was incomplete. Please try again.");
   const r = createRoutine("custom", result.workouts.length, result.name);
+  r.durationWeeks = preferences.durationWeeks ?? result.durationWeeks ?? 8;
   r.scheduleEnabled = false;
   r.aiSummary = result.summary;
   result.workouts.forEach((w, i) => {

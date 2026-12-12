@@ -1,3 +1,4 @@
+import { validDuration } from "./routine-period.js";
 import { flexibleWeek, validateSchedule } from "./schedule.js";
 import { uid, now } from "./model.js";
 export const BUILTIN_ROUTINES = [
@@ -119,6 +120,7 @@ export function createRoutine(
     days,
     weeklySchedule: flexibleWeek(),
     scheduleEnabled: false,
+    durationWeeks: 8,
     createdAt: now(),
     updatedAt: now(),
   };
@@ -230,6 +232,15 @@ export function validateRoutines(
     )
       throw new Error(
         "A routine needs a name and one to 50 workout variations.",
+      );
+    if (
+      (r.durationWeeks !== undefined &&
+        !(allowEmpty && r.durationWeeks === null) &&
+        !validDuration(r.durationWeeks)) ||
+      (r.startedAt != null && !Number.isFinite(Date.parse(r.startedAt)))
+    )
+      throw Error(
+        "Choose a routine duration between 1 and 104 weeks and a valid start date.",
       );
     for (const w of r.workouts) {
       if (
@@ -401,6 +412,7 @@ export function copyRoutine(source, templates) {
     source.templateIDs.length,
     source.name + " copy",
   );
+  result.durationWeeks = source.durationWeeks || 8;
   result.workouts = source.templateIDs.map((id, i) => {
     const t = templates.find((t) => t.id === id),
       w = newWorkout(i, t.name, t.exerciseType);

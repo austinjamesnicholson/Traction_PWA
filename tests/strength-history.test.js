@@ -187,7 +187,7 @@ test("same-time sets in different sessions have distinct labels and notes are es
   const markup = strengthHistory(raw);
   assert.match(markup, /Inspect any visible set/);
   assert.match(markup, /data-strength-history/);
-  assert.match(markup, /Filters &amp; chart options/);
+  assert.match(markup, /This routine/);
 });
 function fixture(width = 390) {
   const node = (dataset = {}) => ({
@@ -256,6 +256,7 @@ function fixture(width = 390) {
       n.type = ["from", "to", "unit"].includes(filter) ? "text" : "checkbox";
       return n;
     });
+  const ranges = ["routine", "all"].map((range) => node({ range }));
   const root = {
     isConnected: true,
     querySelector: (selector) => single.get(selector.slice(1, -1)),
@@ -263,6 +264,7 @@ function fixture(width = 390) {
       selector.split(",").flatMap((s) => {
         s = s.trim();
         if (s === "[data-view]") return views;
+        if (s === "[data-range]") return ranges;
         if (s === "[data-filter]") return filters;
         const m = s.match(/^\[data-filter=(.+)\]$/);
         if (m) return filters.filter((f) => f.dataset.filter === m[1]);
@@ -278,9 +280,48 @@ function fixture(width = 390) {
     overlapSelect,
     views,
     filters,
+    ranges,
     single,
   };
 }
+test("routine preset limits session membership and global settings update chart geometry and units", () => {
+  const f = fixture(),
+    sets = referenceSets();
+  const sessionID = sets[0].sessionID;
+  const c = bindStrengthHistory(f.root, sets, {
+    Resize: null,
+    period: { start: sets[0].timestamp, sessionIDs: new Set([sessionID]) },
+  });
+  const count = sets.filter(
+    (s) => s.sessionID === sessionID && s.setType === "working",
+  ).length;
+  assert.match(
+    f.single.get("data-chart-count").textContent,
+    new RegExp(`^${count} of`),
+  );
+  f.ranges.find((b) => b.dataset.range === "all").onclick();
+  assert.match(f.single.get("data-chart-count").textContent, /^18 of/);
+  c.setPreferences({
+    weightUnit: "kg",
+    chartOptions: {
+      lines: false,
+      planes: true,
+      projections: true,
+      touchRotate: false,
+    },
+  });
+  assert.equal(c.state.unit, "kg");
+  assert.equal(c.state.planes, true);
+  assert.equal(c.state.touchRotate, false);
+  assert.match(f.plot.innerHTML, /Weight \(kg\)/);
+  assert.match(f.plot.innerHTML, /strength-plane/);
+  f.ranges.find((b) => b.dataset.range === "routine").onclick();
+  assert.match(
+    f.single.get("data-chart-count").textContent,
+    new RegExp(`^${count} of`),
+  );
+  c.dispose();
+});
 test("bound controls switch views, retain guide state, filter sets, inspect notes and convert units", () => {
   const f = fixture(),
     c = bindStrengthHistory(f.root, referenceSets(), { Resize: null });
@@ -332,7 +373,7 @@ test("mouse rotation, reset, opt-in touch rotation, cancellation and stale-accou
   const initial = c.state.yaw;
   f.plot.onpointerdown(event());
   f.plot.onpointermove(event({ clientX: 140 }));
-  assert.notEqual(c.state.yaw, initial);
+  assert.ok(c.state.yaw < initial);
   assert.equal(frames.length, 1);
   frames.shift()();
   f.plot.onpointercancel();

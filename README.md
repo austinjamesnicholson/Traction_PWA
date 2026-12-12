@@ -28,6 +28,12 @@ Signing out opens your separate device-only journal. Account caches, including p
 
 ## Workout features
 
+- Home calendar preferences live in Settings. Completed days show a checkmark; scheduled rest days are purple.
+- While a workout is active, the Workouts navigation turns green and opens that workout's exercise selection.
+- **Settings → Interactive charts** contains the chart guide/touch controls, a live fictional preview, and the universal pounds/kilograms preference. Journal and AI weights remain in pounds internally; display and entry convert to the selected unit.
+- Strength History offers **This routine** (matching sessions from its first start) and **All time**. Planned duration does not hide later training data.
+- Routine drafts include a planned duration of 1–104 weeks. AI can suggest it when unspecified. The first workout records the start date; copying a routine starts a new plan without inheriting the old start date. Existing routines infer their first start from matching saved sessions until a start date is recorded.
+
 - Dashboard with a rolling seven-day calendar, recent sessions, weighted primary/secondary muscle volume, and a Start/Resume workout button.
 - Austin's and Lizzie's routines, all ten original templates, and all 66 exercise definitions.
 - Compact workout cards have a top-right Select workout button and expandable numbered exercise previews. Start/resume/finish workouts, select variations, choose alternates, and skip blocks with notes.

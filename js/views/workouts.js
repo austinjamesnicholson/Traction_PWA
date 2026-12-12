@@ -1,3 +1,4 @@
+import { recordRoutineStart } from "../routine-period.js";
 import { todayPlan } from "../schedule.js";
 import { scheduleMarkup } from "./routine-schedule.js";
 import { openSessionEditor } from "../session-editor.js";
@@ -87,7 +88,10 @@ export function bindWorkouts(ctx) {
           startedAt: now(),
           endedAt: null,
         };
-        ctx.store.update((s) => s.sessions.push(session));
+        ctx.store.update((s) => {
+          recordRoutineStart(s, session.routineID, session.startedAt);
+          s.sessions.push(session);
+        });
         location.hash = "#session/" + encodeURIComponent(session.sessionID);
       }),
   );
