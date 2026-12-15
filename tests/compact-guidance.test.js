@@ -37,7 +37,7 @@ test("new AI output is concise and allows no caution; archived longer guidance r
   assert.ok(validRecommendation(result));
   assert.ok(validSaved(result));
   assert.equal(
-    validRecommendation({ ...result, summary: "x".repeat(241) }),
+    validRecommendation({ ...result, summary: "x".repeat(601) }),
     false,
   );
   assert.equal(

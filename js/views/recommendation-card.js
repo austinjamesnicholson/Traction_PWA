@@ -36,7 +36,7 @@ function guidance(ctx, id, name, entry) {
       session,
       ctx.exercises,
     );
-  return `<p class="guidance-headline">${esc(result.headline)}</p>${guidanceTable(ctx, id, name, result)}<p class="guidance-why">${esc(shortText(result.summary, 240))}</p>${result.sessionSuggestion ? (result.sessionSuggestion.length <= 160 ? `<p class="guidance-caution">${esc(result.sessionSuggestion)}</p>` : `<details class="guidance-original"><summary>Original guidance notes</summary><p>${esc(result.sessionSuggestion)}</p></details>`) : ""}${comparisonPreview(ctx, name)}${stale ? '<p class="fine-print">Saved targets retained; refresh when you want new guidance.</p>' : ""}`;
+  return `<p class="guidance-headline">${esc(result.headline)}</p>${guidanceTable(ctx, id, name, result)}<p class="guidance-why">${esc(shortText(result.summary, 600))}</p>${result.sessionSuggestion ? (result.sessionSuggestion.length <= 160 ? `<p class="guidance-caution">${esc(result.sessionSuggestion)}</p>` : `<details class="guidance-original"><summary>Original guidance notes</summary><p>${esc(result.sessionSuggestion)}</p></details>`) : ""}${comparisonPreview(ctx, name)}${stale ? '<p class="fine-print">Saved targets retained; refresh when you want new guidance.</p>' : ""}`;
 }
 export function recommendationCard(ctx, id, name) {
   const user = ctx.cloud?.account;
@@ -71,6 +71,7 @@ export function bindRecommendation(ctx, id, name) {
           d.get("useDefaults")
             ? null
             : {
+                preferenceMode: d.get("preferenceMode"),
                 workingSets: Number(d.get("workingSets")),
                 warmupSets: Number(d.get("warmupSets")),
               },
@@ -136,7 +137,7 @@ function guidanceOptions(ctx, name) {
     override = (ctx.store.state.exerciseSettings || []).find(
       (e) => e.exerciseName === name,
     )?.guidancePreferences;
-  return `<details><summary>Guidance preferences: ${p.workingSets} working, ${p.warmupSets} warm-up</summary><form id="guidance-options">${countControls(p)}<label><input type="checkbox" name="useDefaults" ${override ? "" : "checked"}>Use profile defaults (uncheck to save the counts above)</label><button class="secondary">Save guidance preferences</button><a href="#profile">Edit experience and defaults</a></form></details>`;
+  return `<details><summary>Guidance preferences: ${p.workingSets} working, ${p.warmupSets} warm-up (${p.preferenceMode || "rule"})</summary><form id="guidance-options">${countControls(p)}<label><input type="checkbox" name="useDefaults" ${override ? "" : "checked"}>Use profile defaults (uncheck to save the choices above)</label><button class="secondary">Save guidance preferences</button><a href="#profile">Edit experience and defaults</a></form></details>`;
 }
 
 function comparisonPreview(ctx, name) {

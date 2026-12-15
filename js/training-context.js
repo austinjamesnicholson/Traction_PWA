@@ -12,11 +12,13 @@ export function validGuidance(p, experience = true) {
     !Array.isArray(p) &&
     Object.keys(p).every((k) =>
       [
+        "preferenceMode",
         "workingSets",
         "warmupSets",
         ...(experience ? ["experience"] : []),
       ].includes(k),
     ) &&
+    (p.preferenceMode == null || ["rule", "suggestion"].includes(p.preferenceMode)) &&
     Number.isInteger(p.workingSets) &&
     p.workingSets >= 1 &&
     p.workingSets <= 6 &&
@@ -96,5 +98,5 @@ export function effortControl(value = null, scale = 10, model = null) {
   return `<label>Effort (optional)<select name="effort"><option value="">Not recorded</option>${legacy ? `<option value="legacy:${scale}:${value}" selected>Keep ${value}/${scale} (legacy)</option>` : ""}${EFFORT_LABELS.map((label, i) => `<option value="${i + 1}" ${!legacy && Number(value) === i + 1 ? "selected" : ""}>${label}${EFFORT_HINTS[i] ? " - " + EFFORT_HINTS[i] : ""}</option>`).join("")}</select><small>Rate reps left with good form. Failure is optional, not a target.</small></label>`;
 }
 export function countControls(p) {
-  return `<div class="form-grid"><label>Working sets<select name="workingSets">${Array.from({ length: 6 }, (_, i) => `<option ${p.workingSets === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label><label>Warm-up sets<select name="warmupSets">${[0, 1, 2].map((n) => `<option ${p.warmupSets === n ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`;
+  return `<label>Set-count preferences<select name="preferenceMode"><option value="rule" ${p.preferenceMode !== "suggestion" ? "selected" : ""}>Rule - always follow my counts</option><option value="suggestion" ${p.preferenceMode === "suggestion" ? "selected" : ""}>Suggestion - AI may adjust with reasons</option></select><small>Suggestion lets AI adjust warm-ups and working sets using saved workout activity and history.</small></label><div class="form-grid"><label>Working sets<select name="workingSets">${Array.from({ length: 6 }, (_, i) => `<option ${p.workingSets === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label><label>Warm-up sets<select name="warmupSets">${[0, 1, 2].map((n) => `<option ${p.warmupSets === n ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>`;
 }

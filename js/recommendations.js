@@ -37,7 +37,9 @@ export function recommendationPayload(
     })),
   });
   return {
-    training: guidancePreferences(state, exercise.name),
+    training: { ...guidancePreferences(state, exercise.name),
+      goals: state.profile?.trainingPreferences?.goals || [],
+    },
     workoutContext: ordered(
       state.sets.filter((s) => s.sessionID === session.sessionID),
     )

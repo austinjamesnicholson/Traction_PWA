@@ -20,6 +20,8 @@ test("tester fixture covers every persisted collection, types, effort levels, sk
         `New collection ${key} needs representative tester data`,
       );
   assert.deepEqual(s.drafts, {});
+  assert.equal(s.profile.guidancePreferences.preferenceMode, "suggestion");
+  assert.ok(s.exerciseSettings.some((e) => e.guidancePreferences?.preferenceMode === "rule"));
   assert.deepEqual(
     new Set(s.sets.map((s) => s.setType)),
     new Set(["warmUp", "working", "dropSet"]),

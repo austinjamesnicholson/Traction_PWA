@@ -19,10 +19,12 @@ export const validSetType = (x) =>
   x == null || ["warmUp", "working", "dropSet"].includes(x);
 export function validTraining(x) {
   return (
-    keys(x, ["experience", "workingSets", "warmupSets"]) &&
+    keys(x, ["experience", "workingSets", "warmupSets", "preferenceMode", "goals"]) &&
     ["Unspecified", "Beginner", "Intermediate", "Advanced"].includes(
       x.experience,
     ) &&
+    (x.preferenceMode == null || ["rule", "suggestion"].includes(x.preferenceMode)) &&
+    (x.goals == null || (Array.isArray(x.goals) && x.goals.length <= 6 && x.goals.every((g) => ["Build muscle", "Lose weight", "Build strength", "Improve endurance", "General fitness", "Build consistency"].includes(g)))) &&
     integer(x.workingSets, 1, 6) &&
     integer(x.warmupSets, 0, 2)
   );
@@ -116,6 +118,8 @@ export function contextPayload(p) {
       ? {
           training: {
             experience: p.training.experience,
+            preferenceMode: p.training.preferenceMode || "rule",
+            goals: p.training.goals || [],
             workingSets: p.training.workingSets,
             warmupSets: p.training.warmupSets,
           },

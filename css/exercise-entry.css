@@ -741,3 +741,9 @@
   background: #463065;
   border-color: #7e59ac;
 }
+
+.guidance-change { display: inline-block; margin-inline-start: .15em; font-weight: 800; font-size: .8em; }
+.guidance-change.increase { color: #15803d; }
+.guidance-change.decrease { color: #dc2626; }
+.guidance-target-weight { flex-wrap: wrap; }
+.guidance-rep-range { white-space: normal; overflow-wrap: anywhere; }

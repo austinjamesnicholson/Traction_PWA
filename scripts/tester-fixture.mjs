@@ -70,6 +70,9 @@ export function refreshTesterFixture(
     workingSets: 3,
     warmupSets: 1,
   };
+  p.guidancePreferences.preferenceMode ??= "suggestion";
+  for (const row of state.exerciseSettings)
+    if (row.guidancePreferences) row.guidancePreferences.preferenceMode ??= "rule";
   p.trainingPreferences ||= {
     frequency: 3,
     goals: ["Build muscle"],
@@ -144,6 +147,7 @@ export function refreshTesterFixture(
       ?.guidancePreferences
   )
     saveExerciseGuidance(state, personal.name, {
+      preferenceMode: "rule",
       workingSets: 3,
       warmupSets: 1,
     });

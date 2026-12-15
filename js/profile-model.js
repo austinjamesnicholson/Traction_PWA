@@ -69,6 +69,7 @@ export function saveProfile(
   if (input.experience !== undefined) {
     const g = {
       experience: input.experience,
+      ...(input.preferenceMode ? { preferenceMode: input.preferenceMode } : {}),
       workingSets: Number(input.workingSets),
       warmupSets: Number(input.warmupSets),
     };

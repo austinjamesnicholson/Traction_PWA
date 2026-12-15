@@ -3,17 +3,26 @@ import { weekSettingsMarkup, bindWeekSettings } from "./week-settings.js";
 import { heading, esc, modal, notify, download } from "../ui.js";
 import { importLegacy } from "../model.js";
 import { validateState } from "../store.js";
+import { guidancePreferences, countControls, validGuidance } from "../training-context.js";
 export { profile, bindProfile } from "./profile.js";
 export function settings(ctx) {
   return (
     heading("MAKE IT YOURS", "Settings", "Your routine, your data, your app.") +
-    `${chartSettingsMarkup(ctx.store.state.profile)}<div class="settings-grid"><section class="card"><p class="eyebrow">THE PLAN YOU FOLLOW</p><h2>Active routine</h2><label>Choose your routine<select id="routine">${ctx.routines.map((r) => `<option value="${r.id}" ${r.id === ctx.store.state.routine ? "selected" : ""}>${esc(r.name)} — ${esc(r.subtitle)}</option>`).join("")}</select></label><p>Changes the workouts shown first. Existing workout history stays together.</p><a class="secondary" href="#routines">Build or manage routines</a></section>
+    `${chartSettingsMarkup(ctx.store.state.profile)}<div class="settings-grid"><section class="card"><h2>AI guidance preferences</h2><form id="settings-guidance">${countControls(guidancePreferences(ctx.store.state))}<p class="fine-print">Exercise-specific preferences override these defaults.</p><button class="secondary">Save guidance preferences</button></form></section><section class="card"><p class="eyebrow">THE PLAN YOU FOLLOW</p><h2>Active routine</h2><label>Choose your routine<select id="routine">${ctx.routines.map((r) => `<option value="${r.id}" ${r.id === ctx.store.state.routine ? "selected" : ""}>${esc(r.name)} — ${esc(r.subtitle)}</option>`).join("")}</select></label><p>Changes the workouts shown first. Existing workout history stays together.</p><a class="secondary" href="#routines">Build or manage routines</a></section>
     <section class="card"><h2>Home calendar</h2>${weekSettingsMarkup(ctx.store.state.profile, "settings-week-settings")}</section><section class="card"><p class="eyebrow">KEEP YOUR HISTORY CLOSE</p><h2>Backup & import</h2><p>Sign in to sync saved workouts across devices. Export a backup for an extra copy. Unsaved drafts stay on this device.</p><div class="actions"><button class="secondary" id="export">Export backup</button><label class="secondary file-button">Import JSON<input type="file" id="import" accept=".json,application/json"></label></div><p class="fine-print">Accepts a PWA backup or the original setEntryLibrary.json. Legacy imports merge sets and ignore duplicates; backups replace this device’s data after confirmation.</p><a href="#database">Review saved database</a></section>
     <section class="card"><p class="eyebrow">ON YOUR HOME SCREEN</p><h2>Install Traction</h2><p>On iPhone, open this app in Safari, tap Share, then Add to Home Screen. In Chrome or Edge, use the browser’s Install app option.</p><p>Open the app online once before using it offline. Workout logging, history, and charts work offline.</p><button class="secondary" id="check-update">Check for app update</button><p id="update-status" role="status"></p></section>
     <section class="card"><p class="eyebrow">YOUR ACCOUNT</p><h2>Accounts & cloud storage</h2><p>Sign in to save workouts, routine settings, and profile metrics in your private Traction account.</p><a class="primary" href="#profile">Open profile & account</a><p class="fine-print">Signed-in users can request AI guidance from an exercise log. Saved history and notes are sent only when you request it.</p></section></div>`
   );
 }
 export function bindSettings(ctx) {
+  document.querySelector("#settings-guidance").onsubmit = (event) => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    const next = { ...guidancePreferences(ctx.store.state), ...values, workingSets: Number(values.workingSets), warmupSets: Number(values.warmupSets) };
+    if (!validGuidance(next)) return notify("Choose valid guidance preferences.");
+    ctx.store.update((s) => { s.profile.guidancePreferences = next; });
+    notify("Guidance preferences saved.");
+  };
   bindChartSettings(ctx);
   bindWeekSettings(ctx, "settings-week-settings");
   document.querySelector("#routine").onchange = (event) => {
