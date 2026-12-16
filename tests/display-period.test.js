@@ -174,7 +174,7 @@ test("Settings changes preview immediately and prevents writes after account swi
   const elements = {
     weightUnit: { value: "kg" },
     ...Object.fromEntries(
-      ["lines", "planes", "projections", "touchRotate"].map((k) => [
+      ["lines", "planes", "dateLines", "datePlanes", "projections", "touchRotate"].map((k) => [
         k,
         { checked: k === "planes" },
       ]),

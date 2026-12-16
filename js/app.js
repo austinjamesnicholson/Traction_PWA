@@ -1,4 +1,5 @@
 import { bindCharts } from "./charts/strength-history.js";
+import { installKeyboardNavigation } from "./keyboard-navigation.js";
 import { openFeedback } from "./views/feedback.js";
 import { exercisesPage, bindExercisesPage } from "./views/exercises.js";
 import { aiRoutinePage, bindAIRoutine } from "./views/ai-routine.js";
@@ -27,6 +28,7 @@ import {
   bindSettings,
 } from "./views/settings.js";
 const main = document.querySelector("#main");
+installKeyboardNavigation();
 try {
   const [exercises, templates] = await Promise.all(
     ["exercises", "templates"].map(async (name) => {

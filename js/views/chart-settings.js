@@ -14,6 +14,8 @@ export function chartSettingsMarkup(profile) {
   return `<section class="card interactive-chart-settings"><h2>Interactive charts</h2><form id="chart-settings"><label>Weight unit · applies throughout Traction<select name="weightUnit"><option value="lb" ${weightUnit(profile) === "lb" ? "selected" : ""}>Pounds (lb)</option><option value="kg" ${weightUnit(profile) === "kg" ? "selected" : ""}>Kilograms (kg)</option></select></label><div class="chart-setting-options">${[
     ["lines", "Iso-weight lines"],
     ["planes", "Iso-weight planes"],
+    ["dateLines", "Date/session lines"],
+    ["datePlanes", "Date/session planes"],
     ["projections", "Vertical projections"],
     ["touchRotate", "Touch rotation"],
   ]
@@ -32,7 +34,7 @@ export function bindChartSettings(ctx) {
   const values = () => ({
     weightUnit: form.elements.weightUnit.value,
     chartOptions: Object.fromEntries(
-      ["lines", "planes", "projections", "touchRotate"].map((k) => [
+      ["lines", "planes", "dateLines", "datePlanes", "projections", "touchRotate"].map((k) => [
         k,
         form.elements[k].checked,
       ]),

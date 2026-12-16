@@ -34,6 +34,8 @@ export function readWeight(value, originalPounds, unit = "lb") {
 export const DEFAULT_CHART_OPTIONS = Object.freeze({
   lines: true,
   planes: false,
+  dateLines: true,
+  datePlanes: false,
   projections: false,
   touchRotate: true,
 });

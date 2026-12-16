@@ -387,14 +387,14 @@
   gap: 5px;
   padding: 5px;
 }
-.logging-card .actions {
+.logging-card .set-entry-actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-top: 10px;
 }
 .logging-card #add-set {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1;
   background: #84afff;
   color: #101c2e;
@@ -406,14 +406,14 @@
   border-radius: 10px;
 }
 .logging-card #discard {
-  grid-column: 1;
+  grid-column: 1 / -1;
   grid-row: 2;
   font-size: 12px;
-  justify-self: end;
+  justify-self: center;
 }
 .logging-card button[type="submit"] {
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 1;
   font-size: 13px;
 }
 @media (max-width: 760px) {
@@ -747,3 +747,10 @@
 .guidance-change.decrease { color: #dc2626; }
 .guidance-target-weight { flex-wrap: wrap; }
 .guidance-rep-range { white-space: normal; overflow-wrap: anywhere; }
+
+.set-entry-actions button { min-width: 0; white-space: normal; }
+.entry-card input[name="weight"]::placeholder,
+.entry-card input[name="reps"]::placeholder { color: var(--muted); opacity: .65; }
+.entry-card input[name="weight"]:focus::placeholder,
+.entry-card input[name="reps"]:focus::placeholder { color: transparent; }
+.guidance-rep-hint { display: block; color: var(--muted); font-size: .68rem; font-weight: 400; }

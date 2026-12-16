@@ -2002,3 +2002,8 @@ img.brand-mark {
 .session-edit-row button {
   padding: 0.4rem 0.55rem;
 }
+
+@media (max-width: 760px) {
+  /* Keep the footer from floating above the software keyboard on iOS/Android. */
+  .keyboard-open .sidebar { visibility: hidden; pointer-events: none; }
+}

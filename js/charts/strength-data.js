@@ -28,6 +28,8 @@ export function initialStrengthState(points) {
     touchRotate: true,
     lines: true,
     planes: false,
+    dateLines: true,
+    datePlanes: false,
     projections: false,
     working: true,
     warmUp: false,

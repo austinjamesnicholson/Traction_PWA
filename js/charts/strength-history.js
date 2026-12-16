@@ -72,7 +72,7 @@ export function strengthHistory(sets, { preview = false, profile = {} } = {}) {
     )
     .join(
       "",
-    )}</fieldset><div class="strength-range" role="group" aria-label="History period">${!preview ? '<button type="button" class="secondary" data-range="routine">This routine</button>' : ""}<button type="button" class="secondary" data-range="all">All time</button></div></div><button type="button" class="quiet" data-reset>Reset 3D view</button><p class="fine-print" data-interaction-hint>Drag with a mouse or use arrow keys to rotate. Manage touch rotation and guides in Settings → Interactive charts.</p><p class="fine-print strength-count" data-chart-count aria-live="polite"></p><div class="strength-plot" data-strength-plot>${strengthSVG(visibleStrengthPoints(points, state), state).svg}</div><div class="strength-legend" aria-label="Effort legend">${effortLabels.map((label, i) => `<span><i style="background:${EFFORT_COLORS[i]}"></i>${label}</span>`).join("")}<span><i style="background:${UNKNOWN_COLOR}"></i>Not recorded / previous definition</span></div><p class="fine-print" data-unit-note>Older effort scales keep their original meaning and appear gray. Bodyweight logs may show 0 ${state.unit}; this is logged external resistance, not total body mass. Guides use up to 16 recorded weight levels.</p><div class="strength-inspect"><label>Inspect any visible set<select data-set-picker><option value="">Select a set</option></select></label><div data-overlap hidden></div><div data-point-detail aria-live="polite"><p class="muted">Select a point or choose a set to see its details and notes.</p></div></div></section>`;
+    )}</fieldset><div class="strength-range" role="group" aria-label="History period">${!preview ? '<button type="button" class="secondary" data-range="routine">This routine</button>' : ""}<button type="button" class="secondary" data-range="all">All time</button></div></div><button type="button" class="quiet" data-reset>Reset 3D view</button><p class="fine-print" data-interaction-hint>Drag with a mouse or use arrow keys to rotate. Manage touch rotation and guides in Settings → Interactive charts.</p><p class="fine-print strength-count" data-chart-count aria-live="polite"></p><div class="strength-plot" data-strength-plot>${strengthSVG(visibleStrengthPoints(points, state), state).svg}</div><div class="strength-legend" aria-label="Effort legend">${effortLabels.map((label, i) => `<span><i style="background:${EFFORT_COLORS[i]}"></i>${label}</span>`).join("")}<span><i style="background:${UNKNOWN_COLOR}"></i>Not recorded / previous definition</span></div><p class="fine-print" data-unit-note>Older effort scales keep their original meaning and appear gray. Bodyweight logs may show 0 ${state.unit}; this is logged external resistance, not total body mass. Guides show up to 16 weight levels and 16 sessions. Date labels use S for session. Selecting a set highlights its session.</p><div class="strength-inspect"><label>Inspect any visible set<select data-set-picker><option value="">Select a set</option></select></label><div data-overlap hidden></div><div data-point-detail aria-live="polite"><p class="muted">Select a point or choose a set to see its details and notes.</p></div></div></section>`;
 }
 export function pointDetails(point) {
   if (!point)
@@ -82,6 +82,7 @@ export function pointDetails(point) {
       point.completionRecorded ? "Completed" : "Logged",
       new Date(point.date).toLocaleString(),
     ],
+    ["Session", point.sessionNumber],
     ["Set", point.setNumber],
     [
       "Weight",
@@ -157,7 +158,7 @@ export function bindStrengthHistory(
       );
     const note = root.querySelector("[data-unit-note]");
     if (note)
-      note.textContent = `Older effort scales keep their original meaning and appear gray. Bodyweight logs may show 0 ${state.unit}; this is external resistance, not total body mass. Guides use up to 16 recorded weight levels.`;
+      note.textContent = `Older effort scales keep their original meaning and appear gray. Bodyweight logs may show 0 ${state.unit}; this is external resistance, not total body mass. Guides show up to 16 weight levels and 16 sessions. Date labels use S for session. Selecting a set highlights its session.`;
     const in3D = state.view === "3d";
     root
       .querySelectorAll(

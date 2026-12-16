@@ -335,6 +335,7 @@ export function refreshTesterFixture(
     demo.templateSnapshot = edited;
   }
   state.profile.weightUnit ??= "lb";
+  // Keep the example current with independent weight and date/session guides.
   state.profile.chartOptions = {
     ...DEFAULT_CHART_OPTIONS,
     ...state.profile.chartOptions,

@@ -282,3 +282,12 @@
   background: var(--blue);
   color: var(--bg);
 }
+
+.strength-date-line { stroke: #c4a7ff; stroke-width: 1; stroke-dasharray: 4 3; opacity: .5; }
+.strength-date-plane { fill: #c4a7ff; fill-opacity: .05; stroke: #c4a7ff; stroke-opacity: .25; }
+.strength-date-guide text { fill: #c4a7ff; font-size: 10px; }
+.strength-date-guide.is-active .strength-date-line { stroke-width: 2; opacity: 1; }
+.strength-date-guide.is-active .strength-date-plane { fill-opacity: .14; stroke-opacity: .8; }
+.strength-date-guide.is-active text { font-weight: 700; }
+.strength-point.same-session .strength-dot { stroke: #c4a7ff; stroke-width: 2.5; }
+.strength-point.is-selected .strength-dot { stroke: var(--text); stroke-width: 3; }

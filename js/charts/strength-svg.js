@@ -31,13 +31,35 @@ const ticks = (domain, count = 4) =>
 export function pointDescription(p) {
   return `${dateTimeFormatter.format(p.date)} · Session ${p.sessionNumber} · Set ${p.setNumber} · ${labelNumber(p.weight)} ${p.unit} × ${p.reps} reps · ${p.effortDescription}`;
 }
-function axes2D(domains, state, width, height) {
+export function sessionGuides(points, selected, limit = 16) {
+  const sessions = new Map();
+  for (const p of points) {
+    const existing = sessions.get(p.sessionID);
+    if (!existing || p.date < existing.date) sessions.set(p.sessionID, p);
+  }
+  const all = [...sessions.values()].sort((a, b) => a.date - b.date);
+  const chosen = all.length <= limit ? all : Array.from({ length: limit }, (_, i) => all[Math.round(i * (all.length - 1) / (limit - 1))]);
+  const selectedSession = points.find((p) => p.key === selected)?.sessionID;
+  const active = sessions.get(selectedSession);
+  if (active && !chosen.includes(active)) chosen[chosen.length - 1] = active;
+  return chosen.sort((a, b) => a.date - b.date).map((p) => ({ ...p, active: p.sessionID === selectedSession }));
+}
+function sessionGuideLabel(p) {
+  return `${shortDate(p.date)} / S${p.sessionNumber}`;
+}
+function sessionGuideTitle(p) {
+  return `<title>${esc(new Date(p.date).toLocaleString() + " / Session " + p.sessionNumber)}</title>`;
+}
+function axes2D(points, domains, state, width, height) {
   const xd = state.view === "weight-reps" ? domains.weight : domains.date,
     yd = state.view === "date-weight" ? domains.weight : domains.reps;
   const x = (v) => 62 + normalize(v, xd) * (width - 90),
     y = (v) => height - 58 - normalize(v, yd) * (height - 90);
   const dateAxis = state.view !== "weight-reps";
   return (
+    (dateAxis && state.dateLines ? sessionGuides(points, state.selected).map((p) =>
+      `<g class="strength-date-guide ${p.active ? "is-active" : ""}">${sessionGuideTitle(p)}${line({x: x(p.date), y: 32}, {x: x(p.date), y: height - 58}, "strength-date-line")}</g>`
+    ).join("") : "") +
     ticks(yd)
       .map(
         (v) =>
@@ -71,7 +93,8 @@ function guides3D(points, domains, state, width, height) {
   const guides = weights.filter(
     (_, i) => i % Math.max(1, Math.ceil(weights.length / 16)) === 0,
   );
-  const planes = state.planes
+  const dates = sessionGuides(points, state.selected);
+  const planeItems = state.planes
     ? guides
         .map((w) => {
           const y = normalize(w, domains.weight),
@@ -86,10 +109,16 @@ function guides3D(points, domains, state, width, height) {
             svg: `<polygon class="strength-plane" points="${corners.map((p) => `${n(p.x)},${n(p.y)}`).join(" ")}"/>`,
           };
         })
-        .sort((a, b) => a.depth - b.depth)
-        .map((p) => p.svg)
-        .join("")
-    : "";
+    : [];
+  if (state.datePlanes) for (const p of dates) {
+    const x = normalize(p.date, domains.date);
+    const corners = [[x, 0, 0], [x, 1, 0], [x, 1, 1], [x, 0, 1]].map((c) => project(...c));
+    planeItems.push({
+      depth: corners.reduce((sum, c) => sum + c.depth, 0),
+      svg: `<g class="strength-date-guide ${p.active ? "is-active" : ""}">${sessionGuideTitle(p)}<polygon class="strength-date-plane" points="${corners.map((c) => `${n(c.x)},${n(c.y)}`).join(" ")}"/></g>`,
+    });
+  }
+  const planes = planeItems.sort((a, b) => a.depth - b.depth).map((p) => p.svg).join("");
   const isoLines = state.lines
     ? guides
         .map((w) => {
@@ -117,6 +146,13 @@ function guides3D(points, domains, state, width, height) {
         )
         .join("")
     : "";
+  const dateLines = state.dateLines || state.datePlanes ? dates.map((p, i) => {
+    const x = normalize(p.date, domains.date);
+    const base = project(x, 0, 0);
+    const labelPoint = project(x, 1, 1);
+    const showLabel = p.active || i % Math.max(1, Math.ceil(dates.length / (width < 500 ? 3 : 5))) === 0;
+    return `<g class="strength-date-guide ${p.active ? "is-active" : ""}">${sessionGuideTitle(p)}${state.dateLines ? line(base, project(x, 1, 0), "strength-date-line") + line(base, project(x, 0, 1), "strength-date-line") : ""}${showLabel ? text(Math.max(55, Math.min(width - 55, labelPoint.x)), Math.max(16, Math.min(height - 16, labelPoint.y - 10)), sessionGuideLabel(p)) : ""}</g>`;
+  }).join("") : "";
   const origin = project(0, 0, 0),
     axes = [
       [[1, 0, 0], "X · Date", domains.date, shortDate],
@@ -166,7 +202,7 @@ function guides3D(points, domains, state, width, height) {
       );
     })
     .join("");
-  return planes + isoLines + projections + axesSVG;
+  return planes + isoLines + dateLines + projections + axesSVG;
 }
 export function strengthSVG(points, state, width = 720, height = 420) {
   const projected = projectStrength(points, state, width, height);
@@ -178,12 +214,13 @@ export function strengthSVG(points, state, width = 720, height = 420) {
   const guides =
     state.view === "3d"
       ? guides3D(points, projected.domains, state, width, height)
-      : axes2D(projected.domains, state, width, height);
+      : axes2D(points, projected.domains, state, width, height);
+  const selectedSession = points.find((p) => p.key === state.selected)?.sessionID;
   const circles = [...projected.points]
     .sort((a, b) => a.depth - b.depth)
     .map(
       (p) =>
-        `<g class="strength-point ${state.selected === p.key ? "is-selected" : ""}" data-point="${p.key}" role="button" tabindex="0" aria-label="${esc(pointDescription(p))}" aria-pressed="${state.selected === p.key}"><circle class="strength-hit" cx="${n(p.x)}" cy="${n(p.y)}" r="13"/><circle class="strength-dot" cx="${n(p.x)}" cy="${n(p.y)}" r="${state.selected === p.key ? 7 : 5}" fill="${p.color}"/><title>${esc(pointDescription(p))}</title></g>`,
+        `<g class="strength-point ${state.selected === p.key ? "is-selected" : ""} ${p.sessionID === selectedSession ? "same-session" : ""}" data-point="${p.key}" role="button" tabindex="0" aria-label="${esc(pointDescription(p))}" aria-pressed="${state.selected === p.key}"><circle class="strength-hit" cx="${n(p.x)}" cy="${n(p.y)}" r="13"/><circle class="strength-dot" cx="${n(p.x)}" cy="${n(p.y)}" r="${state.selected === p.key ? 7 : 5}" fill="${p.color}"/><title>${esc(pointDescription(p))}</title></g>`,
     )
     .join("");
   return {

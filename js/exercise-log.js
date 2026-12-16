@@ -45,6 +45,48 @@ export function newDraft(rows = [], saved = [], clock = Date.now()) {
     clock,
   )[0];
 }
+// These suggestions belong to device drafts, never to saved workout records.
+// Keep a snapshot so a later AI refresh cannot silently change a pending set.
+export function applyGuidanceDefaults(rows, recommendation, saved = []) {
+  if (!recommendation) return false;
+  const targets = recommendation.result.sets;
+  const used = new Set();
+  const reserve = (row) => {
+    const source = row.guidanceDefault || saved.find((s) => s.setID === row.setID) || row;
+    if (source.recommendationID === recommendation.id && Number.isInteger(source.recommendationSlot))
+      used.add(source.recommendationSlot);
+  };
+  rows.forEach(reserve);
+  let changed = false;
+  for (const row of rows) {
+    if (row.guidanceDefault?.recommendationID === recommendation.id) continue;
+    const source = saved.find((s) => s.setID === row.setID);
+    if (source?.recommendationID === recommendation.id) continue;
+    const type = row.setType || source?.setType || (row.weight !== "" || row.reps !== "" ? "working" : null);
+    const slot = targets.findIndex((t, i) => !used.has(i) && (!type || t.setType === type));
+    if (slot < 0) continue;
+    used.add(slot);
+    if (row.setID || row.guidanceDefault) continue;
+    const t = targets[slot];
+    row.guidanceDefault = {
+      recommendationID: recommendation.id,
+      recommendationSlot: slot,
+      weight: t.weight,
+      reps: t.repsMin,
+      repsMax: t.repsMax,
+    };
+    row.setType ||= t.setType;
+    changed = true;
+  }
+  return changed;
+}
+export function resolveGuidanceRows(rows) {
+  return rows.map((row) => ({
+    ...row,
+    weight: row.weight === "" ? (row.guidanceDefault?.weight ?? "") : row.weight,
+    reps: row.reps === "" ? (row.guidanceDefault?.reps ?? "") : row.reps,
+  }));
+}
 export function commitExerciseSets(
   state,
   sessionID,
@@ -52,6 +94,7 @@ export function commitExerciseSets(
   rows,
   exercise = null,
 ) {
+  rows = resolveGuidanceRows(rows);
   rows.forEach((r) => {
     validateSetMetadata(r);
     assertText(r.notes, 2000, "Set notes");
@@ -143,7 +186,10 @@ export function commitExerciseSets(
       Object.assign(existing, values, { entryOrder: index });
     } else {
       changed = true;
-      const recommendation = [...(state.aiRecommendations || [])]
+      const snapshot = row.guidanceDefault;
+      const recommendation = snapshot
+        ? (state.aiRecommendations || []).find((r) => r.id === snapshot.recommendationID && r.sessionID === sessionID && r.exerciseName === exerciseName)
+        : [...(state.aiRecommendations || [])]
         .filter(
           (r) => r.sessionID === sessionID && r.exerciseName === exerciseName,
         )
@@ -156,7 +202,9 @@ export function commitExerciseSets(
         (s, i) => s.setType === values.setType && !used.has(i),
       );
       const slot =
-        match >= 0
+        snapshot && recommendation && !used.has(snapshot.recommendationSlot)
+          ? snapshot.recommendationSlot
+          : match >= 0
           ? match
           : Math.max(
               recommendation?.result.sets.length || 0,
