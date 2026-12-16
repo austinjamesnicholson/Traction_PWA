@@ -291,3 +291,6 @@
 .strength-date-guide.is-active text { font-weight: 700; }
 .strength-point.same-session .strength-dot { stroke: #c4a7ff; stroke-width: 2.5; }
 .strength-point.is-selected .strength-dot { stroke: var(--text); stroke-width: 3; }
+
+.strength-legend svg, .chart-legend svg { width: 20px; height: 20px; flex: 0 0 20px; overflow: visible; }
+.strength-dot.strength-unknown-symbol { stroke: var(--muted); stroke-width: 2; }

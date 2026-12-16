@@ -1,5 +1,6 @@
 import { validDuration } from "./routine-period.js";
 import { validateDisplaySettings } from "./display-settings.js";
+import { validAISharing } from "./ai-sharing.js";
 import { validWeekView } from "./schedule.js";
 import { validGuidance } from "./training-context.js";
 import { uid, now } from "./model.js";
@@ -124,6 +125,8 @@ export function saveProfile(
 export function validateProfileExtras(state) {
   const p = state.profile;
   validateDisplaySettings(p);
+  if (p.aiSharing !== undefined && !validAISharing(p.aiSharing))
+    throw Error("Invalid AI data-sharing preferences.");
   if (p.weekView !== undefined && !validWeekView(p.weekView))
     throw Error("Invalid home calendar settings.");
   delete p.gender;

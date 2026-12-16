@@ -1,4 +1,5 @@
 import { validDuration } from "./routine-period.js";
+import { aiSharing, optionalAIContext } from "./ai-sharing.js";
 import { guidancePreferences } from "./training-context.js";
 import { exercisePreference } from "./exercise-settings.js";
 import { createRoutine, addExercise, validateRoutines } from "./routines.js";
@@ -13,6 +14,7 @@ export const GOALS = [
   "Build consistency",
 ];
 export function routinePayload(preferences, exercises, state = {}) {
+  const sharing = aiSharing(state);
   const mode = preferences.equipment || "Commercial gym";
   const available =
     mode === "Commercial gym"
@@ -23,14 +25,15 @@ export function routinePayload(preferences, exercises, state = {}) {
   const extra = String(preferences.anythingElse || "").trim();
   assertText(extra, 2000, "Additional preferences");
   return {
+    ...optionalAIContext(state, exercises.map((e) => e.name)),
     training: guidancePreferences(state),
     frequency: Number(preferences.frequency),
     durationWeeks: preferences.durationWeeks ?? null,
     goals: preferences.goals || [],
     equipment: mode,
     availableEquipment: available,
-    anythingElse: extra,
-    history: exercises
+    anythingElse: sharing.notes ? extra : "",
+    history: (sharing.history ? exercises : [])
       .map((e) => {
         const sets = (state.sets || [])
           .filter((s) => s.exerciseName === e.name)
@@ -49,7 +52,7 @@ export function routinePayload(preferences, exercises, state = {}) {
       .slice(0, 40),
     catalog: exercises.map((e) => ({
       name: e.name,
-      preference: exercisePreference(state, e.name),
+      preference: sharing.exercisePreferences ? exercisePreference(state, e.name) : "neutral",
       type: e.type,
       majorMuscle: e.majorMuscle,
       equipment: equipmentFor(e),

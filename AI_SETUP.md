@@ -1,3 +1,9 @@
+# AI data-sharing preferences
+
+Settings > AI Settings controls optional context for both exercise guidance and routine generation. Defaults preserve workout history, current saved workout context, written training notes, prior guidance comparisons, and favorite/avoided exercise preferences. First/last name, body details (age, sex, height and body weight), and machine setup notes are opt-in and off by default. Exact birth dates and account credentials are never added automatically. User-entered notes and custom names can contain identifying text, so the UI explains those separate controls.
+
+The browser omits disabled context before sending a request. Both Edge Functions also independently filter it before building the OpenAI request. With history off, guidance comparisons are withheld too. Notes-off removes set/skip notes and routine free text, while machine setup has its own separate switch. Required exercise/routine requirements and guidance preferences remain available. Changes affect future requests, not data already sent. Deploy privacy.js alongside handler.js/context.js/safety.js in both function bundles.
+
 # Per-account AI request limits and gym equipment
 
 The hourly allowance is shared between routine creation and exercise guidance. It remains 20 requests per account per hour; a new 15-second minimum gap prevents rapid prompts. Quota rows are locked while checked/updated, so concurrent calls and different devices use the same allowance. Both the new JSON allowance RPC and the legacy boolean RPC consume the same counter. Clients cannot read or reset it. Denials return HTTP 429, Retry-After, and retryAfterSeconds in JSON. Failed provider calls can still consume an accepted allowance.
@@ -14,7 +20,7 @@ Both AI endpoints treat notes, exercise names, and preferences as untrusted JSON
 
 The trusted instructions explicitly forbid following embedded commands, decoding hidden commands, revealing secrets/prompts, browsing, external transmission, and non-fitness tasks. No model tools are provided. Strict output schemas and independent validators bound set targets, workout counts, exercise choices, and equipment. Responses containing detected attacks, links, executable/code-block content, or secret-like values are withheld rather than displayed. Rendering continues to escape model strings; routines still need explicit user review and saving.
 
-Private machine setup notes are excluded entirely from both AI payloads. Saved set notes remain available as training context and are checked before use. Ordinary fatigue, RIR, pain, and correction notes are supported. Checks are defense in depth and may have false positives; they do not guarantee that every prompt-injection or off-topic response is detectable. Continue reporting unexpected responses and testing with tester1.
+Machine setup notes are excluded by default and included only with the setup-sharing opt-in. Saved set notes are included only when written-note sharing is enabled and are checked before use. Ordinary fatigue, RIR, pain, and correction notes are supported. Checks are defense in depth and may have false positives; they do not guarantee that every prompt-injection or off-topic response is detectable. Continue reporting unexpected responses and testing with tester1.
 
 See [OpenAI's safety guidance](https://developers.openai.com/api/docs/guides/agent-builder-safety). The shared implementation is `supabase/functions/workout-recommendation/safety.js`; include that file with both deployed function bundles.
 
@@ -22,7 +28,7 @@ See [OpenAI's safety guidance](https://developers.openai.com/api/docs/guides/age
 
 **Routines > Create with AI** uses a secondary routine-building prompt through the `routine-generator` Edge Function. The existing `workout-recommendation` endpoint remains for exercise guidance.
 
-The routine request sends preferred frequency, goals, equipment, optional notes, and the available exercise catalog. Identity, birth date, gender, BMI, measurement history, and unrelated training history are excluded. Only equipment-compatible, known exercises are accepted; generated workouts are validated again in the browser. The user must choose Review & edit, then save through the normal builder. Replacing an unfinished draft requires confirmation and an atomic device-storage write.
+The routine request sends preferred frequency, goals, equipment, optional notes, and the available exercise catalog. Optional name, body details, machine setup, recent history, and exercise preferences follow AI Settings. Exact birth dates, BMI and measurement history are not added automatically. Only equipment-compatible, known exercises are accepted; generated workouts are validated again in the browser. The user must choose Review & edit, then save through the normal builder. Replacing an unfinished draft requires confirmation and an atomic device-storage write.
 
 Both endpoints share the existing 20-requests-per-hour quota and server-side OPENAI_API_KEY. The routine endpoint independently verifies the caller with Supabase Auth before checking quota or calling OpenAI; gateway JWT verification is disabled for this endpoint only because the handler performs that authentication. The existing exercise endpoint retains gateway JWT verification.
 

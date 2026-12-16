@@ -22,6 +22,10 @@ test("tester fixture covers every persisted collection, types, effort levels, sk
   assert.deepEqual(s.drafts, {});
   assert.equal(s.profile.chartOptions.dateLines, true);
   assert.equal(s.profile.chartOptions.datePlanes, false);
+  assert.equal(s.profile.chartOptions.colorblind, false);
+  assert.equal(s.profile.aiSharing.identity, false);
+  assert.equal(s.profile.aiSharing.machineSetup, false);
+  assert.equal(s.profile.aiSharing.history, true);
   assert.equal(s.profile.guidancePreferences.preferenceMode, "suggestion");
   assert.ok(s.exerciseSettings.some((e) => e.guidancePreferences?.preferenceMode === "rule"));
   assert.deepEqual(

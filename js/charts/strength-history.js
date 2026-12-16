@@ -11,7 +11,7 @@ import {
   visibleStrengthPoints,
   nearbyPoints,
 } from "./strength-data.js";
-import { pointDescription, strengthSVG } from "./strength-svg.js";
+import { pointDescription, strengthSVG, effortSymbol } from "./strength-svg.js";
 
 export function chartPreferences(storage) {
   try {
@@ -50,9 +50,13 @@ const effortLabels = [
   "4 · Near failure",
   "5 · Failure",
 ];
+export function effortLegend(symbols = false) {
+  return [...effortLabels, "Not recorded / previous definition"].map((label, i) =>
+    `<span><svg viewBox="0 0 24 24" aria-hidden="true">${effortSymbol(i < 5 ? i + 1 : null, EFFORT_COLORS[i] || UNKNOWN_COLOR, 12, 12, 6, symbols)}</svg>${label}</span>`).join("");
+}
 export function strengthHistory(sets, { preview = false, profile = {} } = {}) {
   const points = strengthData(sets, weightUnit(profile)),
-    state = { ...initialStrengthState(points), unit: weightUnit(profile) };
+    state = { ...initialStrengthState(points), ...chartOptions(profile), unit: weightUnit(profile) };
   const exercise = sets[0]?.exerciseName || "";
   return `<section class="card strength-history" data-strength-history ${preview ? 'data-preview="true"' : ""} data-exercise="${esc(exercise)}" aria-label="Strength History"><div class="section-head"><div><p class="eyebrow">YOUR PERFORMANCE, OVER TIME</p><h2>${preview ? "Example chart" : "Strength History"}</h2></div></div><p class="strength-intro">Explore resistance and repetitions across dates. Colors show recorded effort, not workout quality.</p><div class="strength-views" role="group" aria-label="Chart perspective">${Object.entries(
     VIEWS,
@@ -72,7 +76,7 @@ export function strengthHistory(sets, { preview = false, profile = {} } = {}) {
     )
     .join(
       "",
-    )}</fieldset><div class="strength-range" role="group" aria-label="History period">${!preview ? '<button type="button" class="secondary" data-range="routine">This routine</button>' : ""}<button type="button" class="secondary" data-range="all">All time</button></div></div><button type="button" class="quiet" data-reset>Reset 3D view</button><p class="fine-print" data-interaction-hint>Drag with a mouse or use arrow keys to rotate. Manage touch rotation and guides in Settings → Interactive charts.</p><p class="fine-print strength-count" data-chart-count aria-live="polite"></p><div class="strength-plot" data-strength-plot>${strengthSVG(visibleStrengthPoints(points, state), state).svg}</div><div class="strength-legend" aria-label="Effort legend">${effortLabels.map((label, i) => `<span><i style="background:${EFFORT_COLORS[i]}"></i>${label}</span>`).join("")}<span><i style="background:${UNKNOWN_COLOR}"></i>Not recorded / previous definition</span></div><p class="fine-print" data-unit-note>Older effort scales keep their original meaning and appear gray. Bodyweight logs may show 0 ${state.unit}; this is logged external resistance, not total body mass. Guides show up to 16 weight levels and 16 sessions. Date labels use S for session. Selecting a set highlights its session.</p><div class="strength-inspect"><label>Inspect any visible set<select data-set-picker><option value="">Select a set</option></select></label><div data-overlap hidden></div><div data-point-detail aria-live="polite"><p class="muted">Select a point or choose a set to see its details and notes.</p></div></div></section>`;
+    )}</fieldset><div class="strength-range" role="group" aria-label="History period">${!preview ? '<button type="button" class="secondary" data-range="routine">This routine</button>' : ""}<button type="button" class="secondary" data-range="all">All time</button></div></div><button type="button" class="quiet" data-reset>Reset 3D view</button><p class="fine-print" data-interaction-hint>Drag with a mouse or use arrow keys to rotate. Manage touch rotation and guides in Settings → Interactive charts.</p><p class="fine-print strength-count" data-chart-count aria-live="polite"></p><div class="strength-plot" data-strength-plot>${strengthSVG(visibleStrengthPoints(points, state), state).svg}</div><div class="strength-legend" data-effort-legend aria-label="Effort legend">${effortLegend(state.colorblind)}</div><p class="fine-print" data-unit-note>Older effort scales keep their original meaning and appear gray. Bodyweight logs may show 0 ${state.unit}; this is logged external resistance, not total body mass. Guides show up to 16 weight levels and 16 sessions. Date labels use S for session. Selecting a set highlights its session.</p><div class="strength-inspect"><label>Inspect any visible set<select data-set-picker><option value="">Select a set</option></select></label><div data-overlap hidden></div><div data-point-detail aria-live="polite"><p class="muted">Select a point or choose a set to see its details and notes.</p></div></div></section>`;
 }
 export function pointDetails(point) {
   if (!point)
@@ -151,6 +155,8 @@ export function bindStrengthHistory(
       state.touchRotate && state.view === "3d",
     );
     if (geometryOnly) return;
+    const legend = root.querySelector("[data-effort-legend]");
+    if (legend) legend.innerHTML = effortLegend(state.colorblind);
     root
       .querySelectorAll("[data-view]")
       .forEach((b) =>

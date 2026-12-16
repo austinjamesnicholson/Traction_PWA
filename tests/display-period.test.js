@@ -170,11 +170,12 @@ test("chart controls live in Settings with a fictional preview and only preset p
 test("Settings changes preview immediately and prevents writes after account switching", () => {
   const s = freshState(),
     old = globalThis.document;
+  s.profile.weightUnit = "kg";
   let preview;
   const elements = {
     weightUnit: { value: "kg" },
     ...Object.fromEntries(
-      ["lines", "planes", "dateLines", "datePlanes", "projections", "touchRotate"].map((k) => [
+      ["lines", "planes", "dateLines", "datePlanes", "projections", "touchRotate", "colorblind"].map((k) => [
         k,
         { checked: k === "planes" },
       ]),
@@ -192,10 +193,10 @@ test("Settings changes preview immediately and prevents writes after account swi
     form.onchange();
     assert.equal(preview.weightUnit, "kg");
     assert.equal(preview.chartOptions.planes, true);
-    assert.equal(s.profile.weightUnit, undefined);
+    assert.equal(s.profile.weightUnit, "kg");
     ctx.cloud.account.id = "other";
     form.onsubmit({ preventDefault() {} });
-    assert.equal(s.profile.weightUnit, undefined);
+    assert.equal(s.profile.weightUnit, "kg");
   } finally {
     globalThis.document = old;
   }

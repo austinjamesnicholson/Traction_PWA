@@ -1,4 +1,5 @@
 import { guidancePreferences } from "./training-context.js";
+import { aiSharing, optionalAIContext } from "./ai-sharing.js";
 import { uid } from "./model.js";
 import { previousSets, sessionSets, ordered } from "./model.js";
 import { config } from "./config.js";
@@ -10,6 +11,7 @@ export function recommendationPayload(
   session,
   exercises = [],
 ) {
+  const sharing = aiSharing(state);
   const current = sessionSets(state, session.sessionID, exercise.name);
   const previous = previousSets(state, exercise.name, session.sessionID);
   const excluded = new Set([session.sessionID, previous[0]?.sessionID]);
@@ -28,7 +30,7 @@ export function recommendationPayload(
       time: new Date(s.timestamp).toLocaleTimeString("en-GB"),
       weight: s.weight,
       reps: s.reps,
-      note: s.notes.trim().slice(0, 2000) || null,
+      note: sharing.notes ? s.notes.trim().slice(0, 2000) || null : null,
       effort: s.effort ?? null,
       effortScale: s.effortScale || 10,
       effortModel: s.effortModel ?? null,
@@ -37,10 +39,11 @@ export function recommendationPayload(
     })),
   });
   return {
+    ...optionalAIContext(state, [exercise.name]),
     training: { ...guidancePreferences(state, exercise.name),
       goals: state.profile?.trainingPreferences?.goals || [],
     },
-    workoutContext: ordered(
+    workoutContext: sharing.workoutContext ? ordered(
       state.sets.filter((s) => s.sessionID === session.sessionID),
     )
       .slice(-64)
@@ -59,24 +62,24 @@ export function recommendationPayload(
           qualityFlags: s.qualityFlags || [],
           setType: s.setType ?? null,
         };
-      }),
-    priorGuidance: recommendationComparisons(state, exercise.name),
+      }) : [],
+    priorGuidance: sharing.history && sharing.priorGuidance ? recommendationComparisons(state, exercise.name) : [],
     exercise: exercise.name,
     type: exercise.type,
     majorMuscle: exercise.majorMuscle,
     minorMuscle: exercise.minorMuscle,
     template: session.templateName,
-    currentSession: compact("current", session.startedAt, current),
-    previousSession: previous.length
+    currentSession: compact("current", session.startedAt, sharing.workoutContext ? current : []),
+    previousSession: sharing.history && previous.length
       ? compact("previous", previous[0].timestamp, previous)
       : null,
-    recentSessions: [...new Set(recent.map((s) => s.sessionID))]
+    recentSessions: (sharing.history ? [...new Set(recent.map((s) => s.sessionID))] : [])
       .slice(0, 3)
       .map((id, i) => {
         const sets = recent.filter((s) => s.sessionID === id);
         return compact("recent-" + (i + 1), sets[0].timestamp, sets);
       }),
-    sessionChanges: {
+    sessionChanges: sharing.workoutContext ? {
       alternates: state.replacements
         .filter((r) => r.sessionID === session.sessionID)
         .map((r) => ({
@@ -87,10 +90,10 @@ export function recommendationPayload(
         .filter((s) => s.sessionID === session.sessionID)
         .map((s) => ({
           block: s.exerciseName,
-          note: s.note || null,
+          note: sharing.notes ? s.note || null : null,
           reason: s.reason || null,
         })),
-    },
+    } : { alternates: [], skips: [] },
   };
 }
 export function validRecommendation(r) {

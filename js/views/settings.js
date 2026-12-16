@@ -1,102 +1,35 @@
 import { chartSettingsMarkup, bindChartSettings } from "./chart-settings.js";
 import { weekSettingsMarkup, bindWeekSettings } from "./week-settings.js";
-import { heading, esc, modal, notify, download } from "../ui.js";
-import { importLegacy } from "../model.js";
-import { validateState } from "../store.js";
-import { guidancePreferences, countControls, validGuidance } from "../training-context.js";
+import { generalSettings, bindGeneralSettings } from "./settings-general.js";
+import { aiSettings, bindAISettings } from "./settings-ai.js";
+import { heading } from "../ui.js";
 export { profile, bindProfile } from "./profile.js";
-export function settings(ctx) {
-  return (
-    heading("MAKE IT YOURS", "Settings", "Your routine, your data, your app.") +
-    `${chartSettingsMarkup(ctx.store.state.profile)}<div class="settings-grid"><section class="card"><h2>AI guidance preferences</h2><form id="settings-guidance">${countControls(guidancePreferences(ctx.store.state))}<p class="fine-print">Exercise-specific preferences override these defaults.</p><button class="secondary">Save guidance preferences</button></form></section><section class="card"><p class="eyebrow">THE PLAN YOU FOLLOW</p><h2>Active routine</h2><label>Choose your routine<select id="routine">${ctx.routines.map((r) => `<option value="${r.id}" ${r.id === ctx.store.state.routine ? "selected" : ""}>${esc(r.name)} — ${esc(r.subtitle)}</option>`).join("")}</select></label><p>Changes the workouts shown first. Existing workout history stays together.</p><a class="secondary" href="#routines">Build or manage routines</a></section>
-    <section class="card"><h2>Home calendar</h2>${weekSettingsMarkup(ctx.store.state.profile, "settings-week-settings")}</section><section class="card"><p class="eyebrow">KEEP YOUR HISTORY CLOSE</p><h2>Backup & import</h2><p>Sign in to sync saved workouts across devices. Export a backup for an extra copy. Unsaved drafts stay on this device.</p><div class="actions"><button class="secondary" id="export">Export backup</button><label class="secondary file-button">Import JSON<input type="file" id="import" accept=".json,application/json"></label></div><p class="fine-print">Accepts a PWA backup or the original setEntryLibrary.json. Legacy imports merge sets and ignore duplicates; backups replace this device’s data after confirmation.</p><a href="#database">Review saved database</a></section>
-    <section class="card"><p class="eyebrow">ON YOUR HOME SCREEN</p><h2>Install Traction</h2><p>On iPhone, open this app in Safari, tap Share, then Add to Home Screen. In Chrome or Edge, use the browser’s Install app option.</p><p>Open the app online once before using it offline. Workout logging, history, and charts work offline.</p><button class="secondary" id="check-update">Check for app update</button><p id="update-status" role="status"></p></section>
-    <section class="card"><p class="eyebrow">YOUR ACCOUNT</p><h2>Accounts & cloud storage</h2><p>Sign in to save workouts, routine settings, and profile metrics in your private Traction account.</p><a class="primary" href="#profile">Open profile & account</a><p class="fine-print">Signed-in users can request AI guidance from an exercise log. Saved history and notes are sent only when you request it.</p></section></div>`
-  );
+const sections = [
+  ["general", "General Settings", "Units, active routine, backups, app updates, and account."],
+  ["ai", "AI Settings", "Exercise guidance, routine-building defaults, and what AI may see."],
+  ["home", "Home Page Settings", "Choose how your home calendar shows the week."],
+  ["charts", "Chart Settings", "Guides, touch rotation, and symbols for colorblind viewing."],
+];
+const icons = {
+  general: '<path d="M4 7h16M4 17h16M8 4v6M16 14v6"/>',
+  ai: '<path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6Z"/>',
+  home: '<path d="m3 11 9-8 9 8M6 10v11h12V10M10 21v-7h4v7"/>',
+  charts: '<path d="M4 3v17h17M8 15l4-6 4 3 5-7"/>',
+};
+export function settings(ctx, section) {
+  const current = sections.find(([id]) => id === section);
+  if (!current) return heading("MAKE IT YOURS", "Settings", "Choose what you want to adjust.") +
+    `<div class="settings-hub">${sections.map(([id,title,description]) => `<a class="settings-category card" href="#settings/${id}"><span class="settings-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${icons[id]}</svg></span><span><h2>${title}</h2><p>${description}</p></span><span class="settings-chevron" aria-hidden="true">&#8250;</span></a>`).join("")}</div>`;
+  const navigation = `<a class="settings-back" href="#settings">&#8249; All settings</a><nav class="settings-subnav" aria-label="Settings sections">${sections.map(([id,title]) => `<a href="#settings/${id}" ${id === section ? 'aria-current="page"' : ""}>${title.replace(" Settings", "")}</a>`).join("")}</nav>`;
+  const contents = section === "general" ? generalSettings(ctx)
+    : section === "ai" ? aiSettings(ctx)
+    : section === "charts" ? chartSettingsMarkup(ctx.store.state.profile)
+    : `<section class="card settings-home"><h2>Week calendar</h2><p class="fine-print">Choose a fixed calendar week or keep today in the center of a moving week.</p>${weekSettingsMarkup(ctx.store.state.profile, "settings-week-settings")}</section>`;
+  return `<div class="settings-page">${navigation}${heading("MAKE IT YOURS", current[1], current[2])}${contents}</div>`;
 }
-export function bindSettings(ctx) {
-  document.querySelector("#settings-guidance").onsubmit = (event) => {
-    event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
-    const next = { ...guidancePreferences(ctx.store.state), ...values, workingSets: Number(values.workingSets), warmupSets: Number(values.warmupSets) };
-    if (!validGuidance(next)) return notify("Choose valid guidance preferences.");
-    ctx.store.update((s) => { s.profile.guidancePreferences = next; });
-    notify("Guidance preferences saved.");
-  };
-  bindChartSettings(ctx);
-  bindWeekSettings(ctx, "settings-week-settings");
-  document.querySelector("#routine").onchange = (event) => {
-    ctx.store.update((s) => {
-      s.routine = event.target.value;
-    });
-    notify("Active routine updated.");
-  };
-  document.querySelector("#export").onclick = () =>
-    download(
-      "traction-backup-" + new Date().toISOString().slice(0, 10) + ".json",
-      JSON.stringify(ctx.store.state, null, 2),
-    );
-  document.querySelector("#import").onchange = async (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-    try {
-      if (file.size > 20 * 1024 * 1024)
-        throw new Error("Choose a JSON file smaller than 20 MB.");
-      const input = JSON.parse(await file.text());
-      if (Array.isArray(input.setEntries)) {
-        const result = importLegacy(ctx.store.state, input, ctx.exercises);
-        modal(
-          "Import workout history?",
-          `<p>Add ${result.count} sets from ${esc(file.name)}? Existing sets will stay in place.</p>`,
-          () => {
-            const latest = importLegacy(ctx.store.state, input, ctx.exercises);
-            ctx.store.replace(latest.state);
-            ctx.render();
-            notify(`${latest.count} sets imported.`);
-          },
-          "Import history",
-        );
-      } else {
-        validateState(input, ctx.exercises, ctx.templates);
-        modal(
-          "Restore this backup?",
-          `<p>This replaces workouts, profile metrics, and drafts in your current journal with ${input.sets.length} sets from ${esc(file.name)}. Export a backup of your current data first if you want to keep it.</p>`,
-          () => {
-            ctx.store.replace(input);
-            ctx.render();
-            notify("Backup restored.");
-          },
-          "Replace with backup",
-        );
-      }
-    } catch (error) {
-      notify(
-        error instanceof SyntaxError
-          ? "This file is not valid JSON. No data was changed."
-          : error.message,
-      );
-    }
-    event.target.value = "";
-  };
-  document.querySelector("#check-update").onclick = async () => {
-    const status = document.querySelector("#update-status");
-    try {
-      if (!navigator.onLine) throw new Error("Reconnect to check for updates.");
-      if (!("serviceWorker" in navigator))
-        throw new Error("App updates need HTTPS or localhost.");
-      const registration = await navigator.serviceWorker.getRegistration();
-      if (!registration)
-        throw new Error(
-          "Offline setup is not ready. Reload online and try again.",
-        );
-      await registration.update();
-      if (registration.waiting) {
-        await ctx.activateUpdate(registration);
-      } else
-        status.textContent =
-          "Update check completed. A new version will be offered if available.";
-    } catch (error) {
-      status.textContent = error.message;
-    }
-  };
+export function bindSettings(ctx, section) {
+  if (section === "general") bindGeneralSettings(ctx);
+  else if (section === "ai") bindAISettings(ctx);
+  else if (section === "charts") bindChartSettings(ctx);
+  else if (section === "home") bindWeekSettings(ctx, "settings-week-settings");
 }

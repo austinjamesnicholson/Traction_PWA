@@ -18,6 +18,18 @@ const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
   timeStyle: "short",
 });
 const labelNumber = (v) => numberFormatter.format(v);
+export function effortSymbol(effort, color, x, y, size = 5, symbols = false) {
+  const common = `class="strength-dot" fill="${color}"`;
+  if (!symbols) return `<circle ${common} cx="${n(x)}" cy="${n(y)}" r="${size}"/>`;
+  if (effort === 2) return `<rect ${common} x="${n(x-size)}" y="${n(y-size)}" width="${size*2}" height="${size*2}"/>`;
+  if (effort === 3) return `<path ${common} d="M${n(x)} ${n(y-size-1)}L${n(x+size+1)} ${n(y+size)}H${n(x-size-1)}Z"/>`;
+  if (effort === 4) return `<path ${common} d="M${n(x)} ${n(y-size-1)}L${n(x+size+1)} ${n(y)}L${n(x)} ${n(y+size+1)}L${n(x-size-1)} ${n(y)}Z"/>`;
+  if (effort === 5) {
+    const a = size / 2, b = size + 1;
+    return `<path ${common} d="M${n(x-a)} ${n(y-b)}h${n(a*2)}v${n(b-a)}h${n(b-a)}v${n(a*2)}h-${n(b-a)}v${n(b-a)}h-${n(a*2)}v-${n(b-a)}h-${n(b-a)}v-${n(a*2)}h${n(b-a)}Z"/>`;
+  }
+  return `<circle class="strength-dot ${effort === 1 ? "" : "strength-unknown-symbol"}" fill="${effort === 1 ? color : "none"}" cx="${n(x)}" cy="${n(y)}" r="${size}"/>`;
+}
 export const shortDate = (value) => dateFormatter.format(value);
 const text = (x, y, label, anchor = "middle") =>
   `<text x="${n(x)}" y="${n(y)}" text-anchor="${anchor}">${esc(label)}</text>`;
@@ -220,7 +232,7 @@ export function strengthSVG(points, state, width = 720, height = 420) {
     .sort((a, b) => a.depth - b.depth)
     .map(
       (p) =>
-        `<g class="strength-point ${state.selected === p.key ? "is-selected" : ""} ${p.sessionID === selectedSession ? "same-session" : ""}" data-point="${p.key}" role="button" tabindex="0" aria-label="${esc(pointDescription(p))}" aria-pressed="${state.selected === p.key}"><circle class="strength-hit" cx="${n(p.x)}" cy="${n(p.y)}" r="13"/><circle class="strength-dot" cx="${n(p.x)}" cy="${n(p.y)}" r="${state.selected === p.key ? 7 : 5}" fill="${p.color}"/><title>${esc(pointDescription(p))}</title></g>`,
+        `<g class="strength-point ${state.selected === p.key ? "is-selected" : ""} ${p.sessionID === selectedSession ? "same-session" : ""}" data-point="${p.key}" role="button" tabindex="0" aria-label="${esc(pointDescription(p))}" aria-pressed="${state.selected === p.key}"><circle class="strength-hit" cx="${n(p.x)}" cy="${n(p.y)}" r="13"/>${effortSymbol(p.effort, p.color, p.x, p.y, state.selected === p.key ? 7 : 5, state.colorblind)}<title>${esc(pointDescription(p))}</title></g>`,
     )
     .join("");
   return {

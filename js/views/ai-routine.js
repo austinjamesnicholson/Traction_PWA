@@ -1,15 +1,9 @@
 import { heading, esc, notify, modal } from "../ui.js";
-import { GOALS, routinePayload, generatedRoutine } from "../ai-routines.js";
-import { EQUIPMENT } from "../personal-exercises.js";
+import { routinePayload, generatedRoutine } from "../ai-routines.js";
+import { routineDefaults, routinePreferenceFields, readRoutinePreferences, bindRoutineEquipment } from "./routine-preferences.js";
 import { draftKey, replaceRoutineDraft } from "../routine-draft.js";
 export function aiRoutinePage(ctx) {
-  const p = ctx.store.state.profile.trainingPreferences || {
-    frequency: 3,
-    goals: ["General fitness"],
-    equipment: "Commercial gym",
-    availableEquipment: ["Bodyweight", "Dumbbells"],
-    anythingElse: "",
-  };
+  const p = routineDefaults(ctx.store.state);
   return (
     heading(
       "A PLAN TO START FROM",
@@ -17,17 +11,13 @@ export function aiRoutinePage(ctx) {
       "Tell us what fits your life. You can edit every exercise before saving.",
       '<a class="secondary" href="#routines">All routines</a>',
     ) +
-    `<section class="card narrow"><form id="ai-routine-form"><label>Preferred sessions per week<select name="frequency">${Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}" ${Number(p.frequency) === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select></label><fieldset class="preference-options"><legend>What are you working toward?</legend>${GOALS.map((g) => `<label><input type="checkbox" name="goals" value="${esc(g)}" ${p.goals?.includes(g) ? "checked" : ""}> ${esc(g)}</label>`).join("")}</fieldset><label>Where will you train?<select name="equipment">${["Commercial gym", "Home gym", "Bodyweight only"].map((e) => `<option ${p.equipment === e ? "selected" : ""}>${e}</option>`).join("")}</select></label><fieldset class="preference-options" id="home-equipment"><legend>Equipment available at home</legend>${EQUIPMENT.map((e) => `<label><input type="checkbox" name="availableEquipment" value="${esc(e)}" ${p.availableEquipment?.includes(e) ? "checked" : ""}> ${esc(e)}</label>`).join("")}</fieldset><label>Planned duration (weeks, optional)<input name="durationWeeks" type="number" min="1" max="104" step="1" value="${esc(p.durationWeeks ?? "")}" placeholder="Let AI suggest a duration"></label><label>Anything else?<textarea name="anythingElse" maxlength="2000" rows="4" placeholder="Preferences, time available, experience, or exercises you enjoy">${esc(p.anythingElse || "")}</textarea></label><p class="fine-print">These preferences, training experience and preferred set counts, favorite/avoided exercise choices, a summary of up to 40 recently performed exercises (session/set counts and last performed date), and exercise names/muscles/equipment are sent through Supabase to OpenAI. Your name, birth date, sex, and body measurements are excluded. Both AI features share 20 requests per hour, with at least 15 seconds between requests. Additional preferences are limited to 2,000 characters. No routine is saved automatically.</p><button class="primary" id="generate-routine">Generate routine draft</button><p id="ai-routine-status" role="status"></p></form></section><section id="ai-routine-result"></section>`
+    `<section class="card narrow"><form id="ai-routine-form">${routinePreferenceFields(p)}<p class="fine-print">Your routine requirements and permitted context are sent through Supabase to OpenAI. <a href="#settings/ai">AI Settings</a> controls optional history, notes, exercise preferences, profile details, and machine setup notes. Names and body details are off by default; exact birth dates and account credentials are never included automatically. Both AI features share 20 requests per hour, with at least 15 seconds between requests. Additional preferences are limited to 2,000 characters. No routine is saved automatically.</p><button class="primary" id="generate-routine">Generate routine draft</button><p id="ai-routine-status" role="status"></p></form></section><section id="ai-routine-result"></section>`
   );
 }
 export function bindAIRoutine(ctx) {
   const form = document.querySelector("#ai-routine-form"),
     home = document.querySelector("#home-equipment");
-  const equipment = () => {
-    home.hidden = form.elements.equipment.value !== "Home gym";
-  };
-  equipment();
-  form.elements.equipment.onchange = equipment;
+  bindRoutineEquipment(form, home);
   const show = () => {
     const result = ctx.aiRoutineResult;
     if (!result || result.owner !== ctx.cloud?.account?.id) return;
@@ -76,17 +66,7 @@ export function bindAIRoutine(ctx) {
   show();
   form.onsubmit = async (event) => {
     event.preventDefault();
-    const data = new FormData(form),
-      p = {
-        frequency: Number(data.get("frequency")),
-        durationWeeks: data.get("durationWeeks")
-          ? Number(data.get("durationWeeks"))
-          : null,
-        goals: data.getAll("goals"),
-        equipment: data.get("equipment"),
-        availableEquipment: data.getAll("availableEquipment"),
-        anythingElse: String(data.get("anythingElse")).trim(),
-      };
+    const p = readRoutinePreferences(form);
     const status = document.querySelector("#ai-routine-status"),
       button = document.querySelector("#generate-routine"),
       owner = ctx.cloud?.account?.id;

@@ -26,6 +26,7 @@ export function initialStrengthState(points) {
     yaw: -0.55,
     pitch: 0.42,
     touchRotate: true,
+    colorblind: false,
     lines: true,
     planes: false,
     dateLines: true,

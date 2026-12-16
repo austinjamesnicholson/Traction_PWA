@@ -1,4 +1,5 @@
 import { routineStart } from "../js/routine-period.js";
+import { DEFAULT_AI_SHARING } from "../js/ai-sharing.js";
 import { DEFAULT_CHART_OPTIONS } from "../js/display-settings.js";
 import { flexibleWeek } from "../js/schedule.js";
 import { sessionEditDraft } from "../js/session-editor.js";
@@ -336,6 +337,7 @@ export function refreshTesterFixture(
   }
   state.profile.weightUnit ??= "lb";
   // Keep the example current with independent weight and date/session guides.
+  state.profile.aiSharing = { ...DEFAULT_AI_SHARING, ...state.profile.aiSharing };
   state.profile.chartOptions = {
     ...DEFAULT_CHART_OPTIONS,
     ...state.profile.chartOptions,

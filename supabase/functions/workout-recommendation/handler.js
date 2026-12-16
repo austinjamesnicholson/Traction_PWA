@@ -7,6 +7,7 @@ import {
   validWorkoutContext,
   validComparisons,
 } from "./context.js";
+import { validOptionalAIContext } from "./privacy.js";
 import {
   assertSafeInput,
   safeOutput,
@@ -92,8 +93,10 @@ export function validPayload(p) {
         "training",
         "workoutContext",
         "priorGuidance",
+        "sharing", "profileContext", "machineSetup",
       ].includes(k),
     ) &&
+    validOptionalAIContext(p) &&
     (p.training == null || validTraining(p.training)) &&
     (p.workoutContext == null || validWorkoutContext(p.workoutContext)) &&
     (p.priorGuidance == null || validComparisons(p.priorGuidance)) &&

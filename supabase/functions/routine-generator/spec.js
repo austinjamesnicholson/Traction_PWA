@@ -1,4 +1,5 @@
 import { validTraining } from "../workout-recommendation/context.js";
+import { validOptionalAIContext, optionalModelContext, filterRoutineSharing, sharingOf } from "../workout-recommendation/privacy.js";
 export const GOALS = [
   "Build muscle",
   "Lose weight",
@@ -22,7 +23,7 @@ export const PROMPT = `Choose a planned durationWeeks from 1 to 104 weeks; honor
 export function availableCatalog(p) {
   return p.catalog.filter(
     (e) =>
-      e.preference !== "dislike" &&
+      (!sharingOf(p).exercisePreferences || e.preference !== "dislike") &&
       (p.equipment === "Commercial gym" ||
         (p.equipment === "Bodyweight only"
           ? e.equipment === "Bodyweight"
@@ -46,8 +47,10 @@ export function validPayload(p) {
         "catalog",
         "history",
         "training",
+        "sharing", "profileContext", "machineSetup",
       ].includes(k),
     ) &&
+    validOptionalAIContext(p) &&
     (p.training == null || validTraining(p.training)) &&
     (p.durationWeeks == null ||
       (Number.isInteger(p.durationWeeks) &&
@@ -192,7 +195,9 @@ export function schema(p) {
   };
 }
 export function modelPayload(p) {
+  p = filterRoutineSharing(p);
   return {
+    ...optionalModelContext(p),
     ...(p.training ? { training: p.training } : {}),
     frequency: p.frequency,
     durationWeeks: p.durationWeeks ?? null,

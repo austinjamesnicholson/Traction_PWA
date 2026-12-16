@@ -64,7 +64,7 @@ Commercial-gym AI requests advertise full access to machines, cables, dumbbells,
 
 ## Build a routine
 
-Open **Routines > New routine** for the manual builder, or choose **Create with AI**. AI asks for training frequency, quick-select goals, equipment, and anything else. It creates a draft that you review/edit before saving; it does not alter an existing routine automatically. Your name, date of birth, gender, and body measurements are excluded from the AI request.
+Open **Routines > New routine** for the manual builder, or choose **Create with AI**. AI asks for training frequency, quick-select goals, equipment, and anything else. It creates a draft that you review/edit before saving; it does not alter an existing routine automatically. AI Settings controls optional request context. Name, body details, and machine setup notes are off by default and require opt-in. Exact birth dates and account credentials are never added automatically.
 
 1. Name the routine, then choose Full Body, Push/Pull/Legs, Upper/Lower, Body-part Split, or Custom. The routine name is edited only on this first step.
 2. Use **Add workout** to create additional variations (up to 50). Rename individual workouts or mark them as weightlifting, cardio, or other.
@@ -127,7 +127,7 @@ Profile now stores training experience and default working/warm-up counts (3 wor
 
 Each logged set can record optional effort from 1 (very easy) to 10 (maximum) and a working/warm-up label. Historical effort can be edited without changing original timestamps. Old records remain valid; missing historical effort/type is treated as unknown in AI context.
 
-AI guidance receives up to 64 saved sets across the current workout, with muscle groups, order, effort and set type. Unsaved drafts, private machine setups, names and body metrics are excluded. The existing request size and per-account quotas remain enforced.
+AI guidance receives up to 64 saved sets across the current workout, with muscle groups, order, effort and set type. Saved history, current-workout context, notes, and prior comparisons follow AI Settings sharing choices. Machine setup notes, name, and body details are opt-in and excluded by default. Unsaved drafts and account credentials are never included automatically. The existing request size and per-account quotas remain enforced.
 
 Recommendations are saved as private journal records in `aiRecommendations`, synchronized and included in backups. Newly logged sets link to the latest recommendation and the matching set type; editing an existing set retains its original link. Up to three recent recommendations with linked actual performance are sent to future guidance. Weight deltas compare to the target; rep deltas are zero within the target range, or the distance outside it. Extra sets without a matching target are identified separately. Saved original targets can be reviewed in History and are never overwritten by actual performance. This is explicit request context, not model training.
 

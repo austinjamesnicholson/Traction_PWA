@@ -11,7 +11,8 @@ export function chartSettingsMarkup(profile) {
     ...chartPreferences(),
     ...profile.chartOptions,
   };
-  return `<section class="card interactive-chart-settings"><h2>Interactive charts</h2><form id="chart-settings"><label>Weight unit · applies throughout Traction<select name="weightUnit"><option value="lb" ${weightUnit(profile) === "lb" ? "selected" : ""}>Pounds (lb)</option><option value="kg" ${weightUnit(profile) === "kg" ? "selected" : ""}>Kilograms (kg)</option></select></label><div class="chart-setting-options">${[
+  return `<section class="card interactive-chart-settings"><h2>Interactive charts</h2><p class="fine-print">Weight units are managed in <a href="#settings/general">General Settings</a>. Colorblind mode uses circle, square, triangle, diamond, and plus symbols for effort levels 1-5; an outlined circle means unknown or legacy effort. The Fatigue chart uses symbols and line patterns to distinguish sessions.</p><form id="chart-settings"><div class="chart-setting-options">${[
+    ["colorblind", "Colorblind mode - use distinct point symbols"],
     ["lines", "Iso-weight lines"],
     ["planes", "Iso-weight planes"],
     ["dateLines", "Date/session lines"],
@@ -25,16 +26,15 @@ export function chartSettingsMarkup(profile) {
     )
     .join(
       "",
-    )}</div><button class="secondary" type="submit">Save chart &amp; unit settings</button></form><p class="fine-print">The example below updates immediately. Save to apply these preferences across the app. Fictional data is never added to your journal.</p>${strengthHistory(exampleChartSets(), { preview: true, profile: { ...profile, chartOptions: options } })}</section>`;
+    )}</div><button class="secondary" type="submit">Save chart settings</button></form><p class="fine-print">The example below updates immediately. Save to apply these preferences across the app. Fictional data is never added to your journal.</p>${strengthHistory(exampleChartSets(), { preview: true, profile: { ...profile, chartOptions: options } })}</section>`;
 }
 export function bindChartSettings(ctx) {
   const form = document.getElementById?.("chart-settings");
   if (!form) return;
   const owner = ctx.cloud?.account?.id || "device";
   const values = () => ({
-    weightUnit: form.elements.weightUnit.value,
     chartOptions: Object.fromEntries(
-      ["lines", "planes", "dateLines", "datePlanes", "projections", "touchRotate"].map((k) => [
+      ["lines", "planes", "dateLines", "datePlanes", "projections", "touchRotate", "colorblind"].map((k) => [
         k,
         form.elements[k].checked,
       ]),
@@ -42,13 +42,13 @@ export function bindChartSettings(ctx) {
   });
   form.onchange = () => {
     if ((ctx.cloud?.account?.id || "device") !== owner) return;
-    ctx.chartControllers?.forEach((c) => c.setPreferences?.(values()));
+    ctx.chartControllers?.forEach((c) => c.setPreferences?.({ ...ctx.store.state.profile, ...values() }));
   };
   form.onsubmit = (e) => {
     e.preventDefault();
     if ((ctx.cloud?.account?.id || "device") !== owner) return;
     ctx.store.update((s) => Object.assign(s.profile, values()));
     ctx.render();
-    notify("Chart and weight-unit settings saved.");
+    notify("Chart settings saved.");
   };
 }
