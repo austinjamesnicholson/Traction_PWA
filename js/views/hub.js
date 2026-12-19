@@ -12,7 +12,7 @@ import {
 } from "../training-context.js";
 import { esc, empty, notify, modal } from "../ui.js";
 import { sessionSets, previousSets, validSet } from "../model.js";
-import { draftRows, newDraft, commitExerciseSets, applyGuidanceDefaults, resolveGuidanceRows } from "../exercise-log.js";
+import { draftRows, newDraft, commitExerciseSets, applyGuidanceDefaults, resolveGuidanceRows, exerciseDraftHasChanges } from "../exercise-log.js";
 import { prepareSaveSound, playSaveChime } from "../sounds.js";
 import {
   recommendationCard,
@@ -63,7 +63,7 @@ export function hub(ctx, id, name) {
     saved,
   );
   applyGuidanceDefaults(ctx.rows, currentGuidance(ctx, id, name), saved);
-  dirty = Boolean(ctx.store.state.drafts[key]);
+  dirty = Boolean(ctx.store.state.drafts[key]) && exerciseDraftHasChanges(ctx.rows, saved);
   return (
     `<div class="exercise-entry-heading"><a class="entry-back" href="#session/${encodeURIComponent(id)}"><span aria-hidden="true">&#8249;</span> Back</a><h1>${esc(name)}</h1><details class="exercise-guidance" ${savedRecommendation(ctx.store.state, id, name) || previous.length ? "open" : ""}><summary>AI session guidance</summary>${recommendationCard(ctx, id, name)}</details></div>` +
     `    <section class="card logging-card"><div class="section-head"><div><p class="eyebrow">THE WORK HAPPENS HERE</p><h2>Current session</h2></div><span class="badge" id="draft-status">${dirty ? "Draft restored" : "Ready to log"}</span></div><form id="sets-form"><div id="set-rows"></div><p class="form-error" id="set-error" role="alert"></p><div class="set-entry-actions"><button type="button" id="add-set" class="secondary">＋ Add set</button><button type="submit" class="primary">Save sets</button><button type="button" id="discard" class="quiet">Discard changes</button></div></form><p class="fine-print">Faint values are AI defaults. Leave them to accept, or tap and type your own. Save sets records the values. Drafts stay on this device until you save or discard them. Use 0 ${weightUnit(ctx.store.state.profile)} for bodyweight sets.</p></section><details class="entry-context"><summary>Your machine setup</summary>${setupNotesEditor(ctx, name)}</details>
@@ -95,11 +95,13 @@ export function bindHub(ctx, id, name) {
         : "Modified";
   };
   const persist = () => {
-    dirty = true;
+    dirty = exerciseDraftHasChanges(ctx.rows, sessionSets(ctx.store.state, id, name));
     ctx.store.update((s) => {
-      s.drafts[ctx.draftKey] = structuredClone(ctx.rows);
+      if (dirty || ctx.rows.some((r) => !r.setID && r.guidanceDefault))
+        s.drafts[ctx.draftKey] = structuredClone(ctx.rows);
+      else delete s.drafts[ctx.draftKey];
     });
-    document.querySelector("#draft-status").textContent = "Draft on device";
+    document.querySelector("#draft-status").textContent = dirty ? "Draft on device" : "Ready to log";
   };
   function drawRows() {
     rowsNode.innerHTML =

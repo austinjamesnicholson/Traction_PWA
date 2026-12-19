@@ -1,9 +1,11 @@
 import {
+  METADATA_FIELDS,
   metadataOf,
   validateSetMetadata,
   restBefore,
   setupKey,
 } from "./set-metadata.js";
+import { setPounds } from "./display-settings.js";
 import { equipmentFor } from "./personal-exercises.js";
 import { effortValue } from "./training-context.js";
 import { assertText } from "./text-limits.js";
@@ -86,6 +88,36 @@ export function resolveGuidanceRows(rows) {
     weight: row.weight === "" ? (row.guidanceDefault?.weight ?? "") : row.weight,
     reps: row.reps === "" ? (row.guidanceDefault?.reps ?? "") : row.reps,
   }));
+}
+const entered = (value) => value != null && String(value).trim() !== "";
+// A target, row timestamp, or set-type choice is not evidence of a performed
+// set. Compare actual edits with saved rows, including deletions and reordering.
+export function exerciseDraftHasChanges(rows, saved = []) {
+  if (!Array.isArray(rows)) return true;
+  const savedIDs = saved.map((s) => s.setID);
+  const rowIDs = rows.filter((r) => r.setID).map((r) => r.setID);
+  if (JSON.stringify(rowIDs) !== JSON.stringify(savedIDs)) return true;
+  return rows.some((row) => {
+    const existing = saved.find((s) => s.setID === row.setID);
+    if (!existing) return [row.weight, row.reps, row.notes, row.effort,
+      row.setStartedAt, row.completedAt, row.prescribedRestSeconds, row.restSeconds]
+      .some(entered) || Boolean(row.qualityFlags?.length);
+    if (!entered(row.weight) || !entered(row.reps) ||
+      Number(row.weight) !== Number(setPounds(existing)) ||
+      Number(row.reps) !== Number(existing.reps) ||
+      (row.notes || "") !== (existing.notes || "") ||
+      (entered(row.effort) ? Number(row.effort) : null) !==
+        (entered(existing.effort) ? Number(existing.effort) : null) ||
+      (entered(row.effort) && (row.effortScale || 10) !== (existing.effortScale || 10)) ||
+      (row.setType || "working") !== (existing.setType || "working")) return true;
+    return METADATA_FIELDS.filter((k) => k !== "weightUnit" &&
+      (k !== "effortModel" || entered(row.effort) || entered(existing.effort))).some((k) => {
+      if (row[k] === undefined) return false;
+      const normalize = (v) => k === "qualityFlags" ? [...(v || [])].sort()
+        : k === "restSource" ? v || "unavailable" : v ?? null;
+      return JSON.stringify(normalize(row[k])) !== JSON.stringify(normalize(existing[k]));
+    });
+  });
 }
 export function commitExerciseSets(
   state,

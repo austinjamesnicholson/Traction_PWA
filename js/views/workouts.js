@@ -1,4 +1,5 @@
 import { recordRoutineStart } from "../routine-period.js";
+import { pendingWorkoutDrafts, workoutDraftSignature, finishWorkout } from "../workout-completion.js";
 import { todayPlan } from "../schedule.js";
 import { scheduleMarkup } from "./routine-schedule.js";
 import { openSessionEditor } from "../session-editor.js";
@@ -173,34 +174,22 @@ export function bindSession(ctx, id) {
   const edit = document.querySelector("#edit-session");
   if (edit) edit.onclick = () => openSessionEditor(ctx, id);
   document.querySelector("#end-workout").onclick = () => {
-    if (
-      Object.keys(ctx.store.state.drafts).some((key) =>
-        key.startsWith(id + "|"),
-      )
-    ) {
-      notify(
-        "Save or discard your exercise drafts before finishing this workout.",
-      );
-      return;
-    }
+    if ((ctx.cloud?.account?.id || "device") !== owner) return;
+    const pending = pendingWorkoutDrafts(ctx.store.state, id);
+    const expectedDrafts = workoutDraftSignature(ctx.store.state, id);
     modal(
-      "Finish this workout?",
-      `<p>Saved sets, skip notes, and alternates will stay in your history.</p>`,
+      pending.length ? "Unsaved exercise changes" : "Finish this workout?",
+      `<p>Saved sets, skip notes, and alternates will stay in your history.</p>${pending.length ? `<p>These exercises have unsaved changes. Open an exercise to review and save them, or discard these changes and finish.</p><ul>${pending.map((d) => `<li><a href="#hub/${encodeURIComponent(id)}/${encodeURIComponent(d.exerciseName)}">${esc(d.exerciseName)}</a></li>`).join("")}</ul><p>Discarding leaves your already saved sets unchanged, including sets removed only from a draft.</p>` : ""}`,
       () => {
         ctx.store.update((state) => {
           if ((ctx.cloud?.account?.id || "device") !== owner)
             throw Error("Your account changed. Reopen the workout.");
-          const current = state.sessions.find((x) => x.sessionID === id);
-          if (!current || current.endedAt)
-            throw Error("This workout is no longer active.");
-          current.endedAt = now();
-          for (const key of Object.keys(state.drafts))
-            if (key.startsWith(id + "|")) delete state.drafts[key];
+          finishWorkout(state, id, { discardDrafts: pending.length > 0, expectedDrafts });
         });
         location.hash = "#history/" + encodeURIComponent(id);
         notify("Workout completed. Nice work.");
       },
-      "Finish workout",
+      pending.length ? "Discard drafts & finish" : "Finish workout",
     );
   };
   document.querySelectorAll("[data-skip]").forEach(

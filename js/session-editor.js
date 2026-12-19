@@ -1,4 +1,5 @@
-import { blocksFor, uid } from "./model.js";
+import { blocksFor, uid, sessionSets } from "./model.js";
+import { exerciseDraftHasChanges } from "./exercise-log.js";
 import { sessionTemplate, validateTemplate, routineEqual } from "./routines.js";
 import { esc, modal, notify } from "./ui.js";
 
@@ -33,7 +34,8 @@ export function saveSessionEdit(state, id, draft, exercises, expected) {
   if (
     Object.keys(state.drafts).some(
       (key) =>
-        key.startsWith(id + "|") && !keptNames.has(key.slice(id.length + 1)),
+        key.startsWith(id + "|") && !keptNames.has(key.slice(id.length + 1)) &&
+        exerciseDraftHasChanges(state.drafts[key], sessionSets(state, id, key.slice(id.length + 1))),
     )
   )
     throw Error("Save or discard exercise drafts before removing their block.");
@@ -47,11 +49,15 @@ export function saveSessionEdit(state, id, draft, exercises, expected) {
         .filter((r) => r.sessionID === id && r.templateItemID === block.id)
         .map((r) => r.replacementExerciseName),
     ];
-    if (names.some((name) => state.drafts[id + "|" + name]))
+    if (names.some((name) => state.drafts[id + "|" + name] &&
+      exerciseDraftHasChanges(state.drafts[id + "|" + name], sessionSets(state, id, name))))
       throw Error(
         "Save or discard exercise drafts before removing their block.",
       );
   }
+  for (const key of Object.keys(state.drafts))
+    if (key.startsWith(id + "|") && !keptNames.has(key.slice(id.length + 1)))
+      delete state.drafts[key];
   session.templateSnapshot = structuredClone(draft);
 }
 export function openSessionEditor(ctx, id) {
