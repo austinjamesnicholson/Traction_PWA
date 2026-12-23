@@ -108,10 +108,14 @@ test("activation removes only old Traction caches and preserves Waypoint", async
     new Map([["https://example.test/Traction_PWA/index.html", {}]]),
   );
   await w.fire("install");
+  const current = [...w.stores.keys()].find(
+    (key) => key.startsWith("traction-shell-") && key !== "traction-shell-old",
+  );
+  assert(current);
   await w.fire("activate");
   assert(w.stores.has("waypoint-v5"));
   assert(!w.stores.has("traction-shell-old"));
-  assert(w.stores.has("traction-shell-v32"));
+  assert(w.stores.has(current));
 });
 test("updates wait until explicitly activated", async () => {
   const w = worker();

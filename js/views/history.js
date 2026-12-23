@@ -4,7 +4,6 @@ import {
   inputWeight,
   readWeight,
   toPounds,
-  fromPounds,
   setPounds,
 } from "../display-settings.js";
 import { setTypeSymbol } from "./set-entry.js";
@@ -26,6 +25,8 @@ import {
 } from "../ui.js";
 import { library, bindLibrary } from "./library.js";
 import { sessionSets, validSet } from "../model.js";
+import { workoutVolume } from "../workout-card-data.js";
+import { bindWorkoutRecapCards } from "./workout-recap-cards.js";
 export function historyToggle(mode) {
   return `<nav class="history-toggle" aria-label="Review history by"><a class="${mode === "workouts" ? "selected" : ""}" href="#history" ${mode === "workouts" ? 'aria-current="page"' : ""}>By workout</a><a class="${mode === "exercises" ? "selected" : ""}" href="#history/exercises" ${mode === "exercises" ? 'aria-current="page"' : ""}>By exercise</a></nav>`;
 }
@@ -90,9 +91,9 @@ export function history(ctx, id, name) {
         "YOUR WORKOUT JOURNAL",
         session.templateName,
         `${date(session.startedAt)} · ${time(session.startedAt)} · ${session.cancelledAt ? "Canceled" : session.endedAt ? "Completed" : "In progress"}`,
-        `<a class="secondary" href="#history">All history</a>`,
+        `<div class="actions"><a class="secondary" href="#history">All history</a>${session.endedAt && !session.cancelledAt ? '<button type="button" class="primary" id="view-workout-cards">View workout cards</button>' : ""}</div>`,
       ) +
-      `<div class="stats"><article class="stat"><span>Saved sets</span><strong>${sets.length}</strong></article><article class="stat"><span>Exercises</span><strong>${names.length}</strong></article><article class="stat"><span>Total volume</span><strong>${number(sets.reduce((sum, s) => sum + fromPounds(setPounds(s), weightUnit(state.profile)) * s.reps, 0))}<em> ${weightUnit(state.profile)}</em></strong></article></div>` +
+      `<div class="stats"><article class="stat"><span>Saved sets</span><strong>${sets.length}</strong></article><article class="stat"><span>Exercises</span><strong>${names.length}</strong></article><article class="stat"><span>Total volume</span><strong>${number(workoutVolume(sets, weightUnit(state.profile)))}<em> ${weightUnit(state.profile)}</em></strong></article></div>` +
       names
         .map(
           (name) =>
@@ -166,6 +167,7 @@ export function bindHistory(ctx, id, name) {
     document.querySelector("#history-status").onchange = show;
     show();
   }
+  if (id) bindWorkoutRecapCards(ctx, id);
   bindEdit(ctx);
 }
 export function database(ctx) {
