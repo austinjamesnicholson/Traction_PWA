@@ -754,3 +754,117 @@
 .entry-card input[name="weight"]:focus::placeholder,
 .entry-card input[name="reps"]:focus::placeholder { color: transparent; }
 .guidance-rep-hint { display: block; color: var(--muted); font-size: .68rem; font-weight: 400; }
+
+@media (orientation: landscape) and (min-width: 660px) {
+  .app-shell:has(.exercise-entry-layout) {
+    --entry-header-height: calc(54px + env(safe-area-inset-top, 0px));
+    --entry-rail-width: calc(64px + env(safe-area-inset-right, 0px));
+    display: block;
+  }
+  .app-shell:has(.exercise-entry-layout) .workspace {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .app-shell:has(.exercise-entry-layout) .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 19;
+    height: var(--entry-header-height);
+    min-height: var(--entry-header-height);
+    padding: env(safe-area-inset-top, 0px) max(14px, env(safe-area-inset-right, 0px))
+      0 max(14px, env(safe-area-inset-left, 0px));
+  }
+  .app-shell:has(.exercise-entry-layout) .sidebar {
+    inset: var(--entry-header-height) 0 0 auto;
+    width: var(--entry-rail-width);
+    height: auto;
+    padding: 6px calc(4px + env(safe-area-inset-right, 0px))
+      max(6px, env(safe-area-inset-bottom, 0px)) 4px;
+    overflow-y: auto;
+    border: 0;
+    border-left: 1px solid var(--line);
+  }
+  .app-shell:has(.exercise-entry-layout) .sidebar :is(.brand, .sidebar-label, .sidebar-bottom) {
+    display: none;
+  }
+  .app-shell:has(.exercise-entry-layout) .sidebar nav {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 0;
+  }
+  .app-shell:has(.exercise-entry-layout) .sidebar nav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 1px;
+    min-height: 46px;
+    font-size: 0.65rem;
+  }
+  .app-shell:has(.exercise-entry-layout) .sidebar nav a span {
+    width: auto;
+    font-size: inherit;
+  }
+  .app-shell:has(.exercise-entry-layout) :is(#main, .workspace > footer) {
+    margin-right: var(--entry-rail-width);
+  }
+  #main:has(.exercise-entry-layout) {
+    padding: 14px clamp(10px, 2vw, 30px) max(18px, env(safe-area-inset-bottom, 0px))
+      max(clamp(10px, 2vw, 30px), env(safe-area-inset-left, 0px));
+  }
+  .exercise-entry-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "heading heading" "guidance log" "charts log";
+    grid-template-rows: auto auto 1fr;
+    gap: 12px clamp(12px, 3vw, 36px);
+    align-items: start;
+  }
+  .exercise-entry-layout > * {
+    min-width: 0;
+  }
+  .exercise-entry-heading {
+    grid-area: heading;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .exercise-entry-heading h1 {
+    min-width: 0;
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2.4rem);
+  }
+  .exercise-entry-heading .entry-back {
+    flex: none;
+  }
+  .exercise-entry-layout > .exercise-guidance { grid-area: guidance; }
+  .exercise-entry-log { grid-area: log; }
+  .exercise-entry-charts { grid-area: charts; }
+  .exercise-entry-log :is(.logging-card, .entry-context) {
+    max-width: none;
+  }
+  .exercise-entry-log .logging-card {
+    margin-top: 0;
+  }
+  .exercise-entry-log .entry-card:has(.set-number .saved) {
+    border-color: #67c99a;
+  }
+  .exercise-entry-log .entry-reps {
+    flex-wrap: wrap;
+  }
+  .exercise-entry-log .entry-reps input {
+    flex: 1 1 2.5rem;
+    width: 0;
+  }
+  .exercise-entry-log .guidance-rep-hint {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+  .exercise-entry-layout .guidance-table :is(th, td) {
+    padding-inline: 2px;
+    overflow-wrap: anywhere;
+  }
+  .exercise-entry-charts .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

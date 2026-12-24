@@ -65,12 +65,12 @@ export function hub(ctx, id, name) {
   applyGuidanceDefaults(ctx.rows, currentGuidance(ctx, id, name), saved);
   dirty = Boolean(ctx.store.state.drafts[key]) && exerciseDraftHasChanges(ctx.rows, saved);
   return (
-    `<div class="exercise-entry-heading"><a class="entry-back" href="#session/${encodeURIComponent(id)}"><span aria-hidden="true">&#8249;</span> Back</a><h1>${esc(name)}</h1><details class="exercise-guidance" ${savedRecommendation(ctx.store.state, id, name) || previous.length ? "open" : ""}><summary>AI session guidance</summary>${recommendationCard(ctx, id, name)}</details></div>` +
-    `    <section class="card logging-card"><div class="section-head"><div><p class="eyebrow">THE WORK HAPPENS HERE</p><h2>Current session</h2></div><span class="badge" id="draft-status">${dirty ? "Draft restored" : "Ready to log"}</span></div><form id="sets-form"><div id="set-rows"></div><p class="form-error" id="set-error" role="alert"></p><div class="set-entry-actions"><button type="button" id="add-set" class="secondary">＋ Add set</button><button type="submit" class="primary">Save sets</button><button type="button" id="discard" class="quiet">Discard changes</button></div></form><p class="fine-print">Faint values are AI defaults. Leave them to accept, or tap and type your own. Save sets records the values. Drafts stay on this device until you save or discard them. Use 0 ${weightUnit(ctx.store.state.profile)} for bodyweight sets.</p></section><details class="entry-context"><summary>Your machine setup</summary>${setupNotesEditor(ctx, name)}</details>
-${charts(
+    `<div class="exercise-entry-layout"><div class="exercise-entry-heading"><a class="entry-back" href="#session/${encodeURIComponent(id)}"><span aria-hidden="true">&#8249;</span> Back</a><h1>${esc(name)}</h1></div><details class="exercise-guidance" ${savedRecommendation(ctx.store.state, id, name) || previous.length ? "open" : ""}><summary>AI session guidance</summary>${recommendationCard(ctx, id, name)}</details>` +
+    `<div class="exercise-entry-log"><section class="card logging-card"><div class="section-head"><div><p class="eyebrow">THE WORK HAPPENS HERE</p><h2>Current session</h2></div><span class="badge" id="draft-status">${dirty ? "Draft restored" : "Ready to log"}</span></div><form id="sets-form"><div id="set-rows"></div><p class="form-error" id="set-error" role="alert"></p><div class="set-entry-actions"><button type="button" id="add-set" class="secondary">＋ Add set</button><button type="submit" class="primary">Save sets</button><button type="button" id="discard" class="quiet">Discard changes</button></div></form><p class="fine-print">Faint values are AI defaults. Leave them to accept, or tap and type your own. Save sets records the values. Drafts stay on this device until you save or discard them. Use 0 ${weightUnit(ctx.store.state.profile)} for bodyweight sets.</p></section><details class="entry-context"><summary>Your machine setup</summary>${setupNotesEditor(ctx, name)}</details></div>
+<div class="exercise-entry-charts">${charts(
   ctx.store.state.sets.filter((s) => s.exerciseName === name),
   ctx.store.state.profile,
-)}`
+)}</div></div>`
   );
 }
 export function bindHub(ctx, id, name) {
