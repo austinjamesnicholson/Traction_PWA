@@ -1,7 +1,8 @@
 import { esc, modal, notify } from "../ui.js";
 import { filterExercises } from "../exercise-catalog.js";
 import { icon } from "../icons.js";
-export function pickExercise(ctx, { workout, blockID, optionIndex, onPick }) {
+import { bindPersonalExerciseForm, offerExerciseReview, personalExerciseFields } from "./personal-exercise-form.js";
+export function pickExercise(ctx, { workout, blockID, optionIndex, onPick, savedName = "" }) {
   const block = workout.items.find((b) => b.id === blockID);
   const replacing = optionIndex !== undefined;
   const excluded = workout.items.flatMap((b) =>
@@ -18,15 +19,38 @@ export function pickExercise(ctx, { workout, blockID, optionIndex, onPick }) {
     : "";
   const dialog = modal(
     title,
-    `<p>${replacing ? "Choose a replacement for " + esc(block.exercises[optionIndex]) + "." : blockID ? "Add another choice to this block. You’ll choose one when training." : "Find the next movement for " + esc(workout.name) + "."}</p><div class="picker-filters"><label class="picker-search">Search exercises<input id="picker-query" type="search" placeholder="Exercise or muscle name" autocomplete="off"></label><label>Body part<select id="picker-part"><option value="">All body parts</option>${["Chest", "Back", "Shoulders", "Arms", "Legs", "Core"].map((s) => `<option>${s}</option>`).join("")}</select></label><label>Body region<select id="picker-region"><option value="">All regions</option><option>Upper</option><option>Lower</option><option>Core</option></select></label><label>Movement<select id="picker-function"><option value="">All movements</option>${functions.map((s) => `<option ${s === preferred ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label></div><div class="row between"><p id="picker-count" class="muted" role="status"></p><button type="button" class="quiet" id="picker-clear">Clear filters</button></div><div id="picker-results" class="picker-results"></div><p class="fine-print">Exercises already used elsewhere in this workout are hidden. <a href="#exercises">Add your own exercise or request an addition</a>.</p>`,
+    `<p>${replacing ? "Choose a replacement for " + esc(block.exercises[optionIndex]) + "." : blockID ? "Add another choice to this block. You’ll choose one when training." : "Find the next movement for " + esc(workout.name) + "."}</p><div id="picker-search-panel"><div class="picker-filters"><label class="picker-search">Search exercises<input id="picker-query" type="search" placeholder="Exercise or muscle name" autocomplete="off"></label><label>Body part<select id="picker-part"><option value="">All body parts</option>${["Chest", "Back", "Shoulders", "Arms", "Legs", "Core"].map((s) => `<option>${s}</option>`).join("")}</select></label><label>Body region<select id="picker-region"><option value="">All regions</option><option>Upper</option><option>Lower</option><option>Core</option></select></label><label>Movement<select id="picker-function"><option value="">All movements</option>${functions.map((s) => `<option ${s === preferred ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label></div><div class="row between"><p id="picker-count" class="muted" role="status"></p><button type="button" class="quiet" id="picker-clear">Clear filters</button></div><button type="button" class="secondary" id="picker-create">Add exercise to library</button><div id="picker-results" class="picker-results"></div><p class="fine-print">Exercises already used elsewhere in this workout are hidden.</p></div><fieldset id="picker-create-panel" hidden disabled><legend>New personal exercise</legend>${personalExerciseFields()}<p id="picker-save-message" role="status"></p><div class="actions"><button type="button" class="secondary" id="picker-back">Back to search</button><button type="submit" class="primary" id="picker-save">Save exercise</button></div></fieldset>`,
     null,
   );
-  dialog.classList.add("exercise-picker");
-  dialog.addEventListener(
-    "close",
-    () => dialog.classList.remove("exercise-picker"),
-    { once: true },
-  );
+  const searchPanel = dialog.querySelector("#picker-search-panel");
+  const createPanel = dialog.querySelector("#picker-create-panel");
+  const form = dialog.querySelector("form");
+  const query = dialog.querySelector("#picker-query");
+  const name = createPanel.querySelector('[name="name"]');
+  const createButton = dialog.querySelector("#picker-create");
+  createButton.onclick = () => {
+    searchPanel.hidden = true;
+    createPanel.hidden = false;
+    createPanel.disabled = false;
+    if (!name.value) name.value = query.value.trim().slice(0, 120);
+    name.focus();
+  };
+  dialog.querySelector("#picker-back").onclick = () => {
+    createPanel.disabled = true;
+    createPanel.hidden = true;
+    searchPanel.hidden = false;
+    createButton.focus();
+  };
+  bindPersonalExerciseForm(ctx, form, dialog.querySelector("#picker-save"),
+    dialog.querySelector("#picker-save-message"), (exercise) => {
+      offerExerciseReview(ctx, exercise, () =>
+        pickExercise(ctx, { workout, blockID, optionIndex, onPick, savedName: exercise.name }),
+      );
+    });
+  if (savedName) {
+    query.value = savedName;
+    dialog.querySelector("#picker-function").value = "";
+  }
   const render = () => {
     const matches = filterExercises(
       ctx.exercises,
@@ -72,5 +96,5 @@ export function pickExercise(ctx, { workout, blockID, optionIndex, onPick }) {
     render();
   };
   render();
-  dialog.querySelector("#picker-query").focus();
+  query.focus();
 }

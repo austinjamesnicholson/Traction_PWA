@@ -566,8 +566,22 @@
   margin: 0;
   accent-color: var(--cyan);
 }
-dialog.exercise-picker {
+dialog:has(.picker-filters) {
   width: min(780px, calc(100% - 28px));
+}
+#picker-create {
+  margin-block: 12px;
+}
+#picker-create-panel {
+  min-inline-size: 0;
+  padding: 12px 0 0;
+  margin: 0;
+  border: 0;
+}
+#picker-create-panel legend {
+  padding: 0;
+  color: var(--text);
+  font-weight: 700;
 }
 .picker-filters {
   display: grid;
