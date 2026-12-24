@@ -15,6 +15,17 @@ export function sessionEditDraft(session, templates, exercises) {
     items: structuredClone(blocksFor(source, exercises)),
   };
 }
+export function moveSessionBlock(state, id, blockID, offset, templates, exercises) {
+  if (offset !== -1 && offset !== 1) return false;
+  const session = state.sessions.find((entry) => entry.sessionID === id);
+  const draft = sessionEditDraft(session, templates, exercises);
+  const index = draft.items.findIndex((block) => block.id === blockID);
+  const target = index + offset;
+  if (index < 0 || target < 0 || target >= draft.items.length) return false;
+  [draft.items[index], draft.items[target]] = [draft.items[target], draft.items[index]];
+  saveSessionEdit(state, id, draft, exercises, JSON.stringify(session.templateSnapshot || null));
+  return true;
+}
 export function saveSessionEdit(state, id, draft, exercises, expected) {
   const session = state.sessions.find((s) => s.sessionID === id);
   if (!session || session.endedAt)

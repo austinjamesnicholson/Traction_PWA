@@ -1,5 +1,5 @@
 // Increment the version after changing app-shell files.
-const CACHE = "traction-shell-v35";
+const CACHE = "traction-shell-v36";
 const ASSETS = [
   "./js/workout-completion.js",
   "./js/workout-card-data.js",

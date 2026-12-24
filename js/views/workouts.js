@@ -2,7 +2,7 @@ import { recordRoutineStart } from "../routine-period.js";
 import { pendingWorkoutDrafts, workoutDraftSignature, finishWorkout } from "../workout-completion.js";
 import { todayPlan } from "../schedule.js";
 import { scheduleMarkup } from "./routine-schedule.js";
-import { openSessionEditor } from "../session-editor.js";
+import { moveSessionBlock, openSessionEditor } from "../session-editor.js";
 import { SKIP_REASONS } from "../model.js";
 import { heading, esc, empty, modal, notify } from "../ui.js";
 import {
@@ -133,7 +133,7 @@ export function session(ctx, id) {
           const skip = ctx.store.state.skips.find(
             (r) => r.sessionID === id && r.templateItemID === b.id,
           );
-          return `<article class="card block ${skip ? "skipped" : replacement ? "swapped" : status === "Completed" ? "completed" : ""}"><div class="section-head"><div class="row"><span class="block-index">${String(i + 1).padStart(2, "0")}</span><div><h2>${esc(b.kind === "singleExercise" ? names[0] : b.title)}</h2><p>${esc(replacement ? "Alternate for " + b.title : b.kind === "circuit" ? "Circuit preview · individual set logging available" : b.subtitle)}</p></div></div><span class="badge ${status === "Completed" ? "success" : ""}">${status}</span></div>${b.kind === "singleExercise" ? `<a class="exercise-link" href="#hub/${encodeURIComponent(id)}/${encodeURIComponent(names[0])}">Open exercise log</a>` : `<div class="exercise-choices">${names.map((n) => `<a class="secondary" href="#hub/${encodeURIComponent(id)}/${encodeURIComponent(n)}">${esc(n)}</a>`).join("")}</div>`}${skip ? `<p class="muted">${esc(skip.reason || "Skipped for this session")}${skip.note ? ": " + esc(skip.note) : ""}</p>` : ""}<div class="actions small-actions">${!["Completed", "Skipped"].includes(status) ? `${b.kind !== "circuit" ? `<button class="quiet" data-alternate="${esc(b.id)}">Choose alternate</button>` : ""}<button class="quiet" data-skip="${esc(b.id)}">Skip block</button>` : ""}${replacement ? `<button class="quiet" data-reset="${esc(b.id)}">Clear alternate</button>` : ""}${skip ? `<button class="quiet" data-unskip="${esc(b.id)}">Undo skip</button>` : ""}</div></article>`;
+          return sessionBlock({ id, block: b, index: i, count: blocks.length, status, replacement, names, skip });
         })
         .join("") ||
       empty(
@@ -142,6 +142,45 @@ export function session(ctx, id) {
       )
     }</div>`
   );
+}
+const blockIcons = {
+  alternate: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
+  skip: '<path d="m6 5 10 7-10 7zM19 5v14"/>',
+  up: '<path d="m6 15 6-6 6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+};
+function blockButton(icon, label, attributes, disabled) {
+  return `<button type="button" class="block-control block-control-${icon}" ${attributes} aria-label="${esc(label)}" title="${esc(label)}"${disabled ? " disabled" : ""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${blockIcons[icon]}</svg></button>`;
+}
+function sessionBlock({ id, block, index, count, status, replacement, names, skip }) {
+  const single = block.kind === "singleExercise";
+  const complete = status === "Completed";
+  const locked = complete || Boolean(skip);
+  const title = single ? names[0] : block.title;
+  const subtitle = replacement ? "Alternate for " + block.title : block.subtitle;
+  const blockID = esc(block.id);
+  const exerciseLink = (name) => `#hub/${encodeURIComponent(id)}/${encodeURIComponent(name)}`;
+  return `<div class="session-block-row">
+    <article class="card block ${complete ? "completed" : skip ? "skipped" : replacement ? "swapped" : ""}">
+      <span class="block-index" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
+      <div class="block-content">
+        <h2>${single ? `<a href="${exerciseLink(names[0])}">${esc(title)}</a>` : esc(title)}</h2>
+        <span class="block-status">${status}</span>
+        ${subtitle ? `<p>${esc(subtitle)}</p>` : ""}
+        ${single ? "" : `<div class="exercise-choices">${names.map((name) => `<a class="secondary" href="${exerciseLink(name)}">${esc(name)}</a>`).join("")}</div>`}
+        ${skip ? `<p>${esc(skip.reason || "Skipped for this session")}${skip.note ? ": " + esc(skip.note) : ""}</p><button type="button" class="quiet" data-unskip="${blockID}">Undo skip</button>` : ""}
+        ${replacement && !complete ? `<button type="button" class="quiet" data-reset="${blockID}">Clear alternate</button>` : ""}
+      </div>
+      <div class="block-controls">
+        ${blockButton("alternate", "Choose an alternative for " + title, `data-alternate="${blockID}"`, locked || block.kind === "circuit")}
+        ${blockButton("skip", "Skip " + title, `data-skip="${blockID}"`, locked)}
+      </div>
+    </article>
+    <div class="block-order">
+      ${blockButton("up", "Move " + title + " up", `data-block-move="-1" data-block-id="${blockID}"`, index === 0)}
+      ${blockButton("down", "Move " + title + " down", `data-block-move="1" data-block-id="${blockID}"`, index === count - 1)}
+    </div>
+  </div>`;
 }
 export function bindSession(ctx, id) {
   const s = ctx.store.state.sessions.find((s) => s.sessionID === id);
@@ -152,6 +191,35 @@ export function bindSession(ctx, id) {
   );
   const find = (b) => blocks.find((x) => x.id === b);
   const owner = ctx.cloud?.account?.id || "device";
+  const templates = [...ctx.templates, ...(ctx.builtinTemplates || [])];
+  const activeBlock = (state, blockID) => {
+    const current = state.sessions.find((entry) => entry.sessionID === id);
+    if ((ctx.cloud?.account?.id || "device") !== owner || !current || current.endedAt)
+      throw Error("This workout is no longer active.");
+    const block = blocksFor(sessionTemplate(current, templates), ctx.exercises)
+      .find((entry) => entry.id === blockID);
+    if (!block || ["Completed", "Skipped"].includes(blockStatus(state, id, block)))
+      throw Error("This block has changed and is no longer available.");
+    return [current, block];
+  };
+  document.querySelectorAll("[data-block-move]").forEach((button) => {
+    button.onclick = () => {
+      if (button.disabled || (ctx.cloud?.account?.id || "device") !== owner) return;
+      const { blockId, blockMove } = button.dataset;
+      try {
+        ctx.store.update((state) =>
+          moveSessionBlock(state, id, blockId, Number(blockMove), templates, ctx.exercises),
+        );
+        ctx.render();
+        const controls = [...document.querySelectorAll("[data-block-move]")]
+          .filter((control) => control.dataset.blockId === blockId && !control.disabled);
+        (controls.find((control) => control.dataset.blockMove === blockMove) || controls[0])
+          ?.focus({ preventScroll: true });
+      } catch (error) {
+        notify(error.message);
+      }
+    };
+  });
   const cancel = document.querySelector("#cancel-workout");
   if (cancel)
     cancel.onclick = () => {
@@ -195,19 +263,20 @@ export function bindSession(ctx, id) {
   document.querySelectorAll("[data-skip]").forEach(
     (b) =>
       (b.onclick = () =>
-        modal(
+        !b.disabled && modal(
           "Skip " + find(b.dataset.skip).title,
           `<fieldset class="skip-reasons"><legend>Why skip this block?</legend>${SKIP_REASONS.map((r) => `<label><input type="radio" name="reason" value="${esc(r)}" required>${esc(r)}</label>`).join("")}</fieldset><label>Optional note<textarea name="note" maxlength="2000" placeholder="What changed today?"></textarea></label>`,
           (data) => {
-            ctx.store.update((state) =>
+            ctx.store.update((state) => {
+              const [current, block] = activeBlock(state, b.dataset.skip);
               skipBlock(
                 state,
-                s,
-                find(b.dataset.skip),
+                current,
+                block,
                 data.get("note").trim(),
                 data.get("reason"),
-              ),
-            );
+              );
+            });
             ctx.render();
           },
           "Skip block",
@@ -238,6 +307,7 @@ export function bindSession(ctx, id) {
   document.querySelectorAll("[data-alternate]").forEach(
     (b) =>
       (b.onclick = () => {
+        if (b.disabled) return;
         const block = find(b.dataset.alternate),
           originals = ctx.exercises.filter((e) =>
             block.exercises.includes(e.name),
@@ -273,9 +343,10 @@ export function bindSession(ctx, id) {
           (data) => {
             if (!all.length)
               throw new Error("No alternate exercises available.");
-            ctx.store.update((state) =>
-              replaceBlock(state, s, block, data.get("exercise")),
-            );
+            ctx.store.update((state) => {
+              const [current, currentBlock] = activeBlock(state, b.dataset.alternate);
+              replaceBlock(state, current, currentBlock, data.get("exercise"));
+            });
             ctx.render();
           },
           "Use alternate",

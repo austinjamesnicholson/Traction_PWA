@@ -10,14 +10,14 @@ import {
   asTemplate,
 } from "../js/routines.js";
 import { blocksFor } from "../js/model.js";
-import { sessionEditDraft, saveSessionEdit } from "../js/session-editor.js";
+import { moveSessionBlock, sessionEditDraft, saveSessionEdit } from "../js/session-editor.js";
 import {
   chartPreferences,
   saveChartPreferences,
 } from "../js/charts/strength-history.js";
 import { initialStrengthState } from "../js/charts/strength-data.js";
 import { guidanceTable } from "../js/views/guidance-table.js";
-import { workouts } from "../js/views/workouts.js";
+import { session, workouts } from "../js/views/workouts.js";
 const ex = JSON.parse(
     readFileSync(new URL("../data/exercises.json", import.meta.url)),
   ),
@@ -148,6 +148,43 @@ test("workout edits cannot orphan drafts or alter completed sessions", () => {
     () => saveSessionEdit(state, "x", d, ex, JSON.stringify(t)),
     /active/,
   );
+});
+test("exercise selection locks completed controls and reorders existing blocks by ID", () => {
+  const state = freshState();
+  const items = ex.slice(0, 3).map((exercise, index) => ({
+    id: "exercise-" + index,
+    title: exercise.name,
+    subtitle: "",
+    kind: "singleExercise",
+    exercises: [exercise.name],
+  }));
+  const template = { ...templates[0], items };
+  state.sessions = [{
+    sessionID: "order",
+    templateName: template.name,
+    templateID: template.id,
+    templateSnapshot: template,
+    startedAt: "2026-12-09T18:00:00Z",
+    endedAt: null,
+  }];
+  state.sets = [{
+    setID: "saved", sessionID: "order", exerciseName: ex[0].name,
+    weight: 10, reps: 8, notes: "", timestamp: "2026-12-09T18:02:00Z",
+  }];
+  const ctx = { store: { state }, templates, exercises: ex };
+  const markup = session(ctx, "order");
+  assert.match(markup, /data-alternate="exercise-0"[^>]* disabled>/);
+  assert.match(markup, /data-skip="exercise-0"[^>]* disabled>/);
+  assert.doesNotMatch(markup, /data-skip="exercise-1"[^>]* disabled>/);
+  assert.match(markup, /data-block-move="-1" data-block-id="exercise-0"[^>]* disabled>/);
+  assert.match(markup, /data-block-move="1" data-block-id="exercise-2"[^>]* disabled>/);
+  assert.equal(moveSessionBlock(state, "order", "exercise-0", -1, templates, ex), false);
+  assert.equal(moveSessionBlock(state, "order", "exercise-0", 1, templates, ex), true);
+  assert.deepEqual(state.sessions[0].templateSnapshot.items.map(({ id }) => id),
+    ["exercise-1", "exercise-0", "exercise-2"]);
+  assert.equal(template.items[0].id, "exercise-0");
+  assert.equal(state.sets[0].setID, "saved");
+  validateState(state, ex, templates);
 });
 test("first recommendation action sits inside the AI table exactly once", () => {
   const ctx = {
