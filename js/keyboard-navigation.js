@@ -15,6 +15,10 @@ export function installKeyboardNavigation(win = window, doc = document) {
     const obscured = keyboardObscuresNavigation({ focused: focused || keyboardOpen, restingHeight, layoutHeight, visibleHeight: viewport.height, scale: viewport.scale });
     keyboardOpen = obscured;
     doc.documentElement.classList.toggle("keyboard-open", obscured);
+    if (obscured)
+      doc.documentElement.style?.setProperty("--keyboard-viewport-height", `${viewport.height}px`);
+    else
+      doc.documentElement.style?.removeProperty("--keyboard-viewport-height");
     if (!obscured && (!focused || viewport.height >= restingHeight - 120))
       restingHeight = Math.max(layoutHeight, viewport.height);
   };

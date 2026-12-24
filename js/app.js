@@ -167,7 +167,12 @@ try {
       const [page, ...args] = (rawRoute || "dashboard")
         .split("/")
         .map(decodeURIComponent);
-      ctx.routeKey = [page, ...args].join("/");
+      const routeKey = [page, ...args].join("/");
+      const entryPanes = ".exercise-entry-reference, .exercise-entry-log";
+      const scrollPositions = page === "hub" && ctx.routeKey === routeKey
+        ? Array.from(main.querySelectorAll(entryPanes), (pane) => pane.scrollTop)
+        : null;
+      ctx.routeKey = routeKey;
       if (page !== "hub") clearDirty();
       updateWorkoutStatus();
       const route = routes[page];
@@ -176,6 +181,10 @@ try {
         : empty("Page not found", "Choose a page from the navigation.");
       route?.[1]?.(ctx, ...args);
       bindCharts(ctx);
+      if (scrollPositions)
+        main.querySelectorAll(entryPanes).forEach((pane, index) => {
+          pane.scrollTop = scrollPositions[index] ?? 0;
+        });
       const current = ["session", "hub"].includes(page)
         ? "workouts"
         : ["database", "exercises"].includes(page)

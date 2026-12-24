@@ -755,6 +755,18 @@
 .entry-card input[name="reps"]:focus::placeholder { color: transparent; }
 .guidance-rep-hint { display: block; color: var(--muted); font-size: .68rem; font-weight: 400; }
 
+.exercise-entry-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "heading" "guidance" "log" "charts";
+  reading-flow: grid-rows;
+}
+.exercise-entry-heading { grid-area: heading; }
+.exercise-entry-reference { display: contents; }
+.exercise-entry-reference > .exercise-guidance { grid-area: guidance; }
+.exercise-entry-charts { grid-area: charts; min-width: 0; }
+.exercise-entry-log { grid-area: log; min-width: 0; }
+
 @media (orientation: landscape) and (min-width: 660px) {
   .app-shell:has(.exercise-entry-layout) {
     --entry-header-height: calc(54px + env(safe-area-inset-top, 0px));
@@ -805,26 +817,30 @@
     width: auto;
     font-size: inherit;
   }
-  .app-shell:has(.exercise-entry-layout) :is(#main, .workspace > footer) {
-    margin-right: var(--entry-rail-width);
+  .app-shell:has(.exercise-entry-layout) .workspace > footer {
+    display: none;
   }
   #main:has(.exercise-entry-layout) {
-    padding: 14px clamp(10px, 2vw, 30px) max(18px, env(safe-area-inset-bottom, 0px))
+    width: calc(100% - var(--entry-rail-width));
+    margin-inline: 0 auto;
+    height: calc(100dvh - var(--entry-header-height));
+    padding: 14px clamp(10px, 2vw, 30px) max(8px, env(safe-area-inset-bottom, 0px))
       max(clamp(10px, 2vw, 30px), env(safe-area-inset-left, 0px));
   }
+  .keyboard-open #main:has(.exercise-entry-layout) {
+    height: max(155px, calc(var(--keyboard-viewport-height, 100dvh) - var(--entry-header-height)));
+  }
   .exercise-entry-layout {
-    display: grid;
+    height: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "heading heading" "guidance log" "charts log";
-    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "heading heading" "reference log";
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 12px clamp(12px, 3vw, 36px);
-    align-items: start;
   }
   .exercise-entry-layout > * {
     min-width: 0;
   }
   .exercise-entry-heading {
-    grid-area: heading;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -837,9 +853,25 @@
   .exercise-entry-heading .entry-back {
     flex: none;
   }
-  .exercise-entry-layout > .exercise-guidance { grid-area: guidance; }
-  .exercise-entry-log { grid-area: log; }
-  .exercise-entry-charts { grid-area: charts; }
+  .exercise-entry-reference {
+    display: block;
+    grid-area: reference;
+  }
+  .exercise-entry-reference,
+  .exercise-entry-log {
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    scroll-padding-block: 8px;
+    padding: 2px 4px 10px 2px;
+  }
+  .exercise-entry-reference:focus-visible,
+  .exercise-entry-log:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+  }
   .exercise-entry-log :is(.logging-card, .entry-context) {
     max-width: none;
   }
