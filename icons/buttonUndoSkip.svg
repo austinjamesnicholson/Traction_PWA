@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="9mm"
+   height="6mm"
+   viewBox="0 0 9 6"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="buttonUndoSkip.svg"
+   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     inkscape:zoom="24.068296"
+     inkscape:cx="14.521178"
+     inkscape:cy="13.00466"
+     inkscape:window-width="2560"
+     inkscape:window-height="1494"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <g
+       id="g15"
+       inkscape:label="replaceButton_Undo"
+       transform="matrix(0.97508544,0,0,1.0087576,-77.734729,-77.385864)">
+      <rect
+         style="fill:#131e30;fill-opacity:1;stroke:#d6a457;stroke-width:0.396874;stroke-opacity:1"
+         id="rect7-1"
+         width="8.826292"
+         height="5.5577168"
+         x="79.922775"
+         y="76.909134"
+         rx="1.0583308"
+         ry="1.0583308" />
+      <path
+         id="path11-7-7"
+         style="fill:#d6a457;fill-opacity:1;stroke:none;stroke-width:0.999996;stroke-opacity:1"
+         d="m 83.953052,78.39047 c 0.0172,-7.27e-4 0.0336,0.0046 0.0563,0.01705 0.0465,0.02559 0.0465,0.02753 0.0465,0.242361 v 0.216524 l 0.91889,5.17e-4 h 0.91836 l 0.0925,0.03617 c 0.0508,0.01987 0.11954,0.06203 0.15246,0.09353 0.11917,0.113609 0.11528,0.08024 0.11528,1.046962 0,0.817691 -0.003,0.880796 -0.0326,0.902786 -0.0178,0.01298 -0.0446,0.02756 -0.0598,0.03256 -0.0152,0.0049 -0.19237,0.0078 -0.39382,0.0062 l -0.36641,-0.0036 -0.0444,-0.04341 -0.0444,-0.04341 v -0.619082 -0.618565 h -0.62792 -0.62741 v 0.214973 c 0,0.230183 -0.008,0.250581 -0.0966,0.255281 -0.0511,0.0027 -1.50109,-0.783958 -1.5308,-0.830438 -0.0342,-0.05369 0.008,-0.09574 0.2088,-0.206189 0.53759,-0.296382 1.24398,-0.678032 1.28169,-0.692462 0.0125,-0.0048 0.0233,-0.0073 0.0336,-0.0078 z" />
+    </g>
+  </g>
+</svg>

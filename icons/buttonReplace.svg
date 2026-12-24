@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="9mm"
+   height="6mm"
+   viewBox="0 0 9 6.0000001"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
+   sodipodi:docname="buttonReplace.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     inkscape:zoom="34.03771"
+     inkscape:cx="18.538262"
+     inkscape:cy="11.428501"
+     inkscape:window-width="2560"
+     inkscape:window-height="1494"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <g
+       id="g17"
+       inkscape:label="replaceButton"
+       transform="matrix(1.0000024,0,0,1.0000024,-79.80226,-127.83371)">
+      <rect
+         style="fill:#131e30;fill-opacity:1;stroke:#5787d6;stroke-width:0.396874;stroke-opacity:1"
+         id="rect7-6"
+         width="8.6031046"
+         height="5.6031117"
+         x="80.000504"
+         y="128.03185"
+         rx="1.0583308"
+         ry="1.0583308" />
+      <path
+         style="fill:#5787d6;fill-opacity:1;stroke:none;stroke-width:0.999994;stroke-opacity:1"
+         d="m 84.077369,132.86301 c -0.915679,-0.51025 -1.077774,-0.60388 -1.103323,-0.63728 -0.04825,-0.063 -0.01264,-0.0973 0.26035,-0.25141 1.091506,-0.61608 1.240771,-0.69616 1.278839,-0.68612 0.08145,0.0214 0.08507,0.0329 0.08507,0.26385 v 0.22167 h 0.629629 0.62962 v -0.63803 -0.63803 l 0.04474,-0.0448 0.04464,-0.0449 h 0.388549 c 0.356098,0 0.391799,0.003 0.427531,0.0304 0.03872,0.0302 0.03902,0.0357 0.03902,0.93645 0,0.9966 0.004,0.96247 -0.11557,1.07958 -0.033,0.0325 -0.101817,0.0758 -0.152815,0.0962 l -0.09269,0.0373 -0.921286,1.8e-4 -0.921287,1.8e-4 v 0.22272 c 0,0.21204 -0.002,0.22391 -0.04113,0.24758 -0.02267,0.0137 -0.05086,0.0249 -0.0627,0.0249 -0.01184,0 -0.199551,-0.0992 -0.417177,-0.22049 z m -2.182702,-1.61129 c -0.01525,-0.005 -0.04233,-0.0202 -0.06019,-0.0336 -0.03009,-0.0227 -0.0324,-0.0875 -0.0324,-0.93039 0,-0.9966 -0.004,-0.96246 0.11557,-1.07959 0.033,-0.0325 0.101797,-0.0758 0.152805,-0.0962 l 0.09269,-0.0372 0.921286,-1.7e-4 0.921287,-1.9e-4 v -0.22326 c 0,-0.22147 3.51e-4,-0.22346 0.04705,-0.24983 0.03651,-0.0206 0.05668,-0.0228 0.08998,-0.01 0.03782,0.0148 0.746523,0.40837 1.285741,0.71392 0.200944,0.11386 0.243507,0.1571 0.20916,0.21244 -0.02979,0.048 -1.483766,0.85863 -1.535036,0.85587 -0.08918,-0.005 -0.0969,-0.0258 -0.0969,-0.26312 v -0.22167 h -0.629629 -0.629619 v 0.63804 0.63802 l -0.04464,0.0449 -0.04464,0.0448 -0.367384,0.003 c -0.202058,0.002 -0.379871,-10e-4 -0.395149,-0.006 z"
+         id="path11-78" />
+    </g>
+  </g>
+</svg>

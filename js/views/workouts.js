@@ -2,7 +2,8 @@ import { recordRoutineStart } from "../routine-period.js";
 import { pendingWorkoutDrafts, workoutDraftSignature, finishWorkout } from "../workout-completion.js";
 import { todayPlan } from "../schedule.js";
 import { scheduleMarkup } from "./routine-schedule.js";
-import { moveSessionBlock, openSessionEditor } from "../session-editor.js";
+import { appendSessionExercise, moveSessionBlock, sessionEditDraft } from "../session-editor.js";
+import { pickExercise } from "./exercise-picker.js";
 import { SKIP_REASONS } from "../model.js";
 import { heading, esc, empty, modal, notify } from "../ui.js";
 import {
@@ -118,7 +119,7 @@ export function session(ctx, id) {
       "WORKOUT IN PROGRESS",
       s.templateName,
       `${done} of ${blocks.length} blocks completed or skipped · ${sessionSets(ctx.store.state, id).length} saved sets`,
-      `<div class="actions"><button class="secondary" id="edit-session">Edit workout</button><button class="quiet" id="cancel-workout">Cancel workout</button><button class="danger" id="end-workout">Finish workout</button></div>`,
+      `<div class="actions session-actions"><button class="secondary" id="end-workout">Complete workout</button><button class="danger" id="cancel-workout">Cancel workout</button></div>`,
     ) +
     `<div class="progress-track"><span style="width:${blocks.length ? (done / blocks.length) * 100 : 0}%"></span></div><div class="session-list">${
       blocks
@@ -140,20 +141,21 @@ export function session(ctx, id) {
         "No matching exercises yet",
         "You can finish this open session. Cardio and group tracking were placeholders in the original app.",
       )
-    }</div>`
+    }</div><button type="button" class="secondary session-add-exercise" id="session-add-exercise" ${blocks.length >= 40 ? "disabled" : ""}>+ Add exercise</button>`
   );
 }
 const blockIcons = {
-  alternate: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
-  skip: '<path d="m6 5 10 7-10 7zM19 5v14"/>',
-  up: '<path d="m6 15 6-6 6 6"/>',
-  down: '<path d="m6 9 6 6 6-6"/>',
+  up: '<path d="m3 16 9-8 9 8z"/>',
+  down: '<path d="m3 8 9 8 9-8z"/>',
 };
-function blockButton(icon, label, attributes, disabled) {
-  return `<button type="button" class="block-control block-control-${icon}" ${attributes} aria-label="${esc(label)}" title="${esc(label)}"${disabled ? " disabled" : ""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${blockIcons[icon]}</svg></button>`;
+function blockButton(icon, label, attributes, disabled = false) {
+  const graphic = blockIcons[icon]
+    ? `<svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" aria-hidden="true">${blockIcons[icon]}</svg>`
+    : `<img src="./icons/button${icon}.svg" width="48" height="32" alt="">`;
+  return `<button type="button" class="block-control" ${attributes} aria-label="${esc(label)}" title="${esc(label)}"${disabled ? " disabled" : ""}>${graphic}</button>`;
 }
 function sessionBlock({ id, block, index, count, status, replacement, names, skip }) {
-  const single = block.kind === "singleExercise";
+  const single = names.length === 1 && (replacement || block.kind !== "circuit");
   const complete = status === "Completed";
   const locked = complete || Boolean(skip);
   const title = single ? names[0] : block.title;
@@ -164,16 +166,19 @@ function sessionBlock({ id, block, index, count, status, replacement, names, ski
     <article class="card block ${complete ? "completed" : skip ? "skipped" : replacement ? "swapped" : ""}">
       <span class="block-index" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
       <div class="block-content">
-        <h2>${single ? `<a href="${exerciseLink(names[0])}">${esc(title)}</a>` : esc(title)}</h2>
+        <h2>${single ? `<a class="block-log-link" href="${exerciseLink(names[0])}">${esc(title)}</a>` : esc(title)}</h2>
         <span class="block-status">${status}</span>
         ${subtitle ? `<p>${esc(subtitle)}</p>` : ""}
         ${single ? "" : `<div class="exercise-choices">${names.map((name) => `<a class="secondary" href="${exerciseLink(name)}">${esc(name)}</a>`).join("")}</div>`}
-        ${skip ? `<p>${esc(skip.reason || "Skipped for this session")}${skip.note ? ": " + esc(skip.note) : ""}</p><button type="button" class="quiet" data-unskip="${blockID}">Undo skip</button>` : ""}
-        ${replacement && !complete ? `<button type="button" class="quiet" data-reset="${blockID}">Clear alternate</button>` : ""}
+        ${skip ? `<p>${esc(skip.reason || "Skipped for this session")}${skip.note ? ": " + esc(skip.note) : ""}</p>` : ""}
       </div>
       <div class="block-controls">
-        ${blockButton("alternate", "Choose an alternative for " + title, `data-alternate="${blockID}"`, locked || block.kind === "circuit")}
-        ${blockButton("skip", "Skip " + title, `data-skip="${blockID}"`, locked)}
+        ${replacement && !locked
+          ? blockButton("UndoReplace", "Undo replacement for " + title, `data-reset="${blockID}"`)
+          : blockButton("Replace", "Choose an alternative for " + title, `data-alternate="${blockID}"`, locked || block.kind === "circuit")}
+        ${skip && !complete
+          ? blockButton("UndoSkip", "Undo skip for " + title, `data-unskip="${blockID}"`)
+          : blockButton("Skip", "Skip " + title, `data-skip="${blockID}"`, locked)}
       </div>
     </article>
     <div class="block-order">
@@ -192,13 +197,14 @@ export function bindSession(ctx, id) {
   const find = (b) => blocks.find((x) => x.id === b);
   const owner = ctx.cloud?.account?.id || "device";
   const templates = [...ctx.templates, ...(ctx.builtinTemplates || [])];
-  const activeBlock = (state, blockID) => {
+  const activeBlock = (state, blockID, { allowSkipped = false } = {}) => {
     const current = state.sessions.find((entry) => entry.sessionID === id);
     if ((ctx.cloud?.account?.id || "device") !== owner || !current || current.endedAt)
       throw Error("This workout is no longer active.");
     const block = blocksFor(sessionTemplate(current, templates), ctx.exercises)
       .find((entry) => entry.id === blockID);
-    if (!block || ["Completed", "Skipped"].includes(blockStatus(state, id, block)))
+    const status = block && blockStatus(state, id, block);
+    if (!block || status === "Completed" || (status === "Skipped" && !allowSkipped))
       throw Error("This block has changed and is no longer available.");
     return [current, block];
   };
@@ -239,8 +245,24 @@ export function bindSession(ctx, id) {
       const keep = dialog?.querySelector(".actions [data-close]");
       if (keep) keep.textContent = "Keep workout";
     };
-  const edit = document.querySelector("#edit-session");
-  if (edit) edit.onclick = () => openSessionEditor(ctx, id);
+  const add = document.querySelector("#session-add-exercise");
+  if (add) add.onclick = () => {
+    if (add.disabled || (ctx.cloud?.account?.id || "device") !== owner) return;
+    const current = ctx.store.state.sessions.find((entry) => entry.sessionID === id);
+    if (!current || current.endedAt) return;
+    const workout = sessionEditDraft(current, templates, ctx.exercises);
+    pickExercise(ctx, {
+      workout,
+      excludedNames: ctx.store.state.replacements.filter((entry) => entry.sessionID === id)
+        .map((entry) => entry.replacementExerciseName),
+      onPick: (name) => {
+        if ((ctx.cloud?.account?.id || "device") !== owner)
+          throw Error("Your account changed. Reopen the workout.");
+        ctx.store.update((state) => appendSessionExercise(state, id, name, templates, ctx.exercises));
+        ctx.render();
+      },
+    });
+  };
   document.querySelector("#end-workout").onclick = () => {
     if ((ctx.cloud?.account?.id || "device") !== owner) return;
     const pending = pendingWorkoutDrafts(ctx.store.state, id);
@@ -282,28 +304,27 @@ export function bindSession(ctx, id) {
           "Skip block",
         )),
   );
-  document.querySelectorAll("[data-unskip]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        ctx.store.update((state) => {
-          state.skips = state.skips.filter(
-            (x) => x.sessionID !== id || x.templateItemID !== b.dataset.unskip,
-          );
-        });
-        ctx.render();
-      }),
-  );
-  document.querySelectorAll("[data-reset]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        ctx.store.update((state) => {
-          state.replacements = state.replacements.filter(
-            (x) => x.sessionID !== id || x.templateItemID !== b.dataset.reset,
-          );
-        });
-        ctx.render();
-      }),
-  );
+  for (const [action, field] of [["unskip", "skips"], ["reset", "replacements"]]) {
+    document.querySelectorAll(`[data-${action}]`).forEach((button) => {
+      button.onclick = () => {
+        const blockID = button.dataset[action];
+        try {
+          ctx.store.update((state) => {
+            activeBlock(state, blockID, { allowSkipped: action === "unskip" });
+            const matches = (entry) => entry.sessionID === id && entry.templateItemID === blockID;
+            const replacement = action === "reset" && state.replacements.find(matches);
+            if (replacement && pendingWorkoutDrafts(state, id).some(
+              (draft) => draft.exerciseName === replacement.replacementExerciseName,
+            )) throw Error("Save or discard the alternate exercise’s draft before undoing the replacement.");
+            state[field] = state[field].filter((entry) => !matches(entry));
+          });
+          ctx.render();
+        } catch (error) {
+          notify(error.message);
+        }
+      };
+    });
+  }
   document.querySelectorAll("[data-alternate]").forEach(
     (b) =>
       (b.onclick = () => {

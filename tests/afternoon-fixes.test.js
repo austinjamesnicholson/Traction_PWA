@@ -9,8 +9,8 @@ import {
   saveRoutine,
   asTemplate,
 } from "../js/routines.js";
-import { blocksFor } from "../js/model.js";
-import { moveSessionBlock, sessionEditDraft, saveSessionEdit } from "../js/session-editor.js";
+import { blocksFor, replaceBlock, skipBlock } from "../js/model.js";
+import { appendSessionExercise, moveSessionBlock, sessionEditDraft, saveSessionEdit } from "../js/session-editor.js";
 import {
   chartPreferences,
   saveChartPreferences,
@@ -173,6 +173,11 @@ test("exercise selection locks completed controls and reorders existing blocks b
   }];
   const ctx = { store: { state }, templates, exercises: ex };
   const markup = session(ctx, "order");
+  assert.match(markup, /class="block-log-link" href="#hub\/order\//);
+  assert.match(markup, /id="session-add-exercise"/);
+  assert.doesNotMatch(markup, /id="edit-session"/);
+  assert.match(markup, /icons\/buttonReplace\.svg/);
+  assert.match(markup, /icons\/buttonSkip\.svg/);
   assert.match(markup, /data-alternate="exercise-0"[^>]* disabled>/);
   assert.match(markup, /data-skip="exercise-0"[^>]* disabled>/);
   assert.doesNotMatch(markup, /data-skip="exercise-1"[^>]* disabled>/);
@@ -184,6 +189,16 @@ test("exercise selection locks completed controls and reorders existing blocks b
     ["exercise-1", "exercise-0", "exercise-2"]);
   assert.equal(template.items[0].id, "exercise-0");
   assert.equal(state.sets[0].setID, "saved");
+  appendSessionExercise(state, "order", ex[3].name, templates, ex);
+  assert.deepEqual(state.sessions[0].templateSnapshot.items.at(-1).exercises, [ex[3].name]);
+  assert.throws(() => appendSessionExercise(state, "order", ex[3].name, templates, ex), /already/);
+  replaceBlock(state, state.sessions[0], items[1], ex[4].name);
+  skipBlock(state, state.sessions[0], items[2], "", "Fatigue");
+  const changed = session(ctx, "order");
+  assert.match(changed, /class="card block swapped"/);
+  assert.match(changed, /data-reset="exercise-1"[^>]*>[^<]*<img src=".\/icons\/buttonUndoReplace\.svg"/);
+  assert.match(changed, /class="card block skipped"/);
+  assert.match(changed, /data-unskip="exercise-2"[^>]*>[^<]*<img src=".\/icons\/buttonUndoSkip\.svg"/);
   validateState(state, ex, templates);
 });
 test("first recommendation action sits inside the AI table exactly once", () => {

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="9mm"
+   height="6mm"
+   viewBox="0 0 8.9999996 6.0000001"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
+   sodipodi:docname="buttonSkip.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     inkscape:zoom="24.068296"
+     inkscape:cx="22.976284"
+     inkscape:cy="12.755369"
+     inkscape:window-width="2560"
+     inkscape:window-height="1494"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <g
+       id="g12"
+       inkscape:label="skipButton"
+       transform="matrix(0.97562563,0,0,1.0071999,-77.780286,-86.37948)">
+      <rect
+         style="fill:#131e30;fill-opacity:1;stroke:#d6a457;stroke-width:0.39687402;stroke-opacity:1;stroke-dasharray:none"
+         id="rect8-3"
+         width="8.826292"
+         height="5.5695324"
+         x="79.922775"
+         y="85.95961"
+         rx="1.0583308"
+         ry="1.0583308" />
+      <path
+         id="path4-1-2-8"
+         style="fill:#d6a457;fill-opacity:1;stroke:none;stroke-width:0.396874"
+         inkscape:transform-center-x="-0.74191075"
+         d="m 82.74518,86.913038 v 1.831346 1.831346 l 1.58523,-1.25074 v 1.25074 l 2.32104,-1.831346 -2.32104,-1.831346 v 1.250741 z" />
+    </g>
+  </g>
+</svg>

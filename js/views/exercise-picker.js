@@ -2,12 +2,13 @@ import { esc, modal, notify } from "../ui.js";
 import { filterExercises } from "../exercise-catalog.js";
 import { icon } from "../icons.js";
 import { bindPersonalExerciseForm, offerExerciseReview, personalExerciseFields } from "./personal-exercise-form.js";
-export function pickExercise(ctx, { workout, blockID, optionIndex, onPick, savedName = "" }) {
+export function pickExercise(ctx, { workout, blockID, optionIndex, onPick, savedName = "", excludedNames = [] }) {
   const block = workout.items.find((b) => b.id === blockID);
   const replacing = optionIndex !== undefined;
   const excluded = workout.items.flatMap((b) =>
     b.exercises.filter((name, i) => b.id !== blockID || i !== optionIndex),
   );
+  excluded.push(...excludedNames);
   const title = replacing
     ? "Change exercise"
     : blockID
@@ -44,7 +45,7 @@ export function pickExercise(ctx, { workout, blockID, optionIndex, onPick, saved
   bindPersonalExerciseForm(ctx, form, dialog.querySelector("#picker-save"),
     dialog.querySelector("#picker-save-message"), (exercise) => {
       offerExerciseReview(ctx, exercise, () =>
-        pickExercise(ctx, { workout, blockID, optionIndex, onPick, savedName: exercise.name }),
+        pickExercise(ctx, { workout, blockID, optionIndex, onPick, excludedNames, savedName: exercise.name }),
       );
     });
   if (savedName) {
