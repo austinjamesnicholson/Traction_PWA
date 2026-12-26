@@ -1,3 +1,4 @@
+import { upgradeExerciseJournal } from "./exercise-migration.js";
 import { validateAIHistory } from "./recommendations.js";
 import { validateSetMetadata } from "./set-metadata.js";
 import { effortValue } from "./training-context.js";
@@ -48,6 +49,7 @@ export function validateState(state, exercises, templates) {
     Array.isArray(state.drafts)
   )
     throw new Error("This is not a supported Traction backup.");
+  Object.assign(state, upgradeExerciseJournal(state, exercises));
   validatePersonalExercises(state.customExercises || []);
   validateProfileExtras(state);
   exercises = allExercises(state, exercises);
@@ -185,13 +187,20 @@ export function validateState(state, exercises, templates) {
   validateJournalText(state);
   return state;
 }
+export function backupLegacyCatalog(storage, key, raw, before, after) {
+  if (!raw || before?.exerciseCatalogVersion === after?.exerciseCatalogVersion) return;
+  const backupKey = key + ":before-exercise-catalog-v2";
+  if (storage.getItem(backupKey) === null) storage.setItem(backupKey, raw);
+}
 export function createStore(storage, exercises, templates) {
   let state;
   const raw = storage.getItem(STORAGE_KEY);
   try {
-    state = raw
-      ? validateState(JSON.parse(raw), exercises, templates)
-      : freshState();
+    if (raw) {
+      const before = JSON.parse(raw);
+      state = validateState(structuredClone(before), exercises, templates);
+      backupLegacyCatalog(storage, STORAGE_KEY, raw, before, state);
+    } else state = freshState();
   } catch {
     throw new Error(
       "Saved data could not be opened. Export the stored data before replacing it; it has not been overwritten.",

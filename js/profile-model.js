@@ -158,7 +158,7 @@ export function validateProfileExtras(state) {
         t.equipment,
       ) ||
       !Array.isArray(t.availableEquipment) ||
-      t.availableEquipment.length > 9 ||
+      t.availableEquipment.length > 10 ||
       t.availableEquipment.some(
         (e) => typeof e !== "string" || e.length > 80,
       ) ||

@@ -17,7 +17,7 @@ const exercises = JSON.parse(
   );
 test("timing, effort version, context and measured rest round trip through drafts, saves and edits", () => {
   const s = freshState(),
-    e = exercises.find((e) => e.id === "barbell_bench_press");
+    e = exercises.find((e) => e.id === "a77b57a8-ea00-4202-9b69-f759efda085e");
   s.sessions.push({
     sessionID: "sample-timing",
     templateName: "Reference",
@@ -91,7 +91,7 @@ test("AI receives versioned raw effort but no experimental metrics, private setu
   ];
   const p = recommendationPayload(
     s,
-    exercises.find((e) => e.id === "barbell_bench_press"),
+    exercises.find((e) => e.id === "a77b57a8-ea00-4202-9b69-f759efda085e"),
     s.sessions[0],
     exercises,
   );

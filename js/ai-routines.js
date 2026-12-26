@@ -4,7 +4,7 @@ import { guidancePreferences } from "./training-context.js";
 import { exercisePreference } from "./exercise-settings.js";
 import { createRoutine, addExercise, validateRoutines } from "./routines.js";
 import { assertText } from "./text-limits.js";
-import { equipmentFor, EQUIPMENT } from "./personal-exercises.js";
+import { equipmentFor, equipmentChoices, EQUIPMENT } from "./personal-exercises.js";
 export const GOALS = [
   "Build muscle",
   "Lose weight",
@@ -55,7 +55,9 @@ export function routinePayload(preferences, exercises, state = {}) {
       preference: sharing.exercisePreferences ? exercisePreference(state, e.name) : "neutral",
       type: e.type,
       majorMuscle: e.majorMuscle,
-      equipment: equipmentFor(e),
+      equipment: mode === "Home gym"
+        ? equipmentChoices(e).find(choice => available.includes(choice)) || equipmentFor(e)
+        : equipmentFor(e),
     })),
   };
 }

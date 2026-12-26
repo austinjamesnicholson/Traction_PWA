@@ -34,7 +34,7 @@ export function workoutCardData(state, session, catalog) {
     const exercise = byID.get(set.exerciseID) || byName.get(set.exerciseName);
     const targets = new Map();
     for (const [field, score] of [["majorMuscle", 1], ["minorMuscle", 0.5]]) {
-      for (const name of (exercise?.[field] || "").split(",")) {
+      for (const name of (exercise?.[field] || "").split(/[,;]/)) {
         const muscle = name.trim().toLowerCase();
         if (muscle && muscle !== "unknown" && !targets.has(muscle)) targets.set(muscle, score);
       }

@@ -66,7 +66,7 @@ const exercises = JSON.parse(
 const templates = JSON.parse(
   await readFile(resolve(root, "data/templates.json"), "utf8"),
 );
-if (exercises.length !== 66 || templates.length !== 10)
+if (exercises.length !== 182 || templates.length !== 10)
   throw new Error("Source library parity failed");
 for (const template of templates)
   for (const item of template.items)
@@ -74,5 +74,5 @@ for (const template of templates)
       if (!exercises.some((e) => e.name === name))
         throw new Error("Unknown template exercise: " + name);
 console.log(
-  `Checks passed: syntax, module imports, ${assets.length} offline assets, install icons, 66 exercises, 10 templates.`,
+  `Checks passed: syntax, module imports, ${assets.length} offline assets, install icons, 182 exercises, 10 templates.`,
 );

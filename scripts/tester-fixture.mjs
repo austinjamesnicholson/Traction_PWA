@@ -83,6 +83,7 @@ export function refreshTesterFixture(
       "Dumbbells",
       "Barbell",
       "Stack & pin machine",
+      "Smith machine",
       "Cable machine",
     ],
     anythingElse:
@@ -152,7 +153,7 @@ export function refreshTesterFixture(
       workingSets: 3,
       warmupSets: 1,
     });
-  const names = ["Dumbbell Bench Press", "Machine Chest Flye", "Plank"].filter(
+  const names = ["Dumbbell Bench Press", "Pec Deck Fly", "Plank"].filter(
     (n) => exercises.some((e) => e.name === n),
   );
   let routine = state.customRoutines.find(
@@ -263,7 +264,7 @@ export function refreshTesterFixture(
     });
   });
   const alternate =
-    exercises.find((e) => e.name === "Russian Twists") ||
+    exercises.find((e) => e.name === "Russian Twist") ||
     exercises.find((e) => e.name !== personal.name && e.type === "Core");
   const swappedBlock = skipBlocks.at(-1);
   if (
@@ -356,7 +357,7 @@ export function refreshTesterFixture(
     scheduledDemo &&
     !scheduledDemo.workouts.some((w) => w.id === "custom-tester-rotation")
   ) {
-    const e = builtin.find((e) => e.id === "barbell_bench_press");
+    const e = builtin.find((e) => e.name === "Barbell Bench Press");
     scheduledDemo.workouts.push({
       id: "custom-tester-rotation",
       name: "Rotation example",

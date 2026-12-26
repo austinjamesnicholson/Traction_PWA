@@ -48,7 +48,7 @@ export function referenceSets() {
     weights.map((weight, i) => ({
       setID: `tester-analytics-${date}-${i + 1}`,
       sessionID: `tester-analytics-${date}`,
-      exerciseID: "barbell_bench_press",
+      exerciseID: "a77b57a8-ea00-4202-9b69-f759efda085e",
       exerciseName: "Barbell Bench Press",
       timestamp: `${date}T18:${String(5 + i * 3).padStart(2, "0")}:00.000Z`,
       entryOrder: i,

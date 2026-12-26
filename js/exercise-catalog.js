@@ -1,12 +1,13 @@
+import { equipmentChoices } from "./personal-exercises.js";
 export function exerciseCategory(exercise) {
   const muscle = exercise.majorMuscle.toLowerCase();
   let part = "Other";
   if (/pec|chest/.test(muscle)) part = "Chest";
-  else if (/delt|shoulder/.test(muscle)) part = "Shoulders";
+  else if (/delt|shoulder|rotator cuff/.test(muscle)) part = "Shoulders";
   else if (/bicep|tricep|forearm/.test(muscle)) part = "Arms";
   else if (/lat|rhomboid|trap|back/.test(muscle)) part = "Back";
   else if (
-    /quad|hamstring|glute|calf|calves|adductor/.test(muscle) ||
+    /quad|hamstring|glute|calf|calves|adductor|abductor|hip flexor/.test(muscle) ||
     exercise.type === "Legs"
   )
     part = "Legs";
@@ -27,7 +28,7 @@ export function exerciseCategory(exercise) {
 }
 export function filterExercises(
   exercises,
-  { query = "", part = "", region = "", function: type = "" } = {},
+  { query = "", part = "", region = "", function: type = "", equipment = "" } = {},
   excluded = [],
 ) {
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -39,6 +40,7 @@ export function filterExercises(
           e.majorMuscle,
           e.minorMuscle,
           e.type,
+          ...equipmentChoices(e),
           category.part,
           category.region,
         ]
@@ -49,6 +51,7 @@ export function filterExercises(
         (!part || category.part === part) &&
         (!region || category.region === region) &&
         (!type || e.type === type) &&
+        (!equipment || equipmentChoices(e).includes(equipment)) &&
         words.every((word) => haystack.includes(word))
       );
     })

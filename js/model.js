@@ -1,3 +1,4 @@
+import { migrateLegacySet } from "./exercise-migration.js";
 export const uid = () => crypto.randomUUID();
 export const now = () => new Date().toISOString();
 export const ordered = (sets) =>
@@ -47,9 +48,9 @@ export function recentVolume(state, exercises, at = new Date()) {
   const add = (name, field, value) => {
     name = name.trim();
     if (!name || name.toLowerCase() === "unknown") return;
-    if (name.includes(",")) {
+    if (/[,;]/.test(name)) {
       name
-        .split(",")
+        .split(/[,;]/)
         .map((x) => x.trim())
         .filter(Boolean)
         .forEach((n) => add(n, field, value));
@@ -163,8 +164,11 @@ export function importLegacy(current, input, exercises) {
     throw new Error("Choose a Traction setEntryLibrary JSON file.");
   const next = structuredClone(current);
   let count = 0;
+  let excludedLegacy = 0;
   const seen = new Set(next.sets.map((s) => s.setID));
-  for (const row of input.setEntries) {
+  for (const original of input.setEntries) {
+    const row = migrateLegacySet(original, exercises);
+    if (!row) { excludedLegacy++; continue; }
     if (
       !row.setID ||
       !row.sessionID ||
@@ -201,7 +205,7 @@ export function importLegacy(current, input, exercises) {
     if (new Date(row.timestamp) > new Date(session.endedAt))
       session.endedAt = row.timestamp;
   }
-  return { state: next, count };
+  return { state: next, count, excludedLegacy };
 }
 
 export const completedWorkout = (session) =>

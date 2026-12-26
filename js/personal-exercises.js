@@ -3,6 +3,7 @@ export const EQUIPMENT = [
   "Dumbbells",
   "Barbell",
   "Stack & pin machine",
+  "Smith machine",
   "Plate-loaded machine",
   "Cable machine",
   "Resistance bands",
@@ -14,6 +15,7 @@ export function equipmentFor(e) {
   const n = e.name.toLowerCase();
   if (/dumbbell|goblet|weighted sit up/.test(n)) return "Dumbbells";
   if (/45deg/.test(n)) return "Other";
+  if (/smith/.test(n)) return "Smith machine";
   if (/barbell|hip thrust/.test(n)) return "Barbell";
   if (/kettlebell/.test(n)) return "Kettlebells";
   if (/archer row|cable|pressdown|pushdown|face pull/.test(n))
@@ -24,6 +26,14 @@ export function equipmentFor(e) {
     return "Stack & pin machine";
   if (/band/.test(n)) return "Resistance bands";
   return "Bodyweight";
+}
+export function equipmentChoices(exercise) {
+  const alternate = {
+    "Goblet Squat": ["Kettlebells"],
+    "Weighted Sit-Up": ["Dumbbells", "Kettlebells"],
+    "Lat Pulldown": ["Cable machine"],
+  };
+  return [...new Set([equipmentFor(exercise), ...(alternate[exercise.name] || [])])];
 }
 export const exerciseID = (name) =>
   "exercise-" + name.trim().toLocaleLowerCase("en-US");

@@ -26,7 +26,7 @@ const exercises = JSON.parse(
 const templates = JSON.parse(
   readFileSync(new URL("../data/templates.json", import.meta.url)),
 );
-const exercise = exercises.find((e) => e.name === "Dumbbell Incline Press");
+const exercise = exercises.find((e) => e.name === "Dumbbell Incline Bench Press");
 const session = (id, day) => ({
   sessionID: id,
   templateName: "Austin Push",
@@ -95,14 +95,14 @@ test("volume counts primary once and secondary half per set within rolling seven
     3,
   );
   assert.equal(
-    volume.find((v) => v.muscle === exercise.minorMuscle).secondary,
+    volume.find((v) => v.muscle === exercise.minorMuscle.split(';')[0].trim()).secondary,
     1.5,
   );
 });
 test("substitution and skip apply only to their session and replace each other", () => {
   const s = fixture(),
     block = templates[0].items[1];
-  replaceBlock(s, s.sessions[2], block, "Dips");
+  replaceBlock(s, s.sessions[2], block, "Dips (Chest-Focused)");
   assert.equal(blockStatus(s, "current", block), "Alternate selected");
   assert.equal(blockStatus(s, "old", block), "Ready");
   skipBlock(s, s.sessions[2], block, "Busy machine");
@@ -243,8 +243,8 @@ test("AI response validation rejects unsafe malformed values", () => {
   r.sets[0].repsMax = 1;
   assert(!validRecommendation(r));
 });
-test("all ten source templates reference the 66-exercise library", () => {
-  assert.equal(exercises.length, 66);
+test("all ten source templates reference the 182-exercise library", () => {
+  assert.equal(exercises.length, 182);
   assert.equal(templates.length, 10);
   for (const t of templates)
     for (const b of t.items)

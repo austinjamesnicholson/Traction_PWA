@@ -10,35 +10,45 @@
         "title": "Start Here",
         "subtitle": "Open your main press first.",
         "kind": "singleExercise",
-        "exercises": ["Dumbbell Incline Press"]
+        "exercises": [
+          "Dumbbell Incline Bench Press"
+        ]
       },
       {
         "id": "austin_push_cable_chest_flye",
         "title": "Chest Options",
         "subtitle": "Choose the variation you want today.",
         "kind": "singleExercise",
-        "exercises": ["Cable Chest Flyes"]
+        "exercises": [
+          "Cable Chest Fly"
+        ]
       },
       {
         "id": "austin_push_dips",
         "title": "Chest Options",
         "subtitle": "Choose the variation you want today.",
         "kind": "singleExercise",
-        "exercises": ["Dips"]
+        "exercises": [
+          "Dips (Chest-Focused)"
+        ]
       },
       {
         "id": "austin_push_lateral_raise",
         "title": "Lateral Raise",
         "subtitle": "Single exercise block.",
         "kind": "singleExercise",
-        "exercises": ["Dumbbell Lateral Raises"]
+        "exercises": [
+          "Dumbbell Lateral Raise"
+        ]
       },
       {
         "id": "austin_push_tricep_pressdown",
         "title": "Triceps Finish",
         "subtitle": "Single exercise block.",
         "kind": "singleExercise",
-        "exercises": ["Tricep Pressdown"]
+        "exercises": [
+          "Cable Triceps Pressdown"
+        ]
       }
     ]
   },
@@ -53,42 +63,55 @@
         "title": "Main Back Work",
         "subtitle": "Pick the pulling movement you want first.",
         "kind": "singleExercise",
-        "exercises": ["Lat Pulldown, Neutral Grip"]
+        "exercises": [
+          "Neutral-Grip Lat Pulldown"
+        ]
       },
       {
         "id": "austin_pull_chest_support_row_pl",
         "title": "Main Back Work",
         "subtitle": "Pick the pulling movement you want first.",
         "kind": "singleExercise",
-        "exercises": ["Chest-Supported Row, Plate Loaded Machine"]
+        "exercises": [
+          "Chest-Supported Row (Plate-Loaded)"
+        ]
       },
       {
         "id": "austin_pull_archer_row",
         "title": "Main Back Work",
         "subtitle": "Pick the pulling movement you want first.",
         "kind": "singleExercise",
-        "exercises": ["Archer Rows"]
+        "exercises": [
+          "Cable Archer Row"
+        ]
       },
       {
         "id": "austin_pull_straight_arm",
         "title": "Lat Isolation",
         "subtitle": "Single exercise block.",
         "kind": "singleExercise",
-        "exercises": ["Straight-Arm Pulldowns"]
+        "exercises": [
+          "Cable Straight-Arm Pulldown"
+        ]
       },
       {
         "id": "austin_pull_dumbbell_hammer_curl",
         "title": "Lat Isolation",
         "subtitle": "Single exercise block.",
         "kind": "singleExercise",
-        "exercises": ["Dumbbell Hammer Curls"]
+        "exercises": [
+          "Dumbbell Hammer Curl"
+        ]
       },
       {
         "id": "austin_pull_arm_options",
         "title": "Grip and Arms",
         "subtitle": "Choose the arm work that fits today.",
         "kind": "exerciseOptions",
-        "exercises": ["Wrist Curls, Dumbbell", "Wrist Curls, Kettlebell"]
+        "exercises": [
+          "Dumbbell Wrist Curl",
+          "Kettlebell Wrist Curl"
+        ]
       }
     ]
   },
@@ -103,35 +126,45 @@
         "title": "Posterior Chain",
         "subtitle": "Start with your main hinge.",
         "kind": "singleExercise",
-        "exercises": ["Barbell Deadlift"]
+        "exercises": [
+          "Barbell Deadlift"
+        ]
       },
       {
         "id": "austin_legs_leg_press",
         "title": "Quad Work",
         "subtitle": "Choose one or work through both over time.",
         "kind": "singleExercise",
-        "exercises": ["Leg Press"]
+        "exercises": [
+          "Leg Press (Plate-Loaded)"
+        ]
       },
       {
         "id": "austin_legs_leg_extension",
         "title": "Quad Work",
         "subtitle": "Choose one or work through both over time.",
         "kind": "singleExercise",
-        "exercises": ["Leg Extension"]
+        "exercises": [
+          "Leg Extension"
+        ]
       },
       {
         "id": "austin_legs_hamstrings",
         "title": "Hamstrings",
         "subtitle": "Single exercise block.",
         "kind": "singleExercise",
-        "exercises": ["Seated Leg Curl"]
+        "exercises": [
+          "Seated Leg Curl"
+        ]
       },
       {
         "id": "austin_legs_calf_raise",
         "title": "Calves",
         "subtitle": "Single exercise block.",
         "kind": "singleExercise",
-        "exercises": ["Machine Standing Calf Raise"]
+        "exercises": [
+          "Standing Machine Calf Raise"
+        ]
       }
     ]
   },
@@ -146,42 +179,61 @@
         "title": "Chest Option 1",
         "subtitle": "Choose one of these chest movements.",
         "kind": "exerciseOptions",
-        "exercises": ["Machine Chest Flye", "Dumbbell Bench Press"]
+        "exercises": [
+          "Pec Deck Fly",
+          "Dumbbell Bench Press"
+        ]
       },
       {
         "id": "lizzie_push_chest_option_2",
         "title": "Chest Option 2",
         "subtitle": "Choose another chest variation.",
         "kind": "exerciseOptions",
-        "exercises": ["Push Ups", "Dumbbell Incline Press"]
+        "exercises": [
+          "Push-Up",
+          "Dumbbell Incline Bench Press"
+        ]
       },
       {
         "id": "lizzie_push_shoulders_option_1",
         "title": "Shoulders Option 1",
         "subtitle": "Pick your shoulder work for today.",
         "kind": "exerciseOptions",
-        "exercises": ["Dumbbell Shoulder Press", "Dumbbell Lateral Raises"]
+        "exercises": [
+          "Dumbbell Shoulder Press",
+          "Dumbbell Lateral Raise"
+        ]
       },
       {
         "id": "lizzie_push_shoulders_option_2",
         "title": "Shoulders Option 2",
         "subtitle": "Alternate shoulder pairing.",
         "kind": "exerciseOptions",
-        "exercises": ["Cable Lateral Raise", "Barbell Overhead Press"]
+        "exercises": [
+          "Cable Lateral Raise",
+          "Barbell Overhead Press"
+        ]
       },
       {
         "id": "lizzie_push_triceps",
         "title": "Triceps",
         "subtitle": "Choose a triceps finisher.",
         "kind": "exerciseOptions",
-        "exercises": ["Overhead Tricep Extension", "Tricep Pushdown"]
+        "exercises": [
+          "Cable Overhead Triceps Extension",
+          "Cable Triceps Pressdown"
+        ]
       },
       {
         "id": "lizzie_push_core_circuit",
         "title": "Core Circuit",
         "subtitle": "Circuit support is planned for 0.1.6.",
         "kind": "circuit",
-        "exercises": ["Bicycle Kicks", "Russian Twists", "Plank"]
+        "exercises": [
+          "Bicycle Crunch",
+          "Russian Twist",
+          "Plank"
+        ]
       }
     ]
   },
@@ -197,9 +249,9 @@
         "subtitle": "Choose one of these pulling movements.",
         "kind": "exerciseOptions",
         "exercises": [
-          "Lat Pulldown, Cable",
+          "Lat Pulldown",
           "Seated Cable Row",
-          "Reverse Cable Flye"
+          "Cable Reverse Fly"
         ]
       },
       {
@@ -210,7 +262,7 @@
         "exercises": [
           "Assisted Pull-Up",
           "Single-Arm Dumbbell Row",
-          "Face Pull"
+          "Cable Face Pull"
         ]
       },
       {
@@ -218,28 +270,39 @@
         "title": "Biceps Curl",
         "subtitle": "Single exercise block.",
         "kind": "singleExercise",
-        "exercises": ["Dumbbell Bicep Curl"]
+        "exercises": [
+          "Dumbbell Biceps Curl"
+        ]
       },
       {
         "id": "lizzie_pull_hammer_curl",
         "title": "Hammer Curl",
         "subtitle": "Single exercise block.",
         "kind": "singleExercise",
-        "exercises": ["Hammer Curls, Dumbbell"]
+        "exercises": [
+          "Dumbbell Hammer Curl"
+        ]
       },
       {
         "id": "lizzie_pull_bicep_options",
         "title": "Additional Biceps",
         "subtitle": "Choose an extra curl variation.",
         "kind": "exerciseOptions",
-        "exercises": ["Cable Curl", "Incline Dumbbell Curl"]
+        "exercises": [
+          "Cable Biceps Curl",
+          "Incline Dumbbell Curl"
+        ]
       },
       {
         "id": "lizzie_pull_core_circuit",
         "title": "Core Circuit",
         "subtitle": "Circuit support is planned for 0.1.6.",
         "kind": "circuit",
-        "exercises": ["Bicycle Kicks", "Russian Twists", "Plank"]
+        "exercises": [
+          "Bicycle Crunch",
+          "Russian Twist",
+          "Plank"
+        ]
       }
     ]
   },
@@ -254,28 +317,38 @@
         "title": "Goblet Squat",
         "subtitle": "Single exercise block.",
         "kind": "singleExercise",
-        "exercises": ["Goblet Squat"]
+        "exercises": [
+          "Goblet Squat"
+        ]
       },
       {
         "id": "lizzie_legs_leg_press",
-        "title": "Leg Press",
+        "title": "Leg Press (Plate-Loaded)",
         "subtitle": "Single exercise block.",
         "kind": "singleExercise",
-        "exercises": ["Leg Press"]
+        "exercises": [
+          "Leg Press (Plate-Loaded)"
+        ]
       },
       {
         "id": "lizzie_legs_glute_options_1",
         "title": "Glute Option 1",
         "subtitle": "Choose one glute-focused movement.",
         "kind": "exerciseOptions",
-        "exercises": ["Hip Thrust", "Walking Lunge"]
+        "exercises": [
+          "Barbell Hip Thrust",
+          "Walking Lunge (Bodyweight)"
+        ]
       },
       {
         "id": "lizzie_legs_glute_options_2",
         "title": "Glute Option 2",
         "subtitle": "Alternate lower-body pairing.",
         "kind": "exerciseOptions",
-        "exercises": ["Bulgarian Split Squat", "Dumbbell Romanian Deadlift"]
+        "exercises": [
+          "Bulgarian Split Squat (Bodyweight)",
+          "Dumbbell Romanian Deadlift"
+        ]
       },
       {
         "id": "lizzie_legs_hamstring_options",
@@ -283,8 +356,8 @@
         "subtitle": "Choose your machine hamstring work.",
         "kind": "exerciseOptions",
         "exercises": [
-          "Seated Machine Hamstring Curl",
-          "Lying Machine Hamstring Curl"
+          "Seated Leg Curl",
+          "Lying Leg Curl"
         ]
       },
       {
@@ -292,21 +365,31 @@
         "title": "Glute-Ham Raise",
         "subtitle": "Single exercise block.",
         "kind": "singleExercise",
-        "exercises": ["45deg Glute-Ham Raise"]
+        "exercises": [
+          "45-Degree Back Extension"
+        ]
       },
       {
         "id": "lizzie_legs_free_options",
         "title": "Free Choice Lower Body",
         "subtitle": "Choose an extra lower-body movement.",
         "kind": "exerciseOptions",
-        "exercises": ["Cable Kickback", "Dumbbell Step-Up", "Leg Extension"]
+        "exercises": [
+          "Cable Glute Kickback",
+          "Dumbbell Step-Up",
+          "Leg Extension"
+        ]
       },
       {
         "id": "lizzie_legs_core_circuit",
         "title": "Core Circuit",
         "subtitle": "Circuit support is planned for 0.1.6.",
         "kind": "circuit",
-        "exercises": ["Weighted Sit Up", "Heel Tap", "Plank"]
+        "exercises": [
+          "Weighted Sit-Up",
+          "Heel Tap",
+          "Plank"
+        ]
       }
     ]
   },

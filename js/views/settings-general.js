@@ -42,7 +42,7 @@ export function bindGeneralSettings(ctx) {
         const result = importLegacy(ctx.store.state, input, ctx.exercises);
         modal(
           "Import workout history?",
-          `<p>Add ${result.count} sets from ${esc(file.name)}? Existing sets will stay in place.</p>`,
+          `<p>Add ${result.count} sets from ${esc(file.name)}? Existing sets will stay in place.</p>${result.excludedLegacy ? `<p>${result.excludedLegacy} legacy Leg Curls sets are excluded because that exercise was retired.</p>` : ""}`,
           () => {
             if (!sameOwner()) return;
             const latest = importLegacy(ctx.store.state, input, ctx.exercises);

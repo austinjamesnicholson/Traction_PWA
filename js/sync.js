@@ -1,5 +1,6 @@
 import {
   createStore,
+  backupLegacyCatalog,
   freshState,
   validateState,
   STORAGE_KEY,
@@ -190,8 +191,10 @@ export function createJournalSync({
               serverRevision: 0,
               dirty: false,
             };
+        const previousCatalog = { exerciseCatalogVersion: loaded.data.exerciseCatalogVersion };
         validate(loaded.data);
         validate(loaded.base);
+        backupLegacyCatalog(storage, nextKey, raw, previousCatalog, loaded.data);
         if (
           !Number.isSafeInteger(loaded.serverRevision) ||
           loaded.serverRevision < 0

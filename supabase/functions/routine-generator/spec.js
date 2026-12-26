@@ -13,6 +13,7 @@ export const EQUIPMENT = [
   "Dumbbells",
   "Barbell",
   "Stack & pin machine",
+  "Smith machine",
   "Plate-loaded machine",
   "Cable machine",
   "Resistance bands",
@@ -65,7 +66,7 @@ export function validPayload(p) {
     p.goals.every((g) => GOALS.includes(g)) &&
     ["Commercial gym", "Home gym", "Bodyweight only"].includes(p.equipment) &&
     Array.isArray(p.availableEquipment) &&
-    p.availableEquipment.length <= 9 &&
+    p.availableEquipment.length <= EQUIPMENT.length &&
     p.availableEquipment.every((e) => EQUIPMENT.includes(e)) &&
     str(p.anythingElse, 2000) &&
     (p.history == null ||
@@ -96,7 +97,7 @@ export function validPayload(p) {
         ))) &&
     Array.isArray(p.catalog) &&
     p.catalog.length > 0 &&
-    p.catalog.length <= 600 &&
+    p.catalog.length <= 700 &&
     p.catalog.every(
       (e) =>
         e &&

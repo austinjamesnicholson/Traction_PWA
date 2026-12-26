@@ -13,6 +13,11 @@ const exercises = JSON.parse(
 test("tester fixture covers every persisted collection, types, effort levels, skips and linked guidance without cloud drafts", () => {
   const s = refreshTesterFixture(freshState(), exercises, templates);
   validateState(s, exercises, templates);
+  assert.equal(s.exerciseCatalogVersion, 2);
+  assert.equal(exercises.length, 182);
+  assert.ok(exercises.every(exercise =>
+    s.exerciseSettings.some(setting => setting.exerciseName === exercise.name)));
+  assert.ok(exercises.some(exercise => exercise.equipment === "Smith machine"));
   for (const key of Object.keys(freshState()))
     if (Array.isArray(s[key]))
       assert.ok(
