@@ -2,6 +2,7 @@ import { DEFAULTS } from "./analytics/config.js";
 import { epley, estimatedRIR } from "./analytics/estimated-strength.js";
 import { fromPounds, setPounds, weightUnit } from "./display-settings.js";
 import { validSet } from "./model.js";
+import { muscleTargets } from "./analytics/muscle-involvement.js";
 
 const DAY = 86_400_000;
 const start = (session) => Date.parse(session.startedAt);
@@ -32,16 +33,10 @@ export function workoutCardData(state, session, catalog) {
   let unmapped = 0;
   for (const set of sets) {
     const exercise = byID.get(set.exerciseID) || byName.get(set.exerciseName);
-    const targets = new Map();
-    for (const [field, score] of [["majorMuscle", 1], ["minorMuscle", 0.5]]) {
-      for (const name of (exercise?.[field] || "").split(/[,;]/)) {
-        const muscle = name.trim().toLowerCase();
-        if (muscle && muscle !== "unknown" && !targets.has(muscle)) targets.set(muscle, score);
-      }
-    }
-    if (!targets.size) unmapped++;
-    for (const [muscle, score] of targets)
-      muscleSets.set(muscle, (muscleSets.get(muscle) || 0) + score);
+    const targets = muscleTargets(exercise);
+    if (!targets.length) unmapped++;
+    for (const target of targets)
+      muscleSets.set(target.id, (muscleSets.get(target.id) || 0) + target.involvement);
   }
 
   // Resolve older rows by name so their history still connects to the catalog.

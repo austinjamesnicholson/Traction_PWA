@@ -1,4 +1,5 @@
 import { esc, number } from "../ui.js";
+import { muscleId } from "../analytics/muscle-involvement.js";
 
 // Each path describes one side of a schematic figure. Mirror it for the other side.
 const outline = "M60 8C48 8 45 18 47 30L49 39 52 45 51 51 34 59Q20 61 17 78L13 108 6 139 3 153Q3 162 11 167L16 165 15 158 18 153 19 142 29 119 34 97 39 116 37 138 33 166 34 188 39 205 37 226 41 252 37 264Q34 270 45 270L52 269 55 259 55 224 56 203 59 179 60 157";
@@ -38,11 +39,11 @@ const aliases = {
   calf: "calves",
 };
 
-function figure(regions, label, scores, maximum) {
+function figure(regions, label, scores, maximum, incomplete = new Set(), linear = false) {
   const shapes = Object.entries(regions).map(([muscle, path]) => {
     const score = scores.get(muscle) || 0;
-    const heat = score ? Math.round(35 + (65 * score) / maximum) : 0;
-    return `<path class="muscle-region" data-muscle="${muscle}" d="${path}" style="--heat:${heat}%"/>`;
+    const heat = score ? Math.round(linear ? (100 * score) / maximum : 35 + (65 * score) / maximum) : 0;
+    return `<path class="muscle-region${incomplete.has(muscle) ? " muscle-incomplete" : ""}" data-muscle="${muscle}" d="${path}" style="--heat:${heat}%"/>`;
   }).join("");
   return `<figure><svg viewBox="0 0 120 278" aria-hidden="true">
     <path class="muscle-base" d="${outline} L60 8Z"/>
@@ -51,24 +52,27 @@ function figure(regions, label, scores, maximum) {
   </svg><figcaption>${label}</figcaption></figure>`;
 }
 
-export function workoutMuscleMap(muscles, unmapped) {
-  if (!muscles.size)
+export function workoutMuscleMap(muscles, unmapped, options = {}) {
+  const incomplete = new Set([...(options.incomplete || [])].map(muscleId));
+  if (!muscles.size && !incomplete.size)
     return '<p class="muted">No muscle targets are available for the saved sets.</p>';
   const scores = new Map();
   const regions = { ...front, ...back };
   for (const [name, count] of muscles) {
-    const muscle = Object.hasOwn(aliases, name) ? aliases[name] : name;
+    const muscle = options.metric ? muscleId(name) : Object.hasOwn(aliases, name) ? aliases[name] : name;
     if (Object.hasOwn(regions, muscle))
       scores.set(muscle, (scores.get(muscle) || 0) + count);
   }
-  const maximum = Math.max(1, ...scores.values());
+  const maximum = Math.max(0, ...scores.values());
   const labels = [...muscles].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   return `<div class="workout-muscle-map">
-    ${figure(front, "Front", scores, maximum)}
-    ${figure(back, "Back", scores, maximum)}
+    ${figure(front, "Front", scores, maximum || 1, incomplete, !!options.metric)}
+    ${figure(back, "Back", scores, maximum || 1, incomplete, !!options.metric)}
   </div>
+  ${options.metric ? `<p class="muscle-key">0 <span aria-hidden="true"></span> ${number(maximum)} ${esc(options.unit || "")} &middot; ${esc(options.metric)}</p>
+  ${incomplete.size ? '<p class="fine-print">Dashed outlines indicate incomplete estimates.</p>' : ""}` : `
   <p class="muscle-key"><span aria-hidden="true"></span> Brighter means more sets</p>
   <ul class="muscle-totals" aria-label="Muscle targets and weighted sets">${labels.map(([name, count]) =>
     `<li>${esc(name)} <strong>${number(count)}</strong></li>`).join("")}</ul>
-  <p class="fine-print">Primary targets count as one set. Secondary targets count as half.${unmapped ? ` ${unmapped} saved ${unmapped === 1 ? "set has" : "sets have"} no muscle targets.` : ""}</p>`;
+  <p class="fine-print">Primary targets count as one set. Secondary targets count as half.${unmapped ? ` ${unmapped} saved ${unmapped === 1 ? "set has" : "sets have"} no muscle targets.` : ""}</p>`}`;
 }

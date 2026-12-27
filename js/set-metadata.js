@@ -92,6 +92,14 @@ export function metadataOf(row) {
     ]),
   );
 }
+export function analyticsSetTime(row) {
+  const completion = Date.parse(row.completedAt);
+  if (Number.isFinite(completion)) return { time: completion, source: "completion" };
+  const entry = Date.parse(row.timestamp);
+  return Number.isFinite(entry)
+    ? { time: entry, source: "entry" }
+    : { time: null, source: "missing" };
+}
 export function restBefore(previous, row, limits = REST_LIMITS) {
   const unavailable = (reason) => ({
     restSeconds: null,

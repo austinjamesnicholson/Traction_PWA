@@ -300,7 +300,7 @@ export function refreshTesterFixture(
       ).toISOString(),
     });
   }
-  addAnalyticsExamples(state, allExercises(state, builtin));
+  addAnalyticsExamples(state, allExercises(state, builtin), { clock });
   const demo = state.sessions.find(
     (s) => s.sessionID === "tester-demo-session-0",
   );

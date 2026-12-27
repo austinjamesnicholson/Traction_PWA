@@ -1,0 +1,85 @@
+.muscle-analytics-filters, .muscle-custom-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.muscle-analytics-filters > label, .muscle-custom-dates > label {
+  flex: 1 1 170px;
+  min-width: 0;
+  margin: 0;
+}
+.muscle-custom-dates { flex: 1 1 100%; }
+.muscle-custom-dates[hidden] { display: none; }
+.muscle-analytics-filters input, .muscle-analytics-filters select {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.muscle-analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.muscle-analytics-grid > .card { margin: 0; min-width: 0; }
+.muscle-overview-list { display: grid; gap: 16px; }
+.muscle-overview-row .row { flex-wrap: wrap; gap: 4px 12px; }
+.muscle-overview-row small { font-weight: 400; color: var(--muted); }
+.muscle-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: .8rem;
+  color: var(--muted);
+}
+.muscle-incomplete-text { color: var(--text); font-weight: 600; }
+.volume-bar .muscle-hse-unknown,
+.muscle-hse-legend span:nth-child(3) i {
+  background: repeating-linear-gradient(135deg, var(--muted) 0 1px, var(--line) 1px 4px);
+}
+.muscle-hse-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 0; }
+.muscle-hse-legend span { display: flex; align-items: center; gap: 5px; }
+.muscle-hse-legend i { width: 14px; height: 7px; border-radius: 2px; background: var(--cyan); }
+.muscle-hse-legend span:nth-child(2) i { background: var(--blue); }
+.muscle-region.muscle-incomplete {
+  stroke: var(--text);
+  stroke-dasharray: 2 2;
+}
+.muscle-anatomy-card .workout-muscle-map {
+  max-width: 340px;
+  margin-top: 20px;
+}
+.muscle-anatomy-card .muscle-key { text-align: center; font-size: .85rem; }
+.muscle-detail-card { grid-column: 1 / -1; }
+.muscle-detail-card .section-head { flex-wrap: wrap; }
+.muscle-detail-card .section-head label { min-width: 0; }
+.muscle-detail-grid, .muscle-effort-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.muscle-detail-grid div, .muscle-effort-grid div {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.muscle-detail-grid dt, .muscle-effort-grid dt { font-size: .8rem; color: var(--muted); }
+.muscle-detail-grid dd, .muscle-effort-grid dd { margin: 4px 0 0; font-weight: 600; }
+.muscle-history-chart svg {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+}
+.muscle-history-chart svg text { font-size: 9px; fill: var(--muted); }
+.muscle-history-chart .recap-chart-axis { stroke: var(--line); fill: none; }
+.muscle-history-line { fill: none; stroke: var(--cyan); stroke-width: 2; stroke-linejoin: round; }
+.muscle-history-point { fill: var(--cyan); }
+@media (max-width: 720px) {
+  .muscle-analytics-grid { grid-template-columns: minmax(0, 1fr); }
+  .muscle-detail-card { grid-column: auto; }
+}

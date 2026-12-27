@@ -1,6 +1,12 @@
 // Increment the version after changing app-shell files.
-const CACHE = "traction-shell-v40";
+const CACHE = "traction-shell-v41";
 const ASSETS = [
+  "./js/HSE-calculation.js",
+  "./js/analytics/muscle-config.js",
+  "./js/analytics/muscle-involvement.js",
+  "./js/analytics/muscle-analytics.js",
+  "./js/views/muscle-analytics.js",
+  "./css/muscle-analytics.css",
   "./js/exercise-migration.js",
   "./js/exercise-migration-map.js",
   "./icons/buttonReplace.svg",

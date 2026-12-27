@@ -13,6 +13,7 @@ import { routinePage, bindRoutinePage } from "./views/routine-builder.js";
 import { empty, notify, download } from "./ui.js";
 import { setupPWA, activateUpdate } from "./pwa.js";
 import { dashboard, bindDashboard } from "./views/dashboard.js";
+import { muscleAnalyticsPage, bindMuscleAnalytics, refreshMuscleAnalytics } from "./views/muscle-analytics.js";
 import {
   workouts,
   bindWorkouts,
@@ -61,6 +62,7 @@ try {
   };
   const routes = {
     dashboard: [dashboard, bindDashboard],
+    muscles: [muscleAnalyticsPage, bindMuscleAnalytics],
     workouts: [workouts, bindWorkouts],
     session: [session, bindSession],
     hub: [hub, bindHub],
@@ -91,6 +93,7 @@ try {
         clearRecommendations();
         ctx.routineEditor = null;
         ctx.aiRoutineResult = null;
+        ctx.muscleAnalyticsView = null;
         owner = next;
         clearDirty();
         location.hash = "#profile";
@@ -189,7 +192,7 @@ try {
         ? "workouts"
         : ["database", "exercises"].includes(page)
           ? "history"
-          : page;
+          : page === "muscles" ? "dashboard" : page;
       document.querySelectorAll("[data-page]").forEach((a) => {
         if (a.dataset.page === current) a.setAttribute("aria-current", "page");
         else a.removeAttribute("aria-current");
@@ -197,7 +200,7 @@ try {
       document.title =
         (page === "dashboard"
           ? "Overview"
-          : page[0].toUpperCase() + page.slice(1)) + " · Traction";
+          : page === "muscles" ? "Muscle analytics" : page[0].toUpperCase() + page.slice(1)) + " · Traction";
     } catch (error) {
       main.innerHTML = empty("This page could not open", error.message);
     }
@@ -229,8 +232,12 @@ try {
   });
   window.addEventListener("traction-account-change", () => {
     clearDirty();
+    ctx.muscleAnalyticsView = null;
     location.hash = "#profile";
     render();
+  });
+  document.addEventListener?.("visibilitychange", () => {
+    if (!document.hidden && ctx.routeKey === "muscles") refreshMuscleAnalytics(ctx);
   });
   await cloud.start();
   const age = ageOn(ctx.store.state.profile.dateOfBirth);
@@ -251,6 +258,7 @@ try {
         });
     }
     if (ctx.routeKey === "dashboard" && !document.hidden) render();
+    if (ctx.routeKey === "muscles" && !document.hidden) refreshMuscleAnalytics(ctx);
   }, 60000);
 } catch (error) {
   main.innerHTML = `${empty("Your journal could not open", error.message)}<button class="secondary" id="recover">Export stored data</button><button class="secondary" id="retry">Reload app</button>`;

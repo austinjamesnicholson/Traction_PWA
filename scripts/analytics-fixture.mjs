@@ -72,7 +72,7 @@ export function referenceSets() {
     })),
   );
 }
-export function addAnalyticsExamples(state, exercises) {
+export function addAnalyticsExamples(state, exercises, { clock = new Date().toISOString() } = {}) {
   for (const row of state.sets) {
     const exercise = exercises.find((e) => e.name === row.exerciseName);
     row.exerciseID ??= exercise?.id || null;
@@ -154,4 +154,44 @@ export function addAnalyticsExamples(state, exercises) {
               : [],
     });
   }
+
+  // A recent fictional session illustrates muscle exposure, indirect sets,
+  // current effort ratings, and an explicitly excluded dropset.
+  const hseID = "tester-muscle-analytics-v1";
+  const incline = exercises.find(e => e.name === "Dumbbell Incline Bench Press");
+  const fly = exercises.find(e => e.name === "Cable Chest Fly");
+  if (!incline || !fly) return;
+  let session = state.sessions.find(s => s.sessionID === hseID);
+  if (!session) {
+    const start = Date.parse(clock) - 36 * 60 * 60 * 1000;
+    session = {
+      sessionID: hseID,
+      templateName: "Muscle analytics · fictional exposure example",
+      startedAt: new Date(start).toISOString(),
+      endedAt: new Date(start + 35 * 60000).toISOString(),
+    };
+    state.sessions.push(session);
+  }
+  const rows = [
+    [incline, "warmUp", 1, 15, 12],
+    [incline, "working", 2, 35, 10],
+    [incline, "working", 3, 45, 9],
+    [incline, "working", 4, 45, 8],
+    [fly, "working", 5, 30, 10],
+    [fly, "dropSet", 4, 20, 12],
+  ];
+  rows.forEach(([exercise, setType, effort, weight, reps], index) => {
+    const setID = hseID + "-" + index;
+    if (state.sets.some(set => set.setID === setID)) return;
+    const completion = Date.parse(session.startedAt) + (3 + index * 4) * 60000;
+    state.sets.push({
+      setID, sessionID: hseID, exerciseID: exercise.id, exerciseName: exercise.name,
+      timestamp: new Date(completion).toISOString(), completedAt: new Date(completion).toISOString(),
+      setStartedAt: new Date(completion - 45000).toISOString(), entryOrder: index, setNumber: index + 1,
+      setType, weight, weightUnit: "lb", reps, effort, effortScale: 5, effortModel: EFFORT_MODEL,
+      notes: "Synthetic example for muscle exposure and estimated fatigue.",
+      restSeconds: null, restSource: "unavailable", prescribedRestSeconds: null,
+      resistanceMode: "external", setupKey: "synthetic-muscle-example-v1", qualityFlags: [],
+    });
+  });
 }

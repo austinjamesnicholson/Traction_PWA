@@ -8,7 +8,7 @@ const walk = async (dir) =>
   (
     await Promise.all(
       (await readdir(dir, { withFileTypes: true }))
-        .filter((e) => e.name !== ".git" && e.name !== "node_modules")
+        .filter((e) => ![".git", "node_modules", "work", "dist"].includes(e.name))
         .map((e) =>
           e.isDirectory() ? walk(resolve(dir, e.name)) : [resolve(dir, e.name)],
         ),

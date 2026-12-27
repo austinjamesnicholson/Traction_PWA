@@ -1,4 +1,7 @@
 import { migrateLegacySet } from "./exercise-migration.js";
+import { muscleTargets, exerciseLookup } from "./analytics/muscle-involvement.js";
+import { DAY } from "./analytics/muscle-config.js";
+import { analyticsSetTime } from "./set-metadata.js";
 export const uid = () => crypto.randomUUID();
 export const now = () => new Date().toISOString();
 export const ordered = (sets) =>
@@ -42,39 +45,25 @@ export function validSet(weight, reps) {
   );
 }
 export function recentVolume(state, exercises, at = new Date()) {
-  const cutoff = new Date(at);
-  cutoff.setDate(cutoff.getDate() - 7);
+  const cutoff = +at - 7 * DAY;
+  const findExercise = exerciseLookup(exercises);
   const totals = new Map();
-  const add = (name, field, value) => {
-    name = name.trim();
-    if (!name || name.toLowerCase() === "unknown") return;
-    if (/[,;]/.test(name)) {
-      name
-        .split(/[,;]/)
-        .map((x) => x.trim())
-        .filter(Boolean)
-        .forEach((n) => add(n, field, value));
-      return;
-    }
-    const total = totals.get(name) || {
-      muscle: name,
-      primary: 0,
-      secondary: 0,
-    };
-    total[field] += value;
-    totals.set(name, total);
-  };
   for (const set of state.sets) {
+    const { time: timestamp } = analyticsSetTime(set);
     if (
-      new Date(set.timestamp) < cutoff ||
-      new Date(set.timestamp) > at ||
+      !Number.isFinite(timestamp) || timestamp < cutoff || timestamp > +at ||
       !validSet(set.weight, set.reps)
     )
       continue;
-    const exercise = exercises.find((e) => e.name === set.exerciseName);
-    if (!exercise) continue;
-    add(exercise.majorMuscle, "primary", 1);
-    add(exercise.minorMuscle, "secondary", 0.5);
+    for (const target of muscleTargets(findExercise(set))) {
+      const total = totals.get(target.id) || {
+        muscle: target.label,
+        primary: 0,
+        secondary: 0,
+      };
+      total[target.role] += target.involvement;
+      totals.set(target.id, total);
+    }
   }
   return [...totals.values()]
     .map((v) => ({ ...v, total: v.primary + v.secondary }))
