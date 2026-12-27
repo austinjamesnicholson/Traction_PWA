@@ -447,6 +447,22 @@ footer {
   gap: 24px;
   align-items: start;
 }
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  max-width: 100%;
+}
+.home-version {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+}
+@media (max-width: 720px) {
+  .home-actions { justify-content: flex-start; width: 100%; }
+  .home-actions > a { flex: 1 1 140px; min-width: 0; text-align: center; }
+}
 .card {
   display: block;
   background: var(--surface);

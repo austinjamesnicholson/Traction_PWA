@@ -4,30 +4,32 @@ import vm from "node:vm";
 import { readFile, access } from "node:fs/promises";
 const root = new URL("../", import.meta.url);
 const source = await readFile(new URL("sw.js", root), "utf8");
-function worker() {
+function worker({ commit = null, servedCommit = commit } = {}) {
   const listeners = {},
     stores = new Map(),
-    network = [];
+    network = [],
+    installationRequests = [];
   const caches = {
     open: async (name) => {
       if (!stores.has(name)) stores.set(name, new Map());
       const map = stores.get(name);
       return {
         addAll: async (assets) => {
-          for (const asset of assets) {
+          for (const request of assets) {
+            installationRequests.push(request);
+            const url = new URL(request.url);
+            const asset = "./" + url.pathname.slice("/Traction_PWA/".length);
             await access(new URL(asset || "index.html", root));
-            map.set(new URL(asset, "https://example.test/Traction_PWA/").href, {
-              asset,
-            });
+            map.set(url.href, { asset, text: async () => asset === "./js/app-version.js"
+              ? `export const APP_COMMIT = "${servedCommit}";` : "" });
           }
         },
-        match: async (request) =>
-          map.get(
-            (typeof request === "string"
-              ? request
-              : request.url || request.href
-            ).split("?")[0],
-          ),
+        match: async (request, options = {}) => {
+          const url = typeof request === "string" ? request : request.url || request.href;
+          return options.ignoreSearch
+            ? [...map].find(([key]) => key.split("?")[0] === url.split("?")[0])?.[1]
+            : map.get(url);
+        },
         keys: async () => [...map.keys()].map((url) => ({ url })),
       };
     },
@@ -44,10 +46,14 @@ function worker() {
       self.skipped = true;
     },
   };
-  vm.runInNewContext(source, {
+  const workerSource = commit
+    ? source.replace("const BUILD_COMMIT = null;", `const BUILD_COMMIT = "${commit}";`)
+    : source;
+  vm.runInNewContext(workerSource, {
     self,
     caches,
     URL,
+    Request,
     fetch: async (request) => {
       network.push(request);
       throw new Error("Offline");
@@ -66,7 +72,7 @@ function worker() {
     });
     return result;
   };
-  return { fire, stores, network, self };
+  return { fire, stores, network, self, installationRequests };
 }
 test("service worker precaches every shell file and serves navigation and JS offline under a subpath", async () => {
   const w = worker();
@@ -88,6 +94,27 @@ test("service worker precaches every shell file and serves navigation and JS off
   });
   assert.equal(module.asset, "./js/views/hub.js");
   assert.equal(w.network.length, 0);
+  assert.ok(w.installationRequests.every(request => request.cache === "reload"));
+  assert.equal((await w.fire("fetch", {
+    request: { method: "GET", mode: "cors", url: "https://example.test/Traction_PWA/js/app-version.js" },
+  })).asset, "./js/app-version.js");
+});
+test("release installations bypass stale HTTP responses and reject inconsistent version files", async () => {
+  const commit = "a".repeat(40);
+  const w = worker({ commit });
+  await w.fire("install");
+  assert.ok(w.stores.has("traction-shell-" + commit));
+  assert.ok(w.installationRequests.every(request =>
+    request.cache === "reload" && new URL(request.url).searchParams.get("release") === commit));
+  const page = await w.fire("fetch", {
+    request: { method: "GET", mode: "navigate", url: "https://example.test/Traction_PWA/" },
+  });
+  assert.equal(page.asset, "./index.html");
+  const bad = worker({ commit, servedCommit: "b".repeat(40) });
+  bad.stores.set("traction-shell-old", new Map([["https://example.test/Traction_PWA/index.html", {}]]));
+  await assert.rejects(bad.fire("install"), /Release files are not ready/);
+  assert.equal(bad.stores.has("traction-shell-" + commit), false);
+  assert.equal(bad.stores.has("traction-shell-old"), true);
 });
 test("service worker ignores AI, auth, other apps and non-GET requests", async () => {
   const w = worker();

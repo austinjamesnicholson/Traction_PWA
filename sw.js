@@ -1,6 +1,8 @@
-// Increment the version after changing app-shell files.
-const CACHE = "traction-shell-v41";
+// Production builds stamp the exact commit. Increment the fallback for local builds.
+const BUILD_COMMIT = null;
+const CACHE = BUILD_COMMIT ? "traction-shell-" + BUILD_COMMIT : "traction-shell-v42";
 const ASSETS = [
+  "./js/app-version.js",
   "./js/HSE-calculation.js",
   "./js/analytics/muscle-config.js",
   "./js/analytics/muscle-involvement.js",
@@ -112,7 +114,25 @@ const ASSETS = [
   "./js/views/settings.js",
 ];
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const requests = ASSETS.map(asset => {
+      const url = new URL(asset, self.registration.scope);
+      if (BUILD_COMMIT) url.searchParams.set("release", BUILD_COMMIT);
+      return new Request(url, { cache: "reload" });
+    });
+    try {
+      await cache.addAll(requests);
+      if (BUILD_COMMIT) {
+        const version = await cache.match(new URL("./js/app-version.js", self.registration.scope), { ignoreSearch: true });
+        if (!version || !(await version.text()).includes(`export const APP_COMMIT = "${BUILD_COMMIT}";`))
+          throw Error("Release files are not ready. Retry the update.");
+      }
+    } catch (error) {
+      if (BUILD_COMMIT) await caches.delete(CACHE);
+      throw error;
+    }
+  })());
 });
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -152,7 +172,7 @@ self.addEventListener("fetch", (event) => {
       const cache = await caches.open(CACHE);
       if (event.request.mode === "navigate")
         return (
-          (await cache.match(new URL("./index.html", base))) ||
+          (await cache.match(new URL("./index.html", base), { ignoreSearch: true })) ||
           fetch(event.request)
         );
       return (
