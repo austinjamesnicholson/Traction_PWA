@@ -1,0 +1,17 @@
+﻿.social-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}
+.social-grid .card {min-width:0;overflow-wrap:anywhere;margin-bottom:0}
+.social-grid form {display:grid;gap:.75rem;margin-top:1rem}
+.social-grid form label {margin:0}
+.social-grid input:not([type=checkbox]),.social-grid select {width:100%;min-width:0}
+.social-grid fieldset {min-width:0;border:0;padding:0}
+.social-check {display:flex;gap:.65rem;align-items:flex-start;margin:.5rem 0}
+.social-check input {flex:0 0 18px;width:18px;height:18px;min-height:18px;margin:3px 0 0;padding:0}
+.social-row {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;padding:.7rem 0;border-bottom:1px solid var(--line,#333)}
+.social-row p {margin:.25rem 0}
+.social-row .actions {display:flex;flex-wrap:wrap;gap:.35rem;margin-top:0}
+.social-plan {grid-column:1/-1}
+.group-set-timing {min-width:0;border-top:1px solid var(--line);padding-top:.65rem}
+.group-set-timing .fine-print {margin:0}
+.group-set-timing .actions {margin-top:.5rem;gap:.4rem}
+.group-set-timing .actions button {padding:.5rem .65rem;font-size:.75rem}
+.group-set-flags button[aria-pressed="true"] {background:#334b70;border-color:#9ab8ed}

@@ -1,3 +1,6 @@
+import { createTutorial } from "./tutorial.js";
+import { createSocial } from "./social-controller.js";
+import { friendsPage, groupPage, bindSocial } from "./views/social.js";
 import { bindCharts } from "./charts/strength-history.js";
 import { installKeyboardNavigation } from "./keyboard-navigation.js";
 import { openFeedback } from "./views/feedback.js";
@@ -30,6 +33,7 @@ import {
 } from "./views/settings.js";
 const main = document.querySelector("#main");
 installKeyboardNavigation();
+const tutorial = createTutorial(main);
 try {
   const [exercises, templates] = await Promise.all(
     ["exercises", "templates"].map(async (name) => {
@@ -64,6 +68,8 @@ try {
     dashboard: [dashboard, bindDashboard],
     muscles: [muscleAnalyticsPage, bindMuscleAnalytics],
     workouts: [workouts, bindWorkouts],
+    friends: [friendsPage, bindSocial],
+    group: [groupPage, bindSocial],
     session: [session, bindSession],
     hub: [hub, bindHub],
     history: [history, bindHistory],
@@ -95,11 +101,14 @@ try {
         ctx.aiRoutineResult = null;
         ctx.muscleAnalyticsView = null;
         owner = next;
+        ctx.social?.reset();
         clearDirty();
         location.hash = "#profile";
       } else if (
         ctx.routeKey === "routines/ai" ||
-        (ctx.routineEditor && /^routines\/(new|edit)/.test(ctx.routeKey))
+        (ctx.routineEditor && /^routines\/(new|edit)/.test(ctx.routeKey)) ||
+        (/^(friends|group)(\/|$)/.test(ctx.routeKey) &&
+          document.activeElement?.matches?.("input, select, textarea"))
       )
         return;
       render();
@@ -120,6 +129,7 @@ try {
   });
   ctx.cloud = cloud;
   ctx.store = cloud.store;
+  ctx.social = createSocial(ctx);
   function updateWorkoutStatus() {
     const node = document.querySelector("#active-workout-status");
     if (!node) return;
@@ -188,7 +198,7 @@ try {
         main.querySelectorAll(entryPanes).forEach((pane, index) => {
           pane.scrollTop = scrollPositions[index] ?? 0;
         });
-      const current = ["session", "hub"].includes(page)
+      const current = ["session", "hub", "friends", "group"].includes(page)
         ? "workouts"
         : ["database", "exercises"].includes(page)
           ? "history"
@@ -197,6 +207,14 @@ try {
         if (a.dataset.page === current) a.setAttribute("aria-current", "page");
         else a.removeAttribute("aria-current");
       });
+      const tourPage = page === "group" && main.querySelector('[data-social="accept_group"]')
+        ? "group_invited"
+        : page === "friends" && main.querySelector('[data-form="create_group"]')
+          ? "friends_connected"
+          : page === "hub" && main.querySelector(".group-set-timing")
+            ? "group_hub"
+            : page;
+      tutorial.update(tourPage, routeKey, cloud.account?.id || "device");
       document.title =
         (page === "dashboard"
           ? "Overview"
@@ -210,6 +228,7 @@ try {
     render();
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
+    void ctx.social.refresh();
   });
   window.addEventListener("storage", (event) => {
     if (event.key === STORAGE_KEY)
@@ -233,6 +252,7 @@ try {
   window.addEventListener("traction-account-change", () => {
     clearDirty();
     ctx.muscleAnalyticsView = null;
+    ctx.social.reset();
     location.hash = "#profile";
     render();
   });
@@ -248,6 +268,15 @@ try {
   owner = cloud.account?.id || null;
   started = true;
   render();
+  void ctx.social.refresh();
+  window.setInterval?.(() => void ctx.social.refresh(), 12000);
+  window.addEventListener("online", () => void ctx.social.refresh(true));
+  window.addEventListener("offline", () => {
+    if (ctx.routeKey.startsWith("group/")) render();
+  });
+  document.addEventListener?.("visibilitychange", () => {
+    if (!document.hidden) void ctx.social.refresh();
+  });
   setupPWA();
   window.setInterval?.(() => {
     if (!document.hidden) {

@@ -25,6 +25,9 @@ test("tester fixture covers every persisted collection, types, effort levels, sk
         `New collection ${key} needs representative tester data`,
       );
   assert.deepEqual(s.drafts, {});
+  const group = s.sessions.find(session => session.groupID);
+  assert.ok(group?.endedAt && group.groupPlanRevision === 1);
+  assert.ok(s.sets.some(row => row.sessionID === group.sessionID));
   assert.equal(s.profile.chartOptions.dateLines, true);
   assert.equal(s.profile.chartOptions.datePlanes, false);
   assert.equal(s.profile.chartOptions.colorblind, false);

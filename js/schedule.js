@@ -1,3 +1,5 @@
+import { belongsToRoutine } from "./routine-period.js";
+
 export const WEEKDAYS = [
   "Sunday",
   "Monday",
@@ -89,16 +91,7 @@ export function nextFlexibleWorkout(routine, sessions, at = new Date()) {
         Number.isFinite(Date.parse(s.endedAt)) &&
         Date.parse(s.endedAt) <= +at &&
         s.scheduleMode !== "fixed" &&
-        (s.routineID === routine.id ||
-          (routine.archivedSource && s.routineID === routine.archivedSource) ||
-          (!s.routineID &&
-            workouts.some(
-              (w) =>
-                w.id === s.templateID ||
-                w.id === s.templateSnapshot?.id ||
-                (s.templateSnapshot?.subtitle === routine.name &&
-                  w.name === s.templateName),
-            ))),
+        belongsToRoutine(s, routine),
     )
     .sort(
       (a, b) =>

@@ -28,6 +28,28 @@ export function refreshTesterFixture(
     stamp = new Date(clock).toISOString();
   for (const [key, value] of Object.entries(freshState()))
     if (state[key] == null) state[key] = structuredClone(value);
+  // A synthetic historical example only. It does not create social records or
+  // invitations in the live database.
+  const sampleGroupID = "f0000000-0000-4000-8000-000000000001";
+  const sampleSessionID = "f0000000-0000-4000-8000-000000000002";
+  if (!state.sessions.some(s => s.sessionID === sampleSessionID)) {
+    const name = builtin[0].name;
+    const startedAt = "2026-12-18T18:00:00.000Z";
+    state.sessions.push({
+      sessionID: sampleSessionID, groupID: sampleGroupID, groupPlanRevision: 1,
+      templateID: "custom-group-" + sampleGroupID, templateName: "Example group workout (synthetic)",
+      templateSnapshot: { id: "custom-group-" + sampleGroupID, name: "Example group workout (synthetic)",
+        subtitle: "Group workout", exerciseType: "Full Body", items: [
+          { id: "f0000000-0000-4000-8000-000000000003", title: name, subtitle: "", kind: "singleExercise", exercises: [name] },
+        ] },
+      startedAt, endedAt: "2026-12-18T18:25:00.000Z", scheduleMode: "manual",
+    });
+    state.sets.push({
+      setID: "tester-group-example-set", sessionID: sampleSessionID, templateName: "Example group workout (synthetic)",
+      exerciseName: name, weight: 50, reps: 10, notes: "Synthetic group example",
+      timestamp: "2026-12-18T18:05:00.000Z", setType: "working", effort: 3, effortScale: 5, entryOrder: 0,
+    });
+  }
   const groups = new Map();
   for (const row of state.sets) {
     const key = row.sessionID + "|" + row.exerciseName;

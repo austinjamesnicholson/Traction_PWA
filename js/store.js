@@ -136,6 +136,11 @@ export function validateState(state, exercises, templates) {
     if (!["string", "number"].includes(typeof state.profile[key]))
       throw new Error("Backup contains invalid profile fields.");
   for (const session of state.sessions) {
+    if (session.groupID != null && (
+      typeof session.groupID !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(session.groupID) ||
+      !Number.isSafeInteger(session.groupPlanRevision) || session.groupPlanRevision < 1
+    )) throw Error("Invalid group workout link.");
     if (
       session.cancelledAt != null &&
       (!Number.isFinite(Date.parse(session.cancelledAt)) ||

@@ -1,13 +1,13 @@
 export const validDuration = (value) =>
   Number.isInteger(value) && value >= 1 && value <= 104;
 export function belongsToRoutine(session, routine) {
-  if (!routine) return false;
+  if (!routine || session.groupID) return false;
   if (session.routineID)
     return (
       session.routineID === routine.id ||
       (!!routine.archivedSource && session.routineID === routine.archivedSource)
     );
-  return routine.workouts.some(
+  return (routine.workouts || []).some(
     (w) =>
       w.id === session.templateID ||
       w.id === session.templateSnapshot?.id ||

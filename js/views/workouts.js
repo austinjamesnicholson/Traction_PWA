@@ -31,7 +31,7 @@ export function workouts(ctx) {
       routine
         ? routine.name + " · " + routine.subtitle
         : "Create a routine to choose your workouts.",
-      `<a class="secondary" href="#routines">Manage routines</a>`,
+      `<div class="actions"><a class="secondary" href="#routines">Manage routines</a><a class="secondary" href="#friends">Group workouts</a></div>`,
     ) +
     active
       .map(
@@ -114,6 +114,13 @@ export function session(ctx, id) {
   const done = blocks.filter((b) =>
     ["Completed", "Skipped"].includes(blockStatus(ctx.store.state, id, b)),
   ).length;
+  const group = s.groupID && ctx.social?.group?.id === s.groupID ? ctx.social.group : null;
+  const groupSummary = group
+    ? `<p>${group.closed ? "Group closed" : group.members.filter(m => m.status === "training").length + " training"} · Shared plan version ${group.revision}</p>`
+    : "";
+  const groupCard = s.groupID
+    ? `<section class="card"><h2>Group plan</h2><p>Your sets are private. Visit the group lobby to see the latest shared plan and progress.</p>${groupSummary}<a class="secondary" href="#group/${esc(s.groupID)}">Open group lobby</a></section>`
+    : "";
   return (
     heading(
       "WORKOUT IN PROGRESS",
@@ -121,6 +128,7 @@ export function session(ctx, id) {
       `${done} of ${blocks.length} blocks completed or skipped · ${sessionSets(ctx.store.state, id).length} saved sets`,
       `<div class="actions session-actions"><button class="secondary" id="end-workout">Complete workout</button><button class="danger" id="cancel-workout">Cancel workout</button></div>`,
     ) +
+    groupCard +
     `<div class="progress-track"><span style="width:${blocks.length ? (done / blocks.length) * 100 : 0}%"></span></div><div class="session-list">${
       blocks
         .map((b, i) => {
@@ -139,7 +147,7 @@ export function session(ctx, id) {
         .join("") ||
       empty(
         "No matching exercises yet",
-        "You can finish this open session. Cardio and group tracking were placeholders in the original app.",
+        s.groupID ? "Open the group lobby to add shared exercises, or add an exercise for your own workout below." : "You can add an exercise to this session or finish it.",
       )
     }</div><button type="button" class="secondary session-add-exercise" id="session-add-exercise" ${blocks.length >= 40 ? "disabled" : ""}>+ Add exercise</button>`
   );

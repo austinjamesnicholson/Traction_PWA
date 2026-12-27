@@ -15,6 +15,18 @@ export function cloudServices({ client, owner }) {
     return data;
   };
   return {
+    async socialCommand(command, payload = {}) {
+      const { c, id } = connection();
+      const result = await c.rpc("social_command", { command, payload })
+        .abortSignal(AbortSignal.timeout(20000));
+      if (owner() !== id) throw Error("Your account changed.");
+      if (result.error) {
+        if (result.error.code === "PGRST202") throw Error("Group workouts are not available on the server yet.");
+        throw Error(result.error.message || "Friends could not be updated.");
+      }
+      if (result.data?.error) throw Error(result.data.error);
+      return result.data;
+    },
     async submitFeedback({ id, message, page }) {
       const { c, id: user_id } = connection();
       if (!message.trim() || message.length > 4000)

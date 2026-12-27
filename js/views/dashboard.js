@@ -23,7 +23,7 @@ export function dashboard({ store, exercises, routines = [] }) {
       "YOUR TRAINING, IN MOTION",
       greeting(state.profile),
       "Small steps. Stronger every session.",
-      `<div class="home-actions"><a class="primary" href="${active.length ? "#session/" + encodeURIComponent(active[0].sessionID) : "#workouts"}">${active.length ? "Resume workout" : "＋ Start workout"}</a><a class="secondary" href="#muscles">Muscle analytics</a></div>`,
+      `<div class="home-actions"><a class="primary" href="${active.length ? "#session/" + encodeURIComponent(active[0].sessionID) : "#workouts"}">${active.length ? "Resume workout" : "＋ Start workout"}</a><a class="secondary" href="#muscles">Muscle analytics</a><a class="secondary" href="#friends">Friends</a></div>`,
     ) +
     `<div class="dashboard-grid"><section class="card"><div class="section-head"><div><p class="eyebrow">BUILD YOUR CONSISTENCY</p><h2>Your week at a glance</h2></div><span class="muted">${days[0].toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${days[6].toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div><div class="week">${days
       .map((d, i) => {

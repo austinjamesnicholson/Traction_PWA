@@ -1,3 +1,5 @@
+import { resetTutorials } from "../tutorial.js";
+import { notify } from "../ui.js";
 import { chartSettingsMarkup, bindChartSettings } from "./chart-settings.js";
 import { weekSettingsMarkup, bindWeekSettings } from "./week-settings.js";
 import { generalSettings, bindGeneralSettings } from "./settings-general.js";
@@ -19,7 +21,7 @@ const icons = {
 export function settings(ctx, section) {
   const current = sections.find(([id]) => id === section);
   if (!current) return heading("MAKE IT YOURS", "Settings", "Choose what you want to adjust.") +
-    `<div class="settings-hub">${sections.map(([id,title,description]) => `<a class="settings-category card" href="#settings/${id}"><span class="settings-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${icons[id]}</svg></span><span><h2>${title}</h2><p>${description}</p></span><span class="settings-chevron" aria-hidden="true">&#8250;</span></a>`).join("")}</div>`;
+    `<div class="settings-hub">${sections.map(([id,title,description]) => `<a class="settings-category card" href="#settings/${id}"><span class="settings-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${icons[id]}</svg></span><span><h2>${title}</h2><p>${description}</p></span><span class="settings-chevron" aria-hidden="true">&#8250;</span></a>`).join("")}</div><section class="card"><h2>Walkthroughs</h2><p>Replay the workout tutorials the next time you visit each workout page.</p><button class="secondary" id="reset-tutorials">Replay tutorials</button></section>`;
   const navigation = `<a class="settings-back" href="#settings">&#8249; All settings</a><nav class="settings-subnav" aria-label="Settings sections">${sections.map(([id,title]) => `<a href="#settings/${id}" ${id === section ? 'aria-current="page"' : ""}>${title.replace(" Settings", "")}</a>`).join("")}</nav>`;
   const contents = section === "general" ? generalSettings(ctx)
     : section === "ai" ? aiSettings(ctx)
@@ -28,6 +30,11 @@ export function settings(ctx, section) {
   return `<div class="settings-page">${navigation}${heading("MAKE IT YOURS", current[1], current[2])}${contents}</div>`;
 }
 export function bindSettings(ctx, section) {
+  const replay = document.querySelector("#reset-tutorials");
+  if (replay) replay.onclick = () => {
+    resetTutorials(ctx.cloud.account?.id || "device");
+    notify("Walkthroughs are ready to replay.");
+  };
   if (section === "general") bindGeneralSettings(ctx);
   else if (section === "ai") bindAISettings(ctx);
   else if (section === "charts") bindChartSettings(ctx);

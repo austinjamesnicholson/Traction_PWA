@@ -114,6 +114,7 @@ export function bindHub(ctx, id, name) {
             rowState(r),
             undefined,
             weightUnit(ctx.store.state.profile),
+            { group: Boolean(session.groupID) },
           ),
         )
         .join("") || '<p class="muted">No rows. Add a set to begin.</p>';
@@ -169,6 +170,36 @@ export function bindHub(ctx, id, name) {
           drawRows();
         }),
     );
+    rowsNode.querySelectorAll("[data-group-timing]").forEach(button => {
+      button.onclick = () => {
+        const row = ctx.rows.find(r => r.id === button.closest("[data-row]").dataset.row);
+        if (!row || row.setID || button.disabled) return;
+        if (button.dataset.groupTiming === "start") {
+          row.setStartedAt = new Date().toISOString();
+          row.completedAt = null;
+        } else if (button.dataset.groupTiming === "finish" && row.setStartedAt) {
+          row.completedAt = new Date().toISOString();
+        } else if (button.dataset.groupTiming === "clear") {
+          row.setStartedAt = null;
+          row.completedAt = null;
+        }
+        persist();
+        drawRows();
+      };
+    });
+    rowsNode.querySelectorAll("[data-group-quality]").forEach(button => {
+      button.onclick = () => {
+        const row = ctx.rows.find(r => r.id === button.closest("[data-row]").dataset.row);
+        if (!row) return;
+        const flags = new Set(row.qualityFlags || []);
+        const flag = button.dataset.groupQuality;
+        if (flags.has(flag)) flags.delete(flag);
+        else flags.add(flag);
+        row.qualityFlags = [...flags];
+        persist();
+        drawRows();
+      };
+    });
     rowsNode.querySelectorAll("[data-remove]").forEach(
       (b) =>
         (b.onclick = () => {
