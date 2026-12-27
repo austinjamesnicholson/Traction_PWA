@@ -211,9 +211,7 @@ try {
         ? "group_invited"
         : page === "friends" && main.querySelector('[data-form="create_group"]')
           ? "friends_connected"
-          : page === "hub" && main.querySelector(".group-set-timing")
-            ? "group_hub"
-            : page;
+          : page;
       tutorial.update(tourPage, routeKey, cloud.account?.id || "device");
       document.title =
         (page === "dashboard"

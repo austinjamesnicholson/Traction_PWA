@@ -1,4 +1,4 @@
-﻿.social-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}
+.social-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}
 .social-grid .card {min-width:0;overflow-wrap:anywhere;margin-bottom:0}
 .social-grid form {display:grid;gap:.75rem;margin-top:1rem}
 .social-grid form label {margin:0}
@@ -10,8 +10,3 @@
 .social-row p {margin:.25rem 0}
 .social-row .actions {display:flex;flex-wrap:wrap;gap:.35rem;margin-top:0}
 .social-plan {grid-column:1/-1}
-.group-set-timing {min-width:0;border-top:1px solid var(--line);padding-top:.65rem}
-.group-set-timing .fine-print {margin:0}
-.group-set-timing .actions {margin-top:.5rem;gap:.4rem}
-.group-set-timing .actions button {padding:.5rem .65rem;font-size:.75rem}
-.group-set-flags button[aria-pressed="true"] {background:#334b70;border-color:#9ab8ed}

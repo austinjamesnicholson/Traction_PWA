@@ -1,4 +1,4 @@
-﻿import { uid, blocksFor, blockStatus, sessionSets } from "./model.js";
+import { uid, blocksFor, blockStatus, sessionSets } from "./model.js";
 import { summarizeSession } from "./analytics/session-summary.js";
 
 export function sharedPlan(template, exercises, catalog) {
@@ -78,15 +78,9 @@ export function relativeTrend(sets) {
   if (working.length < 2 || working.some(s =>
     !s.setupKey || s.setupKey !== latest.setupKey || !s.exerciseID ||
     !s.weightUnit || s.effortModel !== "rir-v1" || s.resistanceMode !== "external" ||
-    !Number.isFinite(Date.parse(s.setStartedAt)) || !Number.isFinite(Date.parse(s.completedAt)) ||
-    Date.parse(s.completedAt) < Date.parse(s.setStartedAt) ||
     s.qualityFlags?.length)) return "insufficient";
-  const rests = working.slice(1).map(s => s.restSource === "measured" ? s.restSeconds : null);
-  const prescribed = new Set(working.slice(1).map(s => s.prescribedRestSeconds ?? null));
-  if (prescribed.size > 1 || rows.some(s => s.setType === "dropSet" &&
+  if (rows.some(s => s.setType === "dropSet" &&
     Date.parse(s.timestamp) < Date.parse(latest.timestamp))) return "insufficient";
-  if (rests.some(r => !Number.isFinite(r) || r < 30 || r > 900) ||
-    Math.max(...rests) > 1.5 * Math.min(...rests)) return "insufficient";
   let summary;
   try { summary = summarizeSession(rows); } catch { return "insufficient"; }
   if (summary.eligibleSetCount !== working.length || !Number.isFinite(summary.finalStrengthRetention)) return "insufficient";

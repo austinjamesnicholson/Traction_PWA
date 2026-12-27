@@ -16,11 +16,6 @@ const tours = {
     ['[data-form="group_preferences"]', "Sharing preferences", "Choose whether your friends can see your completed blocks or an experimental strength trend."],
     ['.social-plan', "Shared exercise plan", "Your host can update upcoming exercises. Your saved sets and drafts stay private."],
   ],
-  group_hub: [
-    ['[data-group-timing="start"]:not(:disabled)', "Optional set timing", "If you want a comparable strength trend, tap Start timing just before the set and Finish timing when you complete it."],
-    ['.group-set-flags', "Set quality", "Mark pain, technique issues or interruptions when they occur. Those sets are excluded from the experimental trend."],
-    ['#sets-form button[type=submit]', "Save your sets", "Your actual weights, reps, notes and timing stay in your private journal."],
-  ],
   workouts: [
     ['a[href="#routines"]', "Manage routines", "A routine is your training plan. Choose or build one to organize the workouts you want to follow."],
     [".resume-banner", "Resume workout", "Return to your unfinished workout whenever you need to."],

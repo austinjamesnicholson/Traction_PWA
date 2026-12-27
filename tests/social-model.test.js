@@ -39,30 +39,33 @@ test("plan revisions preserve saved work and local drafts; progress payload has 
   assert.ok(!JSON.stringify(payload).includes("private"));
   assert.equal(groupProgress(state,session,{...next,me:{...group.me,shareProgress:true}}).progress,1);
 });
-test("relative indicator suppresses changed setup, missing effort and rest, and returns a category only",()=>{
+test("relative indicator requires comparable working sets but does not require timing or rest",()=>{
   const base={sessionID:sessionId,exerciseName:"Press",exerciseID:"press",weightUnit:"lb",setupKey:"same",resistanceMode:"external",setType:"working",effortModel:"rir-v1",effortScale:5,effort:3,weight:100,reps:10,timestamp:"2026-12-18T18:00:00Z",setID:"one",setStartedAt:"2026-12-18T18:00:00Z",completedAt:"2026-12-18T18:01:00Z"};
   const next={...base,setID:"two",timestamp:"2026-12-18T18:03:00Z",setStartedAt:"2026-12-18T18:03:00Z",completedAt:"2026-12-18T18:04:00Z",restSource:"measured",restSeconds:120};
   assert.equal(relativeTrend([base,next]),"stable");
   assert.equal(relativeTrend([base,{...next,weight:70}]),"substantial");
   assert.equal(relativeTrend([base,{...next,setupKey:"different"}]),"insufficient");
   assert.equal(relativeTrend([base,{...next,effort:undefined}]),"insufficient");
-  assert.equal(relativeTrend([base,{...next,restSource:"estimated"}]),"insufficient");
+  assert.equal(relativeTrend([base,{...next,restSource:"estimated"}]),"stable");
+  assert.equal(relativeTrend([base,{...next,setStartedAt:null,completedAt:null,restSource:"unavailable",restSeconds:null}]),"stable");
+  assert.equal(relativeTrend([base,{...next,restSource:"measured",restSeconds:10}]),"stable");
   assert.equal(relativeTrend([base,{...next,qualityFlags:["pain"]}]),"insufficient");
 });
-test("optional timing controls on group sets produce eligible measured-rest data through normal saving",()=>{
+test("normal group logging produces a retention trend without timing and keeps notes private",()=>{
   const state=freshState();
   const session=groupSession(state,group,catalog,exercises);
   const exercise=catalog[0];
   const first={id:"first",setID:null,weight:100,reps:8,notes:"",effort:3,effortScale:5,
-    effortModel:"rir-v1",setType:"working",timestamp:"2026-12-18T18:00:00Z",
-    setStartedAt:"2026-12-18T18:00:00Z",completedAt:"2026-12-18T18:01:00Z"};
-  const second={...first,id:"second",timestamp:"2026-12-18T18:03:00Z",setStartedAt:"2026-12-18T18:03:00Z",completedAt:"2026-12-18T18:04:00Z"};
-  const html=setEntry(first,0,"Unsaved",undefined,"lb",{group:true});
-  assert.match(html,/data-group-timing="start"/);
-  assert.match(html,/data-group-quality="pain"/);
-  assert.doesNotMatch(setEntry(first,0,"Unsaved"),/data-group-timing/);
+    effortModel:"rir-v1",setType:"working",timestamp:"2026-12-18T18:00:00Z"};
+  const second={...first,id:"second",timestamp:"2026-12-18T18:00:01Z",notes:"Private training note"};
+  const html=setEntry(first,0,"Unsaved");
+  assert.match(html,/name="notes"/);
+  assert.doesNotMatch(html,/data-group-timing|data-group-quality/);
   commitExerciseSets(state,session.sessionID,exercise.name,[first,second],exercise);
-  assert.equal(state.sets[1].restSource,"measured");
-  assert.equal(state.sets[1].restSeconds,120);
+  assert.equal(state.sets[1].restSource,"unavailable");
+  assert.equal(state.sets[1].notes,"Private training note");
   assert.equal(relativeTrend(state.sets),"stable");
+  const summary=groupProgress(state,session,{...group,me:{...group.me,shareRelative:true}});
+  assert.equal(summary.relative,"stable");
+  assert.ok(!JSON.stringify(summary).includes("Private training note"));
 });

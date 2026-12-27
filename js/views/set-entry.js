@@ -11,25 +11,12 @@ export function setTypeSymbol(type) {
   const t = SET_TYPES[type] || SET_TYPES.working;
   return `<img class="set-type-symbol" src="./icons/sets/${t.file}.svg" alt="${t.label}" width="24" height="24">`;
 }
-function groupTiming(row) {
-  const recorded = Boolean(row.setStartedAt && row.completedAt);
-  const started = Boolean(row.setStartedAt && !row.completedAt);
-  const flags = [
-    ["pain", "Pain"],
-    ["technique", "Technique issue"],
-    ["interrupted", "Interrupted"],
-  ];
-  return `<div class="group-set-timing"><p class="fine-print">Optional set timing · ${recorded ? "Recorded" : started ? "In progress" : "Not recorded"}</p>
-    ${!row.setID ? `<div class="actions"><button type="button" class="secondary" data-group-timing="start" ${row.setStartedAt ? "disabled" : ""}>Start timing</button><button type="button" class="secondary" data-group-timing="finish" ${started ? "" : "disabled"}>Finish timing</button>${row.setStartedAt ? '<button type="button" class="quiet" data-group-timing="clear">Reset timing</button>' : ""}</div>` : ""}
-    <div class="actions group-set-flags" role="group" aria-label="Set quality flags">${flags.map(([flag, label]) => `<button type="button" class="secondary" data-group-quality="${flag}" aria-pressed="${Boolean(row.qualityFlags?.includes(flag))}">${label}</button>`).join("")}</div></div>`;
-}
 export function setEntry(
   row,
   index,
   status,
   rest = { restSeconds: null, restSource: "unavailable" },
   unit = "lb",
-  { group = false } = {},
 ) {
   const type = row.setType || "working",
     legacy =
@@ -46,5 +33,5 @@ export function setEntry(
     )
     .join(
       "",
-    )}</div></details></div><label class="notes-label">Notes<input name="notes" maxlength="2000" value="${esc(row.notes)}" placeholder="Optional" aria-label="Set ${index + 1} notes"></label></div><fieldset class="effort-track"><legend>Effort</legend><button class="effort-clear" type="button" data-clear-effort aria-label="Clear effort for set ${index + 1}">Clear</button>${legacy ? `<label class="legacy-effort"><input type="radio" name="effort-${esc(row.id)}" value="legacy:${row.effortScale || 10}:${row.effort}" checked>Keep ${row.effort}/${row.effortScale || 10} (legacy)</label>` : ""}<div class="effort-stops">${EFFORT_LABELS.map((label, i) => `<label><input type="radio" name="effort-${esc(row.id)}" value="${i + 1}" ${!legacy && Number(row.effort) === i + 1 ? "checked" : ""} aria-label="Set ${index + 1} effort ${i + 1}: ${label}"><span>${label}</span><small>${EFFORT_HINTS[i]}</small></label>`).join("")}</div></fieldset>${group ? groupTiming(row) : ""}</div>`;
+    )}</div></details></div><label class="notes-label">Notes<input name="notes" maxlength="2000" value="${esc(row.notes)}" placeholder="Optional" aria-label="Set ${index + 1} notes"></label></div><fieldset class="effort-track"><legend>Effort</legend><button class="effort-clear" type="button" data-clear-effort aria-label="Clear effort for set ${index + 1}">Clear</button>${legacy ? `<label class="legacy-effort"><input type="radio" name="effort-${esc(row.id)}" value="legacy:${row.effortScale || 10}:${row.effort}" checked>Keep ${row.effort}/${row.effortScale || 10} (legacy)</label>` : ""}<div class="effort-stops">${EFFORT_LABELS.map((label, i) => `<label><input type="radio" name="effort-${esc(row.id)}" value="${i + 1}" ${!legacy && Number(row.effort) === i + 1 ? "checked" : ""} aria-label="Set ${index + 1} effort ${i + 1}: ${label}"><span>${label}</span><small>${EFFORT_HINTS[i]}</small></label>`).join("")}</div></fieldset></div>`;
 }
