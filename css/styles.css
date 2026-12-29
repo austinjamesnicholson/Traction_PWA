@@ -1289,7 +1289,7 @@ dialog .actions {
     gap: 10px;
   }
 }
-@media (max-width: 760px) {
+@media (orientation: portrait) {
   .app-shell {
     display: block;
   }
@@ -1350,6 +1350,8 @@ dialog .actions {
     backdrop-filter: blur(14px);
     gap: 8px;
   }
+}
+@media (max-width: 760px) {
   #breadcrumb {
     font-size: 0.75rem;
     min-width: 0;
@@ -1719,10 +1721,12 @@ dialog .actions {
   background: #2a4263;
   color: #e7f0ff;
 }
-@media (max-width: 760px) {
+@media (orientation: portrait) {
   #toast {
     bottom: calc(var(--mobile-nav-height) + 12px);
   }
+}
+@media (max-width: 760px) {
   .library-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -2100,7 +2104,7 @@ img.brand-mark {
   flex: 0 0 auto;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (orientation: portrait) {
   /* Keep the footer from floating above the software keyboard on iOS/Android. */
   .keyboard-open .sidebar { visibility: hidden; pointer-events: none; }
 }

@@ -429,12 +429,27 @@
   .topbar .header-tools {
     gap: 0;
   }
+  #main {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .active-workout-status {
+    font-size: 10px;
+    max-width: 100%;
+  }
+  .workspace > footer {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
   .sidebar {
     background: #131f30;
     border-top: 1px solid #29374c;
   }
   .sidebar nav {
     padding: 5px 8px;
+    width: min(100%, 760px);
+    margin-inline: auto;
     gap: 5px;
   }
   .sidebar nav a {
@@ -451,17 +466,7 @@
     width: 23px;
     height: 23px;
   }
-  #main {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-  .active-workout-status {
-    font-size: 10px;
-    max-width: 100%;
-  }
-  .workspace > footer {
-    display: none;
-  }
+  .workspace > footer { display: none; }
 }
 @media (max-width: 359px) {
   .entry-card .entry-top {
