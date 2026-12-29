@@ -12,6 +12,7 @@ const tours = {
     ['.social-plan', "Shared exercise plan", "You can review the shared exercises before joining."],
   ],
   group: [
+    ['.group-chart-card', "Retained strength", "Choose a shared exercise to see each participant's comparable working sets relative to their first set. Your color stays the same through the workout."],
     ['[data-social="start"]', "Start your workout", "You log your own sets in your private workout journal."],
     ['[data-form="group_preferences"]', "Sharing preferences", "Choose whether your friends can see your completed blocks or an experimental strength trend."],
     ['.social-plan', "Shared exercise plan", "Your host can update upcoming exercises. Your saved sets and drafts stay private."],

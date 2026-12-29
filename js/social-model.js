@@ -70,30 +70,53 @@ export function mergeGroupPlan(state, session, group, catalog, exercises) {
   session.groupPlanRevision = group.revision;
   return true;
 }
-export function relativeTrend(sets) {
+function comparableSummary(sets) {
   const latest = sets.filter(s => s.setType === "working").at(-1);
-  if (!latest) return "insufficient";
+  if (!latest) return null;
   const rows = sets.filter(s => s.exerciseName === latest.exerciseName);
   const working = rows.filter(s => s.setType === "working");
   if (working.length < 2 || working.some(s =>
     !s.setupKey || s.setupKey !== latest.setupKey || !s.exerciseID ||
     !s.weightUnit || s.effortModel !== "rir-v1" || s.resistanceMode !== "external" ||
-    s.qualityFlags?.length)) return "insufficient";
+    s.qualityFlags?.length)) return null;
   if (rows.some(s => s.setType === "dropSet" &&
-    Date.parse(s.timestamp) < Date.parse(latest.timestamp))) return "insufficient";
+    Date.parse(s.timestamp) < Date.parse(latest.timestamp))) return null;
   let summary;
-  try { summary = summarizeSession(rows); } catch { return "insufficient"; }
-  if (summary.eligibleSetCount !== working.length || !Number.isFinite(summary.finalStrengthRetention)) return "insufficient";
+  try { summary = summarizeSession(rows); } catch { return null; }
+  if (summary.eligibleSetCount !== working.length || !Number.isFinite(summary.finalStrengthRetention)) return null;
+  return summary;
+}
+export function relativeTrend(sets) {
+  const summary = comparableSummary(sets);
+  if (!summary) return "insufficient";
   const ratio = summary.finalStrengthRetention;
   return ratio >= 95 ? "stable" : ratio >= 85 ? "moderate" : "substantial";
 }
-export function groupProgress(state, session, group) {
+// Only shared plan exercises and rounded, normalized values leave the journal.
+export function groupRetentionSeries(state, session, group, catalog = []) {
+  const sets = sessionSets(state, session.sessionID);
+  const series = {};
+  const ids = new Set(group.plan.flatMap(block => block.exercises));
+  for (const exercise of catalog.filter(e => ids.has(e.id))) {
+    const summary = comparableSummary(sets.filter(s => s.exerciseName === exercise.name));
+    if (!summary) continue;
+    const values = summary.points.filter(p => p.eligible)
+      .slice(0, 20).map(p => Math.round(p.strengthRetention / 5) * 5);
+    if (values.length >= 2 && values.every(v => Number.isFinite(v) && v >= 0 && v <= 300)) {
+      series[exercise.id] = values;
+    }
+    if (Object.keys(series).length >= 40) break;
+  }
+  return series;
+}
+export function groupProgress(state, session, group, catalog = []) {
   const ids = new Set(group.plan.map(b => b.id));
   const blocks = session.templateSnapshot.items.filter(b => ids.has(b.id));
   return {
     revision: group.revision, memberRevision: group.me.revision,
     progress: group.me.shareProgress ? blocks.filter(b => blockStatus(state,session.sessionID,b) === "Completed").length : 0,
     relative: group.me.shareRelative ? relativeTrend(sessionSets(state,session.sessionID)) : null,
+    ...(group.me.shareChart ? { retention: groupRetentionSeries(state,session,group,catalog) } : {}),
     protectedIds: blocks.filter(b => protectedBlock(state,session,b)).map(b => b.id),
     status: session.cancelledAt ? "left" : session.endedAt ? "finished" : "training",
   };

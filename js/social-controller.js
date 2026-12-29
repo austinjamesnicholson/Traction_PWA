@@ -43,7 +43,7 @@ export function createSocial(ctx) {
         }
         if (session && ["training","finished"].includes(result.me.status)) {
           const currentSession = ctx.store.state.sessions.find(s => s.sessionID === session.sessionID);
-          const payload = groupProgress(ctx.store.state,currentSession,result);
+          const payload = groupProgress(ctx.store.state,currentSession,result,list.catalog);
           const signature = JSON.stringify(payload);
           if (published.get(session.sessionID)?.signature !== signature) {
             const updated = await ctx.cloud.socialCommand("group_sync", { id: gid, ...payload });

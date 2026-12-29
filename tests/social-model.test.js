@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { freshState, validateState } from "../js/store.js";
-import { groupSession, groupProgress, mergeGroupPlan, relativeTrend, sharedPlan } from "../js/social-model.js";
+import { groupSession, groupProgress, mergeGroupPlan, relativeTrend, sharedPlan, groupRetentionSeries } from "../js/social-model.js";
+import { participantColor } from "../js/views/group-retention-chart.js";
 import { belongsToRoutine } from "../js/routine-period.js";
 import { commitExerciseSets } from "../js/exercise-log.js";
 import { setEntry } from "../js/views/set-entry.js";
@@ -68,4 +69,14 @@ test("normal group logging produces a retention trend without timing and keeps n
   const summary=groupProgress(state,session,{...group,me:{...group.me,shareRelative:true}});
   assert.equal(summary.relative,"stable");
   assert.ok(!JSON.stringify(summary).includes("Private training note"));
+  assert.equal(summary.retention,undefined);
+  const chart=groupProgress(state,session,{...group,me:{...group.me,shareChart:true}},catalog);
+  assert.deepEqual(chart.retention,{[exercise.id]:[100,100]});
+  assert.ok(!JSON.stringify(chart).includes("Private training note"));
+  assert.deepEqual(groupRetentionSeries(state,session,{...group,plan:[block(1)]},catalog),{});
+});
+test("participant colors are stable, unique and independent of visible member order",()=>{
+  const members=[0,1,2,3].map(colorSlot=>({colorSlot}));
+  assert.equal(new Set(members.map(participantColor)).size,4);
+  assert.equal(participantColor(members[2]),participantColor([...members].reverse()[1]));
 });

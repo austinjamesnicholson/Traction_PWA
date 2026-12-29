@@ -1,6 +1,7 @@
 import { heading, esc, empty, notify, modal } from "../ui.js";
 import { uid, sessionSets } from "../model.js";
 import { sharedPlan, groupSession, groupTemplate, relativeTrend } from "../social-model.js";
+import { groupRetentionChart, participantColor } from "./group-retention-chart.js";
 
 const btn = (label, cmd, id = "", extra = "") => `<button class="secondary" type="button" data-social="${cmd}" data-id="${esc(id)}" ${extra}>${label}</button>`;
 const field = (name,label,value="",max=80) => `<label>${label}<input name="${name}" required maxlength="${max}" value="${esc(value)}"></label>`;
@@ -34,14 +35,14 @@ export function groupPage(ctx,id) {
   const ownTrend = local && relativeTrend(sessionSets(ctx.store.state, local.sessionID));
   const canEdit = !g.closed && ["accepted","training"].includes(me.status);
   const opts = list.catalog.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
-  return heading("GROUP WORKOUT",g.title,g.closed?"Group closed":"Group lobby",`<div class="actions"><a class="secondary" href="#friends">Friends</a>${btn("Refresh","refresh")}</div>`) + statusLine(ctx) + `<div class="social-grid">
+  return heading("GROUP WORKOUT",g.title,g.closed?"Group closed":"Group lobby",`<div class="actions"><a class="secondary" href="#friends">Friends</a>${btn("Refresh","refresh")}</div>`) + statusLine(ctx) + groupRetentionChart(ctx,g,list.catalog,local,summariesAvailable) + `<div class="social-grid">
     <section class="card"><h2>Your workout</h2><p>Use the regular workout log for your own weights, reps, notes and substitutions.</p><div class="actions">
     ${me.status==="invited"?btn("Accept invitation","accept_group",id)+btn("Decline","decline_group",id):""}
     ${(!g.closed && me.status==="accepted") || (me.status==="training" && !local) ? btn("Start my workout","start",id):""}
     ${local?`<a class="primary" href="#${local.endedAt?"history":"session"}/${esc(local.sessionID)}">${local.endedAt?"View my workout":"Resume my workout"}</a>`:""}
     ${host&&!g.closed?btn("Close group","close_group",id):!host&&accepted?btn("Leave group","leave_group",id):""}</div>
-    ${accepted?`<form data-form="group_preferences"><h3>What your group sees</h3><label class="social-check"><input type="checkbox" name="shareProgress" ${me.shareProgress?"checked":""}>Completed exercise blocks</label><label class="social-check"><input type="checkbox" name="shareRelative" ${me.shareRelative?"checked":""}>Experimental strength trend (Stable, Moderate decline, Substantial decline, or Insufficient comparable data)</label><p class="fine-print">Both are optional. The trend compares your own eligible working sets for your latest exercise. It uses weight, reps and effort from comparable working sets. Rest and other training conditions can affect the estimate. Record discomfort or interruptions in your notes. Your actual loads, reps and notes stay private.</p>${ownTrend ? `<p class="fine-print">Your private trend preview: <strong>${trends[ownTrend]}</strong></p>` : ""}<button class="primary">Save sharing preferences</button></form>`:""}</section>
-    <section class="card"><h2>${g.closed?"Group recap":"Participants"}</h2>${g.members.map(m=>`<div class="social-row"><div><strong>${esc(m.name)}</strong><p>${statuses[m.status]}${summariesAvailable&&m.progress!=null?` · ${m.progress} of ${g.plan.length} blocks`:""}${summariesAvailable&&m.relative?` · ${trends[m.relative]}`:""}</p></div><div>${summariesAvailable&&m.cheers?esc(m.cheers)+" cheers":""} ${accepted&&m.id!==ctx.cloud.account.id&&["accepted","training","finished"].includes(m.status)?btn("👍","cheer",m.id):""}</div></div>`).join("")}</section>
+    ${accepted?`<form data-form="group_preferences"><h3>What your group sees</h3><label class="social-check"><input type="checkbox" name="shareProgress" ${me.shareProgress?"checked":""}>Completed exercise blocks</label><label class="social-check"><input type="checkbox" name="shareRelative" ${me.shareRelative?"checked":""}>Experimental strength trend category</label>${me.shareChart!==undefined?`<label class="social-check"><input type="checkbox" name="shareChart" ${me.shareChart?"checked":""}>Retained strength chart (rounded percentages per working set)</label>`:""}<p class="fine-print">Sharing is optional. Rest and other training conditions can affect the estimate. Record discomfort or interruptions in your notes. Your actual loads, reps and notes stay private.</p>${ownTrend ? `<p class="fine-print">Your private trend preview: <strong>${trends[ownTrend]}</strong></p>` : ""}<button class="primary">Save sharing preferences</button></form>`:""}</section>
+    <section class="card"><h2>${g.closed?"Group recap":"Participants"}</h2>${g.members.map(m=>`<div class="social-row"><div><strong>${m.colorSlot!==undefined?`<span class="group-color-dot" style="--participant-color:${participantColor(m)}"></span>`:""}${esc(m.name)}</strong><p>${statuses[m.status]}${summariesAvailable&&m.progress!=null?` · ${m.progress} of ${g.plan.length} blocks`:""}${summariesAvailable&&m.relative?` · ${trends[m.relative]}`:""}</p></div><div>${summariesAvailable&&m.cheers?esc(m.cheers)+" cheers":""} ${accepted&&m.id!==ctx.cloud.account.id&&["accepted","training","finished"].includes(m.status)?btn("👍","cheer",m.id):""}</div></div>`).join("")}</section>
     <section class="card social-plan"><h2>Shared exercise plan</h2><p>Plan changes apply to upcoming exercises. Work already logged or drafted stays on your device.</p>
     ${g.plan.map((b,i)=>`<div class="social-row"><strong>${i+1}. ${esc(names(b,list.catalog))}</strong>${host&&canEdit?`<div class="actions">${i>0?btn("↑","up",b.id):""}${i<g.plan.length-1?btn("↓","down",b.id):""}${btn("Replace","replace",b.id)}</div>`:""}</div>`).join("")||"<p>No exercises yet.</p>"}
     ${canEdit?`<form data-form="add"><label>Choose shared exercise<select name="exercise" required>${opts}</select></label><button class="primary">${host?"Add exercise":"Propose exercise"}</button></form>`:""}
@@ -49,6 +50,11 @@ export function groupPage(ctx,id) {
 }
 export function bindSocial(ctx,id) {
   if (!ctx.cloud.account) return;
+  const chartSelect = document.querySelector("#group-chart-exercise");
+  if (chartSelect) chartSelect.onchange = () => {
+    ctx.groupChartSelection = {group:id,exercise:chartSelect.value};
+    ctx.render();
+  };
   const command = (cmd,payload) => ctx.social.command(cmd,payload);
   const refresh = async () => { await ctx.social.refresh(); ctx.render(); };
   const run = async (control,action) => {
@@ -69,7 +75,8 @@ export function bindSocial(ctx,id) {
         await command(action,{id:groupId,title:values.title,friends,plan});
         location.hash="#group/"+groupId;
       } else if(action==="group_preferences") {
-        await command(action,{id,memberRevision:g.me.revision,shareProgress:data.has("shareProgress"),shareRelative:data.has("shareRelative")});
+        await command(action,{id,memberRevision:g.me.revision,shareProgress:data.has("shareProgress"),shareRelative:data.has("shareRelative"),
+          ...(g.me.shareChart!==undefined?{shareChart:data.has("shareChart")}:{})});
       } else if(action==="add") {
         const block={id:uid(),kind:"singleExercise",exercises:[values.exercise]};
         if(g.host===ctx.cloud.account.id) await command("plan_update",{id,revision:g.revision,plan:[...g.plan,block]});

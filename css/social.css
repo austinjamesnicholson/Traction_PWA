@@ -10,3 +10,10 @@
 .social-row p {margin:.25rem 0}
 .social-row .actions {display:flex;flex-wrap:wrap;gap:.35rem;margin-top:0}
 .social-plan {grid-column:1/-1}
+.group-chart-card {min-width:0;overflow:hidden}
+.group-chart-card label {margin:12px 0}
+.group-retention-plot {display:block;width:100%;max-height:360px}
+.group-retention-plot text {fill:var(--muted,#aebfd7);font-size:11px}
+.group-retention-legend {display:flex;flex-wrap:wrap;gap:10px 20px;padding:0;margin:12px 0;list-style:none}
+.group-retention-legend li {display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0;overflow-wrap:anywhere}
+.group-color-dot {display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--participant-color);margin-right:6px;flex:none}
