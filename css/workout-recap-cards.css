@@ -80,6 +80,20 @@
   stroke-width: 1.2;
   stroke-linejoin: round;
 }
+[data-muscle-breakdown] .muscle-region { cursor:pointer; }
+[data-muscle-breakdown] .muscle-region:hover,
+[data-muscle-breakdown] .muscle-region:focus-visible { stroke:var(--text);stroke-width:1.6;outline:none; }
+.muscle-breakdown-tooltip {
+  position:fixed;z-index:31;pointer-events:none;text-align:left;
+  min-width:160px;max-width:calc(100vw - 16px);padding:10px 13px;
+  background:#1a2a40;border:1px solid #526d92;border-radius:10px;
+  color:var(--text);box-shadow:0 5px 20px #0006;font-size:.82rem;
+}
+.muscle-breakdown-tooltip[hidden] { display:none; }
+.muscle-breakdown-tooltip dl { margin:6px 0 0;display:grid;gap:5px; }
+.muscle-breakdown-tooltip dl div { display:flex;justify-content:space-between;gap:16px; }
+.muscle-breakdown-tooltip dt { color:var(--muted); }
+.muscle-breakdown-tooltip dd { margin:0;font-weight:700;white-space:nowrap; }
 
 .workout-recap-card .muscle-key { margin: 12px 0 8px; font-size: 0.8rem; }
 .muscle-key span {

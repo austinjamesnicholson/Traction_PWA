@@ -39,16 +39,22 @@ const aliases = {
   calf: "calves",
 };
 
-function figure(regions, label, scores, maximum, incomplete = new Set(), linear = false) {
-  const shapes = Object.entries(regions).map(([muscle, path]) => {
+function figure(regions, label, scores, maximum, incomplete = new Set(), linear = false, breakdown) {
+  const shapes = mirrored => Object.entries(regions).map(([muscle, path]) => {
     const score = scores.get(muscle) || 0;
     const heat = score ? Math.round(linear ? (100 * score) / maximum : 35 + (65 * score) / maximum) : 0;
-    return `<path class="muscle-region${incomplete.has(muscle) ? " muscle-incomplete" : ""}" data-muscle="${muscle}" d="${path}" style="--heat:${heat}%"/>`;
+    const row = breakdown?.get(muscle);
+    const name = row?.muscle || muscle.replace(/\b\w/g, c=>c.toUpperCase());
+    const primary = row?.primaryCount || 0, secondary = row?.secondaryCount || 0;
+    const interaction = breakdown
+      ? ` role="button" tabindex="${mirrored ? -1 : 0}" aria-label="${esc(name)}, ${primary} primary sets, ${secondary} secondary sets" data-muscle-label="${esc(name)}" data-primary="${primary}" data-secondary="${secondary}"`
+      : "";
+    return `<path class="muscle-region${incomplete.has(muscle) ? " muscle-incomplete" : ""}" data-muscle="${muscle}" d="${path}" style="--heat:${heat}%"${interaction}/>`;
   }).join("");
-  return `<figure><svg viewBox="0 0 120 278" aria-hidden="true">
+  return `<figure><svg viewBox="0 0 120 278" ${breakdown ? `role="group" aria-label="${label} muscle targets"` : 'aria-hidden="true"'}>
     <path class="muscle-base" d="${outline} L60 8Z"/>
     <g transform="translate(120 0) scale(-1 1)"><path class="muscle-base" d="${outline} L60 8Z"/></g>
-    <g>${shapes}</g><g transform="translate(120 0) scale(-1 1)">${shapes}</g>
+    <g>${shapes(false)}</g><g transform="translate(120 0) scale(-1 1)">${shapes(true)}</g>
   </svg><figcaption>${label}</figcaption></figure>`;
 }
 
@@ -65,9 +71,10 @@ export function workoutMuscleMap(muscles, unmapped, options = {}) {
   }
   const maximum = Math.max(0, ...scores.values());
   const labels = [...muscles].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  return `<div class="workout-muscle-map"${options.heatmapOnly ? ` role="img" aria-label="${esc(labels.map(([name,count])=>name+" "+number(count)+" weighted sets").join(", "))}"` : ""}>
-    ${figure(front, "Front", scores, maximum || 1, incomplete, !!options.metric)}
-    ${figure(back, "Back", scores, maximum || 1, incomplete, !!options.metric)}
+  return `<div class="workout-muscle-map"${options.breakdown ? ' data-muscle-breakdown role="group" aria-label="Muscle set breakdown"' : options.heatmapOnly ? ` role="img" aria-label="${esc(labels.map(([name,count])=>name+" "+number(count)+" weighted sets").join(", "))}"` : ""}>
+    ${figure(front, "Front", scores, maximum || 1, incomplete, !!options.metric, options.breakdown)}
+    ${figure(back, "Back", scores, maximum || 1, incomplete, !!options.metric, options.breakdown)}
+    ${options.breakdown ? '<div class="muscle-breakdown-tooltip" role="tooltip" hidden><strong data-muscle-tooltip-name></strong><dl><div><dt>Primary target</dt><dd data-muscle-tooltip-primary></dd></div><div><dt>Secondary target</dt><dd data-muscle-tooltip-secondary></dd></div></dl></div>' : ""}
   </div>
   ${options.metric ? `<p class="muscle-key">0 <span aria-hidden="true"></span> ${number(maximum)} ${esc(options.unit || "")} &middot; ${esc(options.metric)}</p>
   ${incomplete.size ? '<p class="fine-print">Dashed outlines indicate incomplete estimates.</p>' : ""}` : `
@@ -75,4 +82,75 @@ export function workoutMuscleMap(muscles, unmapped, options = {}) {
   ${options.heatmapOnly ? "" : `<ul class="muscle-totals" aria-label="Muscle targets and weighted sets">${labels.map(([name, count]) =>
     `<li>${esc(name)} <strong>${number(count)}</strong></li>`).join("")}</ul>
   <p class="fine-print">Primary targets count as one set. Secondary targets count as half.${unmapped ? ` ${unmapped} saved ${unmapped === 1 ? "set has" : "sets have"} no muscle targets.` : ""}</p>`}`}`;
+}
+
+// The interactive breakdown is scoped to the Home heatmap.
+export function bindMuscleBreakdown(root) {
+  if (!root) return;
+  const tooltip = root.querySelector(".muscle-breakdown-tooltip");
+  if (!tooltip) return;
+  let selected = null, pinned = false, dismissListeners;
+  const region = target => target?.closest?.("[data-muscle-label]");
+  function hide() {
+    tooltip.hidden = true;
+    selected = null;
+    pinned = false;
+    dismissListeners?.abort();
+    dismissListeners = null;
+  }
+  function show(target, pin = false) {
+    selected = target;
+    pinned = pin;
+    tooltip.querySelector("[data-muscle-tooltip-name]").textContent = target.dataset.muscleLabel;
+    tooltip.querySelector("[data-muscle-tooltip-primary]").textContent = target.dataset.primary + (target.dataset.primary === "1" ? " set" : " sets");
+    tooltip.querySelector("[data-muscle-tooltip-secondary]").textContent = target.dataset.secondary + (target.dataset.secondary === "1" ? " set" : " sets");
+    tooltip.hidden = false;
+    const bounds = target.getBoundingClientRect(), box = tooltip.getBoundingClientRect();
+    const viewport = document.documentElement;
+    const left = Math.max(8, Math.min(viewport.clientWidth - box.width - 8, bounds.left + bounds.width / 2 - box.width / 2));
+    const above = bounds.top - box.height - 8;
+    const top = above >= 8 ? above : Math.min(viewport.clientHeight - box.height - 8, bounds.bottom + 8);
+    tooltip.style.left = left + "px";
+    tooltip.style.top = Math.max(8, top) + "px";
+    if (!dismissListeners) {
+      dismissListeners = new AbortController();
+      const signal = dismissListeners.signal;
+      document.addEventListener("pointerdown", event => {
+        if (!root.isConnected || !root.contains(event.target)) hide();
+      }, { signal });
+      document.addEventListener("keydown", event => { if (event.key === "Escape") hide(); }, { signal });
+      window.addEventListener("resize", hide, { signal });
+      window.addEventListener("scroll", hide, { capture: true, signal });
+    }
+  }
+  root.addEventListener("pointerover", event => {
+    const target = region(event.target);
+    if (target && event.pointerType !== "touch" && !pinned) show(target);
+  });
+  root.addEventListener("pointerout", event => {
+    if (!pinned && region(event.target) && region(event.relatedTarget) !== selected) hide();
+  });
+  root.addEventListener("focusin", event => {
+    const target = region(event.target);
+    if (target && !pinned) show(target);
+  });
+  root.addEventListener("focusout", event => {
+    if (!pinned && !region(event.relatedTarget)) hide();
+  });
+  const activate = target => {
+    if (pinned && selected?.dataset.muscle === target.dataset.muscle) hide();
+    else show(target, true);
+  };
+  root.addEventListener("click", event => {
+    const target = region(event.target);
+    if (target) activate(target);
+    else if (pinned) hide();
+  });
+  root.addEventListener("keydown", event => {
+    const target = region(event.target);
+    if (target && ["Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      activate(target);
+    }
+  });
 }

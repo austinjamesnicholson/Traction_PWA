@@ -98,6 +98,8 @@ test("volume counts primary once and secondary half per set within rolling seven
     volume.find((v) => v.muscle === exercise.minorMuscle.split(';')[0].trim()).secondary,
     1.5,
   );
+  assert.equal(volume.find(v=>v.muscle===exercise.majorMuscle).primaryCount,3);
+  assert.equal(volume.find(v=>v.muscle===exercise.minorMuscle.split(';')[0].trim()).secondaryCount,3);
 });
 test("substitution and skip apply only to their session and replace each other", () => {
   const s = fixture(),

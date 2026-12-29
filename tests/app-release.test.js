@@ -43,6 +43,10 @@ test("Home shows the workout muscle heatmap instead of volume bars", () => {
   const html=dashboard({store:{state},exercises:[exercise]});
   assert.match(html,/class="workout-muscle-map"/);
   assert.match(html,/data-muscle="pecs"[^>]*--heat:100%/);
+  assert.match(html,/data-muscle="pecs"[^>]*data-primary="1" data-secondary="0"/);
+  assert.match(html,/data-muscle="triceps"[^>]*data-primary="0" data-secondary="1"/);
+  assert.match(html,/data-muscle="quads"[^>]*data-primary="0" data-secondary="0"/);
+  assert.match(html,/role="tooltip" hidden/);
   assert.doesNotMatch(html,/class="volume-bar"|class="muscle-totals"/);
 });
 

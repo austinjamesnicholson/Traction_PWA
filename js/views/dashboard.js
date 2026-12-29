@@ -1,8 +1,8 @@
 import { heading, esc, date, empty } from "../ui.js";
-import { workoutMuscleMap } from "./workout-muscle-map.js";
+import { workoutMuscleMap, bindMuscleBreakdown } from "./workout-muscle-map.js";
 import { muscleId } from "../analytics/muscle-involvement.js";
 import { calendarDays, weekView, routineSchedule } from "../schedule.js";
-export const bindDashboard = () => {};
+export const bindDashboard = () => bindMuscleBreakdown(document.querySelectorAll("[data-muscle-breakdown]")[0]);
 import { greeting } from "../profile-model.js";
 import { recentVolume, sessionSets, completedWorkout } from "../model.js";
 import { APP_VERSION, APP_COMMIT } from "../app-version.js";
@@ -13,6 +13,7 @@ export function dashboard({ store, exercises, routines = [] }) {
     .sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt));
   const active = state.sessions.filter((s) => !s.endedAt);
   const volume = recentVolume(state, exercises);
+  const breakdown = new Map(volume.map(v => [muscleId(v.muscle), v]));
   const today = new Date();
   const routine = routines.find((r) => r.id === state.routine) || routines[0];
   const days = calendarDays(weekView(state.profile), today);
@@ -36,7 +37,7 @@ export function dashboard({ store, exercises, routines = [] }) {
       .join(
         "",
       )}</div><p class="legend"><span class="legend-dot"></span> Completed workout <span class="muted">◷ In progress · Purple: scheduled rest</span></p></section>
-    <section class="card volume-card"><div class="section-head"><div><p class="eyebrow">BALANCE YOUR TRAINING</p><h2>Recent muscle volume</h2><p class="fine-print">Last 7 days</p></div></div>${volume.length ? workoutMuscleMap(new Map(volume.map(v => [muscleId(v.muscle), v.total])), 0, {heatmapOnly:true}) : empty("Your effort will show here", "Log sets to see your muscle balance.")}</section>
+    <section class="card volume-card"><div class="section-head"><div><p class="eyebrow">BALANCE YOUR TRAINING</p><h2>Recent muscle volume</h2><p class="fine-print">Last 7 days</p></div></div>${volume.length ? workoutMuscleMap(new Map(volume.map(v => [muscleId(v.muscle), v.total])), 0, {heatmapOnly:true, breakdown}) : empty("Your effort will show here", "Log sets to see your muscle balance.")}</section>
     <section class="card recent-card"><div class="section-head"><div><p class="eyebrow">THE WORK YOU PUT IN</p><h2>Recent workouts</h2></div><a href="#history">View history</a></div>${active.map((s) => `<a class="workout-row" href="#session/${encodeURIComponent(s.sessionID)}"><span class="workout-icon">◷</span><div><h3>${esc(s.templateName)}</h3><p>In progress · ${date(s.startedAt)}</p></div><span class="badge">Resume</span></a>`).join("")}${
       completed.length
         ? completed

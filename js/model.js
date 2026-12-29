@@ -60,8 +60,12 @@ export function recentVolume(state, exercises, at = new Date()) {
         muscle: target.label,
         primary: 0,
         secondary: 0,
+        primaryCount: 0,
+        secondaryCount: 0,
       };
       total[target.role] += target.involvement;
+      if (target.role === "primary") total.primaryCount++;
+      else total.secondaryCount++;
       totals.set(target.id, total);
     }
   }
