@@ -1,4 +1,6 @@
-import { heading, esc, date, number, empty } from "../ui.js";
+import { heading, esc, date, empty } from "../ui.js";
+import { workoutMuscleMap } from "./workout-muscle-map.js";
+import { muscleId } from "../analytics/muscle-involvement.js";
 import { calendarDays, weekView, routineSchedule } from "../schedule.js";
 export const bindDashboard = () => {};
 import { greeting } from "../profile-model.js";
@@ -34,7 +36,7 @@ export function dashboard({ store, exercises, routines = [] }) {
       .join(
         "",
       )}</div><p class="legend"><span class="legend-dot"></span> Completed workout <span class="muted">◷ In progress · Purple: scheduled rest</span></p></section>
-    <section class="card volume-card"><div class="section-head"><div><p class="eyebrow">BALANCE YOUR TRAINING</p><h2>Recent muscle volume</h2><p class="fine-print">Last 7 days</p></div></div>${volume.length ? `<div class="volume-list">${volume.map((v) => `<div><div class="row between"><strong>${esc(v.muscle)}</strong><span>${number(v.total)} sets</span></div><div class="volume-bar"><span style="width:${(v.primary / volume[0].total) * 100}%"></span><i style="width:${(v.secondary / volume[0].total) * 100}%"></i></div><small>Primary ${number(v.primary)} · Secondary ${number(v.secondary)}</small></div>`).join("")}</div><p class="legend"><span class="legend-dot blue"></span> Primary <span class="legend-dot"></span> Secondary (½ set)</p>` : empty("Your effort will show here", "Log sets to see your muscle balance.")}</section>
+    <section class="card volume-card"><div class="section-head"><div><p class="eyebrow">BALANCE YOUR TRAINING</p><h2>Recent muscle volume</h2><p class="fine-print">Last 7 days</p></div></div>${volume.length ? workoutMuscleMap(new Map(volume.map(v => [muscleId(v.muscle), v.total])), 0, {heatmapOnly:true}) : empty("Your effort will show here", "Log sets to see your muscle balance.")}</section>
     <section class="card recent-card"><div class="section-head"><div><p class="eyebrow">THE WORK YOU PUT IN</p><h2>Recent workouts</h2></div><a href="#history">View history</a></div>${active.map((s) => `<a class="workout-row" href="#session/${encodeURIComponent(s.sessionID)}"><span class="workout-icon">◷</span><div><h3>${esc(s.templateName)}</h3><p>In progress · ${date(s.startedAt)}</p></div><span class="badge">Resume</span></a>`).join("")}${
       completed.length
         ? completed

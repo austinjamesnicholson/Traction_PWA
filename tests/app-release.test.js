@@ -36,6 +36,15 @@ test("Home exposes muscle analytics even for an empty journal and shows version 
   assert.ok(html.indexOf('href="#muscles"') < html.indexOf("Your week at a glance"));
   assert.match(html, /class="home-version muted"[^>]*>Version local<\/p>$/);
 });
+test("Home shows the workout muscle heatmap instead of volume bars", () => {
+  const state=freshState();
+  const exercise={id:"press",name:"Press",majorMuscle:"Pecs",minorMuscle:"Triceps"};
+  state.sets.push({exerciseID:exercise.id,exerciseName:exercise.name,weight:100,reps:10,timestamp:new Date().toISOString()});
+  const html=dashboard({store:{state},exercises:[exercise]});
+  assert.match(html,/class="workout-muscle-map"/);
+  assert.match(html,/data-muscle="pecs"[^>]*--heat:100%/);
+  assert.doesNotMatch(html,/class="volume-bar"|class="muscle-totals"/);
+});
 
 test("manual update check waits for the latest installation over an older waiting worker", async () => {
   const worker = new EventTarget();

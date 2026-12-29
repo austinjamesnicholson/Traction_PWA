@@ -1,6 +1,6 @@
 // Production builds stamp the exact commit. Increment the fallback for local builds.
 const BUILD_COMMIT = null;
-const CACHE = BUILD_COMMIT ? "traction-shell-" + BUILD_COMMIT : "traction-shell-v45";
+const CACHE = BUILD_COMMIT ? "traction-shell-" + BUILD_COMMIT : "traction-shell-v46";
 const ASSETS = [
   "./js/social-model.js",
   "./js/social-controller.js",
@@ -104,6 +104,7 @@ const ASSETS = [
   "./js/charts/strength-data.js",
   "./js/charts/strength-svg.js",
   "./js/charts/strength-history.js",
+  "./js/charts/retained-strength.js",
   "./css/strength-history.css",
   "./js/config.js",
   "./js/cloud.js",

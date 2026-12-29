@@ -185,7 +185,9 @@ test("same-time sets in different sessions have distinct labels and notes are es
   assert.ok(!html.includes("<img"));
   assert.ok(html.includes("\nKeep line two"));
   const markup = strengthHistory(raw);
-  assert.match(markup, /Inspect any visible set/);
+  assert.doesNotMatch(markup, /Inspect any visible set|Drag to rotate|data-view="date-reps"/);
+  assert.match(markup, /data-chart-settings-open/);
+  assert.match(markup, /data-view="retention"/);
   assert.match(markup, /data-strength-history/);
   assert.match(markup, /This routine/);
 });
@@ -239,7 +241,7 @@ function fixture(width = 390) {
     "data-chart-count",
   ])
     single.set(key, node());
-  const views = Object.keys(VIEWS).map((view) => node({ view })),
+  const views = [...Object.keys(VIEWS),"retention"].map((view) => node({ view })),
     filters = [
       "lines",
       "planes",
@@ -256,7 +258,7 @@ function fixture(width = 390) {
       n.type = ["from", "to", "unit"].includes(filter) ? "text" : "checkbox";
       return n;
     });
-  const ranges = ["routine", "all"].map((range) => node({ range }));
+  const ranges = ["routine", "all", "custom"].map((range) => node({ range }));
   const root = {
     isConnected: true,
     querySelector: (selector) => single.get(selector.slice(1, -1)),
@@ -329,8 +331,7 @@ test("bound controls switch views, retain guide state, filter sets, inspect note
   f.views.find((v) => v.dataset.view === "weight-reps").onclick();
   assert.equal(c.state.view, "weight-reps");
   assert.equal(f.filters[0].disabled, true);
-  f.picker.value = "0";
-  f.picker.onchange();
+  f.plot.onclick({detail:0,target:{closest:()=>({dataset:{point:"0"}})}});
   assert.match(f.detail.innerHTML, /Felt strong/);
   const unit = f.filters.find((i) => i.dataset.filter === "unit");
   unit.value = "kg";
@@ -346,6 +347,13 @@ test("bound controls switch views, retain guide state, filter sets, inspect note
   f.views[0].onclick();
   assert.equal(c.state.lines, true);
   assert.equal(f.filters[0].disabled, false);
+  f.views.find(v=>v.dataset.view==="retention").onclick();
+  assert.match(f.plot.innerHTML,/Relative retained strength/);
+  f.ranges.find(b=>b.dataset.range==="custom").onclick();
+  const from=f.filters.find(i=>i.dataset.filter==="from");
+  from.value="2030-01-01";
+  from.onchange();
+  assert.match(f.plot.innerHTML,/No comparable working sets/);
   c.dispose();
   assert.equal(f.plot.onpointerdown, null);
 });

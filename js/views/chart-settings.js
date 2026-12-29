@@ -11,7 +11,7 @@ export function chartSettingsMarkup(profile) {
     ...chartPreferences(),
     ...profile.chartOptions,
   };
-  return `<section class="card interactive-chart-settings"><h2>Interactive charts</h2><p class="fine-print">Weight units are managed in <a href="#settings/general">General Settings</a>. Colorblind mode uses circle, square, triangle, diamond, and plus symbols for effort levels 1-5; an outlined circle means unknown or legacy effort. The Fatigue chart uses symbols and line patterns to distinguish sessions.</p><form id="chart-settings"><div class="chart-setting-options">${[
+  return `<section class="card interactive-chart-settings"><h2>Interactive charts</h2><p class="fine-print">Weight units are managed in <a href="#settings/general">General Settings</a>. Colorblind mode uses circle, square, triangle, diamond, and plus symbols for effort levels 1-5; an outlined circle means unknown or legacy effort. The retained strength chart uses symbols and line patterns to distinguish sessions.</p><form id="chart-settings"><div class="chart-setting-options">${[
     ["colorblind", "Colorblind mode - use distinct point symbols"],
     ["lines", "Iso-weight lines"],
     ["planes", "Iso-weight planes"],

@@ -6,7 +6,6 @@ export const VIEWS = Object.freeze({
   "3d": "3D view",
   "weight-reps": "Weight vs. reps",
   "date-weight": "Date vs. weight",
-  "date-reps": "Date vs. reps",
 });
 export const EFFORT_COLORS = [
   "#60a5fa",

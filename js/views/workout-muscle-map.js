@@ -65,14 +65,14 @@ export function workoutMuscleMap(muscles, unmapped, options = {}) {
   }
   const maximum = Math.max(0, ...scores.values());
   const labels = [...muscles].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  return `<div class="workout-muscle-map">
+  return `<div class="workout-muscle-map"${options.heatmapOnly ? ` role="img" aria-label="${esc(labels.map(([name,count])=>name+" "+number(count)+" weighted sets").join(", "))}"` : ""}>
     ${figure(front, "Front", scores, maximum || 1, incomplete, !!options.metric)}
     ${figure(back, "Back", scores, maximum || 1, incomplete, !!options.metric)}
   </div>
   ${options.metric ? `<p class="muscle-key">0 <span aria-hidden="true"></span> ${number(maximum)} ${esc(options.unit || "")} &middot; ${esc(options.metric)}</p>
   ${incomplete.size ? '<p class="fine-print">Dashed outlines indicate incomplete estimates.</p>' : ""}` : `
   <p class="muscle-key"><span aria-hidden="true"></span> Brighter means more sets</p>
-  <ul class="muscle-totals" aria-label="Muscle targets and weighted sets">${labels.map(([name, count]) =>
+  ${options.heatmapOnly ? "" : `<ul class="muscle-totals" aria-label="Muscle targets and weighted sets">${labels.map(([name, count]) =>
     `<li>${esc(name)} <strong>${number(count)}</strong></li>`).join("")}</ul>
-  <p class="fine-print">Primary targets count as one set. Secondary targets count as half.${unmapped ? ` ${unmapped} saved ${unmapped === 1 ? "set has" : "sets have"} no muscle targets.` : ""}</p>`}`;
+  <p class="fine-print">Primary targets count as one set. Secondary targets count as half.${unmapped ? ` ${unmapped} saved ${unmapped === 1 ? "set has" : "sets have"} no muscle targets.` : ""}</p>`}`}`;
 }

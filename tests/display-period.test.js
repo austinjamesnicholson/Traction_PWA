@@ -147,7 +147,7 @@ test("Home omits week controls, marks completion once and colors scheduled rest 
   assert.equal((html.match(/aria-label="Workout completed"/g) || []).length, 1);
   assert.equal((html.match(/rest-day/g) || []).length, 7);
 });
-test("chart controls live in Settings with a fictional preview and only preset periods on exercise charts", () => {
+test("major chart controls live in Settings and local chart filters are placed inside the settings popup", () => {
   const html = chartSettingsMarkup({
     weightUnit: "kg",
     chartOptions: { planes: true },
@@ -158,9 +158,13 @@ test("chart controls live in Settings with a fictional preview and only preset p
   const exercise = strengthHistory(exampleChartSets());
   assert.match(exercise, /This routine/);
   assert.match(exercise, /All time/);
+  assert.match(exercise, /Date range/);
+  assert.match(exercise, /<dialog[^>]*data-chart-settings/);
+  assert.match(exercise, /data-filter="from"/);
+  assert.match(exercise, /data-filter="to"/);
   assert.doesNotMatch(
     exercise,
-    /data-filter="(?:unit|from|to|lines|planes|projections)"|data-touch-rotate/,
+    /data-filter="(?:unit|lines|planes|projections)"|data-touch-rotate/,
   );
   assert.throws(() => validateDisplaySettings({ weightUnit: "stone" }));
   assert.throws(() =>

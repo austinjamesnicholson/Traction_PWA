@@ -2,6 +2,7 @@ import { weightUnit, chartOptions } from "../display-settings.js";
 import { routinePeriod } from "../routine-period.js";
 import { exampleChartSets } from "../chart-example.js";
 import { esc } from "../ui.js";
+import { retainedStrengthChart } from "./retained-strength.js";
 import {
   EFFORT_COLORS,
   UNKNOWN_COLOR,
@@ -58,29 +59,28 @@ export function strengthHistory(sets, { preview = false, profile = {} } = {}) {
   const points = strengthData(sets, weightUnit(profile)),
     state = { ...initialStrengthState(points), ...chartOptions(profile), unit: weightUnit(profile) };
   const exercise = sets[0]?.exerciseName || "";
-  return `<section class="card strength-history" data-strength-history ${preview ? 'data-preview="true"' : ""} data-exercise="${esc(exercise)}" aria-label="Strength History"><div class="section-head"><div><p class="eyebrow">YOUR PERFORMANCE, OVER TIME</p><h2>${preview ? "Example chart" : "Strength History"}</h2></div></div><p class="strength-intro">Explore resistance and repetitions across dates. Colors show recorded effort, not workout quality.</p><div class="strength-views" role="group" aria-label="Chart perspective">${Object.entries(
-    VIEWS,
-  )
-    .map(
-      ([view, label]) =>
-        `<button type="button" class="secondary" data-view="${view}" aria-pressed="${view === state.view}">${label}</button>`,
-    )
-    .join(
-      "",
-    )}</div><div class="strength-filters"><fieldset><legend>Include sets</legend>${Object.entries(
-    types,
-  )
-    .map(
-      ([key, label]) =>
-        `<label><input type="checkbox" data-filter="${key}" ${state[key] ? "checked" : ""}>${label}</label>`,
-    )
-    .join(
-      "",
-    )}</fieldset><div class="strength-range" role="group" aria-label="History period">${!preview ? '<button type="button" class="secondary" data-range="routine">This routine</button>' : ""}<button type="button" class="secondary" data-range="all">All time</button></div></div><button type="button" class="quiet" data-reset>Reset 3D view</button><p class="fine-print" data-interaction-hint>Drag with a mouse or use arrow keys to rotate. Manage touch rotation and guides in Settings → Interactive charts.</p><p class="fine-print strength-count" data-chart-count aria-live="polite"></p><div class="strength-plot" data-strength-plot>${strengthSVG(visibleStrengthPoints(points, state), state).svg}</div><div class="strength-legend" data-effort-legend aria-label="Effort legend">${effortLegend(state.colorblind)}</div><p class="fine-print" data-unit-note>Older effort scales keep their original meaning and appear gray. Bodyweight logs may show 0 ${state.unit}; this is logged external resistance, not total body mass. Guides show up to 16 weight levels and 16 sessions. Date labels use S for session. Selecting a set highlights its session.</p><div class="strength-inspect"><label>Inspect any visible set<select data-set-picker><option value="">Select a set</option></select></label><div data-overlap hidden></div><div data-point-detail aria-live="polite"><p class="muted">Select a point or choose a set to see its details and notes.</p></div></div></section>`;
+  return `<section class="card strength-history" data-strength-history ${preview ? 'data-preview="true"' : ""} data-exercise="${esc(exercise)}" aria-label="Strength History">
+    <div class="section-head"><h2>${preview ? "Example chart" : "Strength History"}</h2><button type="button" class="quiet chart-settings-gear" data-chart-settings-open aria-label="Chart settings" title="Chart settings"><img src="./icons/settings-gear.svg" alt="" width="20" height="20"></button></div>
+    <div class="strength-views" role="group" aria-label="Chart perspective">${Object.entries({...VIEWS,retention:"Retained strength"}).map(([view,label])=>`<button type="button" class="secondary" data-view="${view}" aria-pressed="${view===state.view}">${label}</button>`).join("")}</div>
+    <div class="strength-plot" data-strength-plot>${strengthSVG(visibleStrengthPoints(points,state),state).svg}</div>
+    <div class="strength-legend" data-effort-legend aria-label="Chart legend">${effortLegend(state.colorblind)}</div>
+    <p class="visually-hidden" data-chart-count aria-live="polite"></p>
+    <div class="strength-inspect" data-inspect hidden><div data-overlap hidden></div><div data-point-detail aria-live="polite"></div></div>
+    <dialog class="chart-local-settings" data-chart-settings aria-label="Chart settings">
+      <form method="dialog"><div class="section-head"><h2>Chart settings</h2><button type="submit" class="quiet" aria-label="Close chart settings">✕</button></div>
+        <div class="strength-filters"><fieldset><legend>Include sets</legend>${Object.entries(types).map(([key,label])=>`<label><input type="checkbox" data-filter="${key}" ${state[key]?"checked":""}>${label}</label>`).join("")}</fieldset>
+          <fieldset><legend>Chart scope</legend><div class="strength-range" role="group" aria-label="History period">${!preview?'<button type="button" class="secondary" data-range="routine">This routine</button>':""}<button type="button" class="secondary" data-range="all">All time</button><button type="button" class="secondary" data-range="custom">Date range</button></div>
+            <div class="strength-range chart-date-range" data-custom-dates hidden><label>From<input type="date" data-filter="from"></label><label>To<input type="date" data-filter="to"></label></div>
+            <p class="form-error" data-date-error hidden>Choose an end date on or after the start date.</p>
+          </fieldset>
+        </div><button type="button" class="secondary" data-reset>Reset 3D view</button><button type="submit" class="primary">Done</button>
+      </form>
+    </dialog>
+  </section>`;
 }
 export function pointDetails(point) {
   if (!point)
-    return '<p class="muted">Select a point or choose a set to see its details and notes.</p>';
+    return '<p class="muted">Select a point to see its details and notes.</p>';
   const fields = [
     [
       point.completionRecorded ? "Completed" : "Logged",
@@ -111,6 +111,7 @@ export function bindStrengthHistory(
     profile = {},
     period = null,
     preview = false,
+    localOptions = {},
   } = {},
 ) {
   const original = strengthData(sets),
@@ -121,10 +122,12 @@ export function bindStrengthHistory(
       ...profile.chartOptions,
       unit: weightUnit(profile),
       range: !preview && period?.start ? "routine" : "all",
+      ...localOptions,
     },
     dataByUnit = new Map([["lb", original]]);
+  if (state.range === "routine" && !period?.start) state.range = "all";
   const plot = root.querySelector("[data-strength-plot]"),
-    picker = root.querySelector("[data-set-picker]"),
+    inspect = root.querySelector("[data-inspect]"),
     detail = root.querySelector("[data-point-detail]"),
     overlap = root.querySelector("[data-overlap]");
   let visible = [],
@@ -136,7 +139,7 @@ export function bindStrengthHistory(
     observer,
     disposed = false;
   const alive = () => !disposed && root.isConnected !== false && active();
-  function render({ updatePicker = true, geometryOnly = false } = {}) {
+  function render({ geometryOnly = false } = {}) {
     if (!alive()) return;
     width = Math.max(280, Math.min(1200, Math.round(plot.clientWidth || 720)));
     height = width < 500 ? 350 : 420;
@@ -147,8 +150,9 @@ export function bindStrengthHistory(
       (p) => state.range !== "routine" || period?.sessionIDs.has(p.sessionID),
     );
     if (!visible.some((p) => p.key === state.selected)) state.selected = null;
-    const result = strengthSVG(visible, state, width, height);
-    projected = result.projected;
+    const retention = state.view === "retention";
+    const result = retention ? retainedStrengthChart(visible.map(p => sets[Number(p.key)]),state,width,height) : strengthSVG(visible,state,width,height);
+    projected = result.projected || [];
     plot.innerHTML = result.svg;
     plot.classList.toggle(
       "touch-rotating",
@@ -156,15 +160,12 @@ export function bindStrengthHistory(
     );
     if (geometryOnly) return;
     const legend = root.querySelector("[data-effort-legend]");
-    if (legend) legend.innerHTML = effortLegend(state.colorblind);
+    if (legend) legend.innerHTML = retention ? result.legend : effortLegend(state.colorblind);
     root
       .querySelectorAll("[data-view]")
       .forEach((b) =>
         b.setAttribute("aria-pressed", String(b.dataset.view === state.view)),
       );
-    const note = root.querySelector("[data-unit-note]");
-    if (note)
-      note.textContent = `Older effort scales keep their original meaning and appear gray. Bodyweight logs may show 0 ${state.unit}; this is external resistance, not total body mass. Guides show up to 16 weight levels and 16 sessions. Date labels use S for session. Selecting a set highlights its session.`;
     const in3D = state.view === "3d";
     root
       .querySelectorAll(
@@ -177,11 +178,6 @@ export function bindStrengthHistory(
     touch?.setAttribute("aria-pressed", String(state.touchRotate));
     if (touch)
       touch.textContent = `Touch rotation: ${state.touchRotate ? "on" : "off"}`;
-    root.querySelector("[data-interaction-hint]").textContent = in3D
-      ? state.touchRotate
-        ? "Drag to rotate. Chart controls are in Settings → Interactive charts. Escape pauses touch rotation."
-        : "Drag with a mouse or use arrow keys. Touch rotation is off; change it in Settings → Interactive charts."
-      : "Select a point or use the set picker. These 2D views work without 3D graphics support.";
     root.querySelector("[data-chart-count]").textContent =
       `${visible.length} of ${all.length} valid sets shown${all.length < sets.length ? `; ${sets.length - all.length} invalid or undated records omitted` : ""}. ${state.from && state.to && state.from > state.to ? "The start date is after the end date." : ""}`;
     root
@@ -189,16 +185,13 @@ export function bindStrengthHistory(
       .forEach((b) =>
         b.setAttribute("aria-pressed", String(b.dataset.range === state.range)),
       );
-    if (updatePicker)
-      picker.innerHTML =
-        '<option value="">Select a set</option>' +
-        visible
-          .map(
-            (p) =>
-              `<option value="${p.key}">${esc(pointDescription(p))}</option>`,
-          )
-          .join("");
-    picker.value = state.selected ?? "";
+    const routineButton = [...root.querySelectorAll("[data-range]")].find(b=>b.dataset.range==="routine");
+    if (routineButton) routineButton.disabled = !period?.start;
+    if (inspect) inspect.hidden = retention || !state.selected;
+    const customDates = root.querySelector("[data-custom-dates]");
+    if (customDates) customDates.hidden = state.range !== "custom";
+    const dateError = root.querySelector("[data-date-error]");
+    if (dateError) dateError.hidden = !(state.range === "custom" && state.from && state.to && state.from > state.to);
     detail.innerHTML = pointDetails(
       visible.find((p) => p.key === state.selected),
     );
@@ -208,7 +201,7 @@ export function bindStrengthHistory(
     queued = true;
     requestFrame(() => {
       queued = false;
-      render({ updatePicker: false, geometryOnly: true });
+      render({ geometryOnly: true });
     });
   }
   function choose(key, matches = []) {
@@ -223,14 +216,15 @@ export function bindStrengthHistory(
     if (select)
       select.onchange = () => {
         state.selected = select.value;
-        render({ updatePicker: false });
+        render();
       };
-    render({ updatePicker: false });
+    render();
   }
   root.querySelectorAll("[data-view]").forEach((button) => {
     button.onclick = () => {
       if (!alive()) return;
       state.view = button.dataset.view;
+      state.selected = null;
       drag = null;
       overlap.hidden = true;
       render();
@@ -248,7 +242,7 @@ export function bindStrengthHistory(
   root.querySelector("[data-reset]").onclick = () => {
     state.yaw = -0.55;
     state.pitch = 0.42;
-    render({ updatePicker: false });
+    render();
   };
   const clearDates = root.querySelector("[data-clear-dates]");
   if (clearDates)
@@ -269,19 +263,19 @@ export function bindStrengthHistory(
       state.touchRotate = !state.touchRotate;
       saveChartPreferences(state.touchRotate);
       drag = null;
-      render({ updatePicker: false });
+      render();
     };
   root.querySelectorAll("[data-range]").forEach((button) => {
     button.onclick = () => {
       if (!alive()) return;
       state.range = button.dataset.range;
-      state.from = "";
-      state.to = "";
+      if (state.range !== "custom") { state.from = ""; state.to = ""; root.querySelectorAll("[data-filter=from], [data-filter=to]").forEach(i=>i.value=""); }
       overlap.hidden = true;
       render();
     };
   });
-  picker.onchange = () => choose(picker.value || null);
+  const gear = root.querySelector("[data-chart-settings-open]");
+  if (gear) gear.onclick = () => root.querySelector("[data-chart-settings]")?.showModal();
   function hit(event) {
     const box = plot.querySelector("svg")?.getBoundingClientRect();
     if (!box?.width || !box.height) return;
@@ -359,7 +353,7 @@ export function bindStrengthHistory(
       state.touchRotate = false;
       // Escape pauses rotation for this mounted chart only.
       drag = null;
-      render({ updatePicker: false });
+      render();
       return;
     }
     if (
@@ -374,7 +368,7 @@ export function bindStrengthHistory(
       state.pitch = Math.max(-1.15, state.pitch - 0.1);
     if (event.key === "ArrowDown")
       state.pitch = Math.min(1.15, state.pitch + 0.1);
-    render({ updatePicker: false });
+    render();
     plot.querySelector("svg")?.focus();
   };
   plot.onclick = (event) => {
@@ -423,11 +417,22 @@ export function bindStrengthHistory(
 }
 export function bindCharts(ctx) {
   const owner = ctx.cloud?.account?.id || "device";
-  ctx.chartControllers?.forEach((c) => c.dispose());
+  if (ctx.chartViewOwner !== owner) {
+    ctx.chartViewOwner = owner;
+    ctx.chartViewOptions = new Map();
+  }
+  ctx.chartControllers?.forEach((c) => {
+    if (c.owner === owner && c.key && c.state) {
+      const keys = ["view","range","from","to","working","warmUp","dropSet","unknown","yaw","pitch"];
+      ctx.chartViewOptions.set(c.key,Object.fromEntries(keys.map(key=>[key,c.state[key]])));
+    }
+    c.dispose();
+  });
   ctx.chartControllers = [
     ...document.querySelectorAll("[data-strength-history]"),
-  ].map((root) =>
-    bindStrengthHistory(
+  ].map((root) => {
+    const key = (root.dataset.preview ? "preview" : ctx.routeKey) + "|" + root.dataset.exercise;
+    const controller = bindStrengthHistory(
       root,
       root.dataset.preview
         ? exampleChartSets()
@@ -438,6 +443,7 @@ export function bindCharts(ctx) {
         active: () => (ctx.cloud?.account?.id || "device") === owner,
         profile: ctx.store.state.profile,
         preview: !!root.dataset.preview,
+        localOptions: ctx.chartViewOptions.get(key),
         period: routinePeriod(
           ctx.store.state,
           ctx.store.state.customRoutines.find(
@@ -449,6 +455,7 @@ export function bindCharts(ctx) {
           ) || ctx.store.state.customRoutines[0],
         ),
       },
-    ),
-  );
+    );
+    return {...controller,key,owner};
+  });
 }

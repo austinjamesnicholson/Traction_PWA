@@ -236,7 +236,7 @@ export function strengthSVG(points, state, width = 720, height = 420) {
     )
     .join("");
   return {
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" class="strength-svg" viewBox="0 0 ${width} ${height}" style="aspect-ratio:${width}/${height}" role="group" tabindex="0" aria-label="Strength History: ${VIEWS[state.view]}. ${state.view === "3d" ? "Arrow keys rotate the chart. " : ""}Select a point or use the set picker below.">${guides}${circles}</svg>`,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" class="strength-svg" viewBox="0 0 ${width} ${height}" style="aspect-ratio:${width}/${height}" role="group" tabindex="0" aria-label="Strength History: ${VIEWS[state.view] || "Date vs. reps"}. ${state.view === "3d" ? "Arrow keys rotate the chart. " : ""}Select a point to inspect its details.">${guides}${circles}</svg>`,
     projected: projected.points,
   };
 }

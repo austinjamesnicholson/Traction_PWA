@@ -17,7 +17,8 @@ import { bindGeneralSettings } from "../js/views/settings-general.js";
 import { effortSymbol, strengthSVG } from "../js/charts/strength-svg.js";
 import { strengthData, initialStrengthState, VIEWS } from "../js/charts/strength-data.js";
 import { effortLegend } from "../js/charts/strength-history.js";
-import { charts } from "../js/charts.js";
+import { retainedStrengthChart } from "../js/charts/retained-strength.js";
+import { referenceSets } from "../scripts/analytics-fixture.mjs";
 import { notify } from "../js/ui.js";
 const builtin = JSON.parse(readFileSync(new URL("../data/exercises.json", import.meta.url)));
 const templates = JSON.parse(readFileSync(new URL("../data/templates.json", import.meta.url)));
@@ -156,12 +157,12 @@ test("General and AI forms save to the owning journal and ignore stale-account a
     assert.equal(s.profile.weightUnit,"kg"); assert.equal(s.profile.aiSharing.identity,true);
   } finally { globalThis.document=old; clearTimeout(notify.timer); }
 });
-test("Fatigue chart distinguishes sessions with symbols and line patterns in colorblind mode", () => {
-  const raw = [0,1,2].map((i) => ({sessionID:"session-"+i,timestamp:`2026-12-${10+i}T10:00:00Z`,weight:100,reps:8,notes:"",setType:"working"}));
-  const html = charts(raw,{chartOptions:{colorblind:true}}).split('<h2>Fatigue</h2>')[1];
-  assert.match(html,/stroke-dasharray="7 3"/);
-  assert.match(html,/<rect class="strength-dot"/);
-  assert.match(html,/S1/);
-  assert.match(html,/S3/);
-  assert.doesNotMatch(charts(raw).split('<h2>Fatigue</h2>')[1],/stroke-dasharray/);
+test("Retained strength chart distinguishes sessions with symbols and date-only legends", () => {
+  const raw = referenceSets();
+  const chart = retainedStrengthChart(raw,{colorblind:true});
+  assert.match(chart.svg,/stroke-dasharray="7 3"/);
+  assert.match(chart.svg,/<rect class="strength-dot"/);
+  assert.match(chart.legend,/\d+\/\d+\/\d+/);
+  assert.doesNotMatch(chart.legend,/S1|session-/);
+  assert.doesNotMatch(retainedStrengthChart(raw,{colorblind:false}).svg,/stroke-dasharray="7 3"/);
 });

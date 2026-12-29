@@ -767,18 +767,18 @@
 .exercise-entry-charts { grid-area: charts; min-width: 0; }
 .exercise-entry-log { grid-area: log; min-width: 0; }
 
-@media (orientation: landscape) and (min-width: 660px) {
-  .app-shell:has(.exercise-entry-layout) {
+@media (orientation: landscape) {
+  .app-shell {
     --entry-header-height: calc(54px + env(safe-area-inset-top, 0px));
     --entry-rail-width: calc(64px + env(safe-area-inset-right, 0px));
     display: block;
   }
-  .app-shell:has(.exercise-entry-layout) .workspace {
+  .app-shell .workspace {
     width: 100%;
     margin: 0;
     padding: 0;
   }
-  .app-shell:has(.exercise-entry-layout) .topbar {
+  .app-shell .topbar {
     position: sticky;
     top: 0;
     z-index: 19;
@@ -787,7 +787,7 @@
     padding: env(safe-area-inset-top, 0px) max(14px, env(safe-area-inset-right, 0px))
       0 max(14px, env(safe-area-inset-left, 0px));
   }
-  .app-shell:has(.exercise-entry-layout) .sidebar {
+  .app-shell .sidebar {
     inset: var(--entry-header-height) 0 0 auto;
     width: var(--entry-rail-width);
     height: auto;
@@ -797,15 +797,15 @@
     border: 0;
     border-left: 1px solid var(--line);
   }
-  .app-shell:has(.exercise-entry-layout) .sidebar :is(.brand, .sidebar-label, .sidebar-bottom) {
+  .app-shell .sidebar :is(.brand, .sidebar-label, .sidebar-bottom) {
     display: none;
   }
-  .app-shell:has(.exercise-entry-layout) .sidebar nav {
+  .app-shell .sidebar nav {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
     padding: 0;
   }
-  .app-shell:has(.exercise-entry-layout) .sidebar nav a {
+  .app-shell .sidebar nav a {
     flex-direction: column;
     justify-content: center;
     gap: 3px;
@@ -813,19 +813,24 @@
     min-height: 46px;
     font-size: 0.65rem;
   }
-  .app-shell:has(.exercise-entry-layout) .sidebar nav a span {
+  .app-shell .sidebar nav a span {
     width: auto;
     font-size: inherit;
   }
-  .app-shell:has(.exercise-entry-layout) .workspace > footer {
+  .app-shell .workspace > footer {
     display: none;
   }
-  #main:has(.exercise-entry-layout) {
+  #main {
     width: calc(100% - var(--entry-rail-width));
     margin-inline: 0 auto;
-    height: calc(100dvh - var(--entry-header-height));
     padding: 14px clamp(10px, 2vw, 30px) max(8px, env(safe-area-inset-bottom, 0px))
       max(clamp(10px, 2vw, 30px), env(safe-area-inset-left, 0px));
+  }
+}
+
+@media (orientation: landscape) and (min-width: 660px) {
+  #main:has(.exercise-entry-layout) {
+    height: calc(100dvh - var(--entry-header-height));
   }
   .keyboard-open #main:has(.exercise-entry-layout) {
     height: max(155px, calc(var(--keyboard-viewport-height, 100dvh) - var(--entry-header-height)));
