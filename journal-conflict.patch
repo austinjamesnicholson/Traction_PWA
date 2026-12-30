@@ -1,0 +1,10 @@
+--- a/supabase/schema.sql
++++ b/supabase/schema.sql
+@@ -69,3 +69,6 @@
+   if saved.user_id is null then
+-    raise exception 'Journal changed on another device' using errcode = '40001';
++    -- Return a conflict to Traction's bounded retry loop. Raising SQLSTATE
++    -- 40001 instead can cause the same stale transaction to be retried.
++    perform set_config('response.status', '409', true);
++    return jsonb_build_object('code', '40001', 'message', 'Journal changed on another device');
+   end if;

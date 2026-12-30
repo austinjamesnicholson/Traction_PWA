@@ -8,3 +8,5 @@ dist/
 
 # Private account exports and local concepts
 work/
+/docs/exercise-migration
+/docs/research
