@@ -251,6 +251,7 @@ export function commitExerciseSets(
         exerciseName,
         ...values,
         timestamp: row.timestamp,
+        recordedAt: new Date().toISOString(),
         entryOrder: index,
       });
     }

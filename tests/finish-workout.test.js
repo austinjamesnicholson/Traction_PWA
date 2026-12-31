@@ -181,6 +181,6 @@ test("finish UI identifies real drafts, offers review links and an explicit disc
     await form.onsubmit({preventDefault(){},target:{}});
     assert.ok(store.state.sessions[0].endedAt);
     assert.deepEqual(store.state.sets,s.sets);
-    assert.equal(globalThis.location.hash,"#history/finish");
+    assert.equal(globalThis.location.hash,"#recap/finish");
   } finally {Object.assign(globalThis,before);clearTimeout(notify.timer);}
 });

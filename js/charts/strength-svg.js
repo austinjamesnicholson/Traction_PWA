@@ -1,5 +1,6 @@
 import { esc } from "../ui.js";
 import {
+  sessionColor,
   normalize,
   project3D,
   projectStrength,
@@ -232,7 +233,7 @@ export function strengthSVG(points, state, width = 720, height = 420) {
     .sort((a, b) => a.depth - b.depth)
     .map(
       (p) =>
-        `<g class="strength-point ${state.selected === p.key ? "is-selected" : ""} ${p.sessionID === selectedSession ? "same-session" : ""}" data-point="${p.key}" role="button" tabindex="0" aria-label="${esc(pointDescription(p))}" aria-pressed="${state.selected === p.key}"><circle class="strength-hit" cx="${n(p.x)}" cy="${n(p.y)}" r="13"/>${effortSymbol(p.effort, p.color, p.x, p.y, state.selected === p.key ? 7 : 5, state.colorblind)}<title>${esc(pointDescription(p))}</title></g>`,
+        `<g class="strength-point ${state.selected === p.key ? "is-selected" : ""} ${p.sessionID === selectedSession ? "same-session" : ""}" data-point="${p.key}" role="button" tabindex="0" aria-label="${esc(pointDescription(p))}" aria-pressed="${state.selected === p.key}"><circle class="strength-hit" cx="${n(p.x)}" cy="${n(p.y)}" r="13"/>${effortSymbol(p.effort, state.dateColors ? sessionColor(p.sessionNumber) : p.color, p.x, p.y, state.selected === p.key ? 7 : 5, state.colorblind)}<title>${esc(pointDescription(p))}</title></g>`,
     )
     .join("");
   return {

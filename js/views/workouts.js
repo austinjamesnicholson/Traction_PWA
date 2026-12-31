@@ -284,7 +284,7 @@ export function bindSession(ctx, id) {
             throw Error("Your account changed. Reopen the workout.");
           finishWorkout(state, id, { discardDrafts: pending.length > 0, expectedDrafts });
         });
-        location.hash = "#history/" + encodeURIComponent(id);
+        location.hash = "#recap/" + encodeURIComponent(id);
         notify("Workout completed. Nice work.");
       },
       pending.length ? "Discard drafts & finish" : "Finish workout",

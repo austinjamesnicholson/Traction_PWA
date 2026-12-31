@@ -36,8 +36,17 @@ function guidance(ctx, id, name, entry) {
       session,
       ctx.exercises,
     );
-  return `<p class="guidance-headline">${esc(result.headline)}</p>${guidanceTable(ctx, id, name, result)}<p class="guidance-why">${esc(shortText(result.summary, 600))}</p>${result.sessionSuggestion ? (result.sessionSuggestion.length <= 160 ? `<p class="guidance-caution">${esc(result.sessionSuggestion)}</p>` : `<details class="guidance-original"><summary>Original guidance notes</summary><p>${esc(result.sessionSuggestion)}</p></details>`) : ""}${comparisonPreview(ctx, name)}${stale ? '<p class="fine-print">Saved targets retained; refresh when you want new guidance.</p>' : ""}`;
+  return `<p class="guidance-headline">${esc(result.headline)}</p>${guidanceTable(ctx, id, name, result)}${guidanceSummary(result.summary)}${result.sessionSuggestion ? (result.sessionSuggestion.length <= 160 ? `<p class="guidance-caution">${esc(result.sessionSuggestion)}</p>` : `<details class="guidance-original"><summary>Original guidance notes</summary><p>${esc(result.sessionSuggestion)}</p></details>`) : ""}${comparisonPreview(ctx, name)}${stale ? '<p class="fine-print">Saved targets retained; refresh when you want new guidance.</p>' : ""}`;
 }
+function guidanceSummary(summary) {
+  const lines = shortText(summary, 600).split(/\n+/).filter(Boolean);
+  const labels = ["Most recent session", "Earlier history", "Current workout", "Progression"];
+  if (lines.length === 4 && lines.every((line, i) => line.startsWith(labels[i] + ":"))) {
+    return `<dl class="guidance-evidence">${lines.map((line,i) => `<dt>${labels[i]}</dt><dd>${esc(line.slice(labels[i].length + 1).trim())}</dd>`).join("")}</dl>`;
+  }
+  return `<p class="guidance-why">${esc(shortText(summary, 600))}</p>`;
+}
+
 export function recommendationCard(ctx, id, name) {
   const user = ctx.cloud?.account;
   const saved = savedRecommendation(ctx.store.state, id, name);

@@ -24,6 +24,7 @@ import {
   bindSession,
 } from "./views/workouts.js";
 import { hub, bindHub, hasUnsavedChanges, clearDirty } from "./views/hub.js";
+import { workoutRecapPage, bindWorkoutRecapCards } from "./views/workout-recap-cards.js";
 import { history, bindHistory, database, bindEdit } from "./views/history.js";
 import {
   profile,
@@ -73,6 +74,7 @@ try {
     session: [session, bindSession],
     hub: [hub, bindHub],
     history: [history, bindHistory],
+    recap: [workoutRecapPage, bindWorkoutRecapCards],
     database: [database, bindEdit],
     profile: [profile, bindProfile],
     settings: [settings, bindSettings],
@@ -200,7 +202,7 @@ try {
         });
       const current = ["session", "hub", "friends", "group"].includes(page)
         ? "workouts"
-        : ["database", "exercises"].includes(page)
+        : ["database", "exercises", "recap"].includes(page)
           ? "history"
           : page === "muscles" ? "dashboard" : page;
       document.querySelectorAll("[data-page]").forEach((a) => {

@@ -147,7 +147,7 @@ test("Home omits week controls, marks completion once and colors scheduled rest 
   assert.equal((html.match(/aria-label="Workout completed"/g) || []).length, 1);
   assert.equal((html.match(/rest-day/g) || []).length, 7);
 });
-test("major chart controls live in Settings and local chart filters are placed inside the settings popup", () => {
+test("major chart controls and filters are available inside the settings popup", () => {
   const html = chartSettingsMarkup({
     weightUnit: "kg",
     chartOptions: { planes: true },
@@ -162,10 +162,8 @@ test("major chart controls live in Settings and local chart filters are placed i
   assert.match(exercise, /<dialog[^>]*data-chart-settings/);
   assert.match(exercise, /data-filter="from"/);
   assert.match(exercise, /data-filter="to"/);
-  assert.doesNotMatch(
-    exercise,
-    /data-filter="(?:unit|lines|planes|projections)"|data-touch-rotate/,
-  );
+  for (const option of ["lines","planes","projections","touchRotate","colorblind","dateColors"])
+    assert.match(exercise, new RegExp('data-filter="' + option + '"'));
   assert.throws(() => validateDisplaySettings({ weightUnit: "stone" }));
   assert.throws(() =>
     validateDisplaySettings({ chartOptions: { planes: "yes" } }),
@@ -179,7 +177,7 @@ test("Settings changes preview immediately and prevents writes after account swi
   const elements = {
     weightUnit: { value: "kg" },
     ...Object.fromEntries(
-      ["lines", "planes", "dateLines", "datePlanes", "projections", "touchRotate", "colorblind"].map((k) => [
+      ["lines", "planes", "dateLines", "datePlanes", "projections", "touchRotate", "colorblind", "dateColors"].map((k) => [
         k,
         { checked: k === "planes" },
       ]),

@@ -14,6 +14,8 @@ export const EFFORT_COLORS = [
   "#e4a52f",
   "#ec688b",
 ];
+export const SESSION_PALETTE = ["#71a5ff","#4bd4c1","#f3ac68","#bb9cff","#ef84a7","#d2d66b"];
+export const sessionColor = (number) => SESSION_PALETTE[number - 1] || `hsl(${Math.round(number * 137.508) % 360} 72% 67%)`;
 export const UNKNOWN_COLOR = "#8898ad";
 export function localDay(value) {
   const d = new Date(value);
@@ -26,6 +28,7 @@ export function initialStrengthState(points) {
     pitch: 0.42,
     touchRotate: true,
     colorblind: false,
+    dateColors: false,
     lines: true,
     planes: false,
     dateLines: true,

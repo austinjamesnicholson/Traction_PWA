@@ -39,6 +39,7 @@ export const DEFAULT_CHART_OPTIONS = Object.freeze({
   projections: false,
   touchRotate: true,
   colorblind: false,
+  dateColors: false,
 });
 export const chartOptions = (profile) => ({
   ...DEFAULT_CHART_OPTIONS,

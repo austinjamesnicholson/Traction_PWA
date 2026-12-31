@@ -1,10 +1,11 @@
-import { weightUnit, chartOptions } from "../display-settings.js";
+import { weightUnit, chartOptions, DEFAULT_CHART_OPTIONS } from "../display-settings.js";
 import { routinePeriod } from "../routine-period.js";
 import { exampleChartSets } from "../chart-example.js";
 import { esc } from "../ui.js";
 import { retainedStrengthChart } from "./retained-strength.js";
 import {
   EFFORT_COLORS,
+  sessionColor,
   UNKNOWN_COLOR,
   VIEWS,
   initialStrengthState,
@@ -55,6 +56,12 @@ export function effortLegend(symbols = false) {
   return [...effortLabels, "Not recorded / previous definition"].map((label, i) =>
     `<span><svg viewBox="0 0 24 24" aria-hidden="true">${effortSymbol(i < 5 ? i + 1 : null, EFFORT_COLORS[i] || UNKNOWN_COLOR, 12, 12, 6, symbols)}</svg>${label}</span>`).join("");
 }
+function dateLegend(points) {
+  const sessions = new Map(points.map(p => [p.sessionID, p]));
+  return [...sessions.values()].map(p => `<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="${sessionColor(p.sessionNumber)}"/></svg>${esc(new Date(p.date).toLocaleDateString())} ? S${p.sessionNumber}</span>`).join("");
+}
+const chartLabels = { lines: "Iso-weight lines", planes: "Iso-weight planes", dateLines: "Date/session lines", datePlanes: "Date/session planes", projections: "Vertical projections", touchRotate: "Touch rotation", colorblind: "Colorblind symbols", dateColors: "Color by workout date" };
+
 export function strengthHistory(sets, { preview = false, profile = {} } = {}) {
   const points = strengthData(sets, weightUnit(profile)),
     state = { ...initialStrengthState(points), ...chartOptions(profile), unit: weightUnit(profile) };
@@ -63,12 +70,12 @@ export function strengthHistory(sets, { preview = false, profile = {} } = {}) {
     <div class="section-head"><h2>${preview ? "Example chart" : "Strength History"}</h2><button type="button" class="quiet chart-settings-gear" data-chart-settings-open aria-label="Chart settings" title="Chart settings"><img src="./icons/settings-gear.svg" alt="" width="20" height="20"></button></div>
     <div class="strength-views" role="group" aria-label="Chart perspective">${Object.entries({...VIEWS,retention:"Retained strength"}).map(([view,label])=>`<button type="button" class="secondary" data-view="${view}" aria-pressed="${view===state.view}">${label}</button>`).join("")}</div>
     <div class="strength-plot" data-strength-plot>${strengthSVG(visibleStrengthPoints(points,state),state).svg}</div>
-    <div class="strength-legend" data-effort-legend aria-label="Chart legend">${effortLegend(state.colorblind)}</div>
+    <div class="strength-legend" data-effort-legend aria-label="Chart legend">${state.dateColors ? dateLegend(visibleStrengthPoints(points,state)) : effortLegend(state.colorblind)}</div>
     <p class="visually-hidden" data-chart-count aria-live="polite"></p>
     <div class="strength-inspect" data-inspect hidden><div data-overlap hidden></div><div data-point-detail aria-live="polite"></div></div>
     <dialog class="chart-local-settings" data-chart-settings aria-label="Chart settings">
       <form method="dialog"><div class="section-head"><h2>Chart settings</h2><button type="submit" class="quiet" aria-label="Close chart settings">✕</button></div>
-        <div class="strength-filters"><fieldset><legend>Include sets</legend>${Object.entries(types).map(([key,label])=>`<label><input type="checkbox" data-filter="${key}" ${state[key]?"checked":""}>${label}</label>`).join("")}</fieldset>
+        <div class="strength-filters"><fieldset><legend>Display</legend>${Object.entries(chartLabels).map(([key,label])=>`<label><input type="checkbox" data-filter="${key}" ${state[key]?"checked":""}>${label}</label>`).join("")}</fieldset><fieldset><legend>Include sets</legend>${Object.entries(types).map(([key,label])=>`<label><input type="checkbox" data-filter="${key}" ${state[key]?"checked":""}>${label}</label>`).join("")}</fieldset>
           <fieldset><legend>Chart scope</legend><div class="strength-range" role="group" aria-label="History period">${!preview?'<button type="button" class="secondary" data-range="routine">This routine</button>':""}<button type="button" class="secondary" data-range="all">All time</button><button type="button" class="secondary" data-range="custom">Date range</button></div>
             <div class="strength-range chart-date-range" data-custom-dates hidden><label>From<input type="date" data-filter="from"></label><label>To<input type="date" data-filter="to"></label></div>
             <p class="form-error" data-date-error hidden>Choose an end date on or after the start date.</p>
@@ -112,6 +119,7 @@ export function bindStrengthHistory(
     period = null,
     preview = false,
     localOptions = {},
+    savePreferences = () => {},
   } = {},
 ) {
   const original = strengthData(sets),
@@ -150,6 +158,7 @@ export function bindStrengthHistory(
       (p) => state.range !== "routine" || period?.sessionIDs.has(p.sessionID),
     );
     if (!visible.some((p) => p.key === state.selected)) state.selected = null;
+    state.sessionNumbers = new Map(all.map(p => [p.sessionID, p.sessionNumber]));
     const retention = state.view === "retention";
     const result = retention ? retainedStrengthChart(visible.map(p => sets[Number(p.key)]),state,width,height) : strengthSVG(visible,state,width,height);
     projected = result.projected || [];
@@ -160,12 +169,13 @@ export function bindStrengthHistory(
     );
     if (geometryOnly) return;
     const legend = root.querySelector("[data-effort-legend]");
-    if (legend) legend.innerHTML = retention ? result.legend : effortLegend(state.colorblind);
+    if (legend) legend.innerHTML = retention ? result.legend : state.dateColors ? dateLegend(visible) : effortLegend(state.colorblind);
     root
       .querySelectorAll("[data-view]")
       .forEach((b) =>
         b.setAttribute("aria-pressed", String(b.dataset.view === state.view)),
       );
+    root.querySelectorAll("[data-filter]").forEach(input => { if (input.type === "checkbox") input.checked = !!state[input.dataset.filter]; });
     const in3D = state.view === "3d";
     root
       .querySelectorAll(
@@ -235,6 +245,7 @@ export function bindStrengthHistory(
       if (!alive()) return;
       state[input.dataset.filter] =
         input.type === "checkbox" ? input.checked : input.value;
+      if (Object.hasOwn(DEFAULT_CHART_OPTIONS, input.dataset.filter)) savePreferences(input.dataset.filter, state[input.dataset.filter]);
       overlap.hidden = true;
       render();
     };
@@ -444,6 +455,11 @@ export function bindCharts(ctx) {
         profile: ctx.store.state.profile,
         preview: !!root.dataset.preview,
         localOptions: ctx.chartViewOptions.get(key),
+        savePreferences: (name, value) => {
+          if ((ctx.cloud?.account?.id || "device") !== owner) return;
+          ctx.store.update(s => { s.profile.chartOptions = { ...chartOptions(s.profile), [name]: value }; });
+          ctx.chartControllers?.forEach(c => c.setPreferences(ctx.store.state.profile));
+        },
         period: routinePeriod(
           ctx.store.state,
           ctx.store.state.customRoutines.find(

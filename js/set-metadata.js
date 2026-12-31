@@ -7,6 +7,7 @@ export const METADATA_FIELDS = [
   "setNumber",
   "setStartedAt",
   "completedAt",
+  "recordedAt",
   "restSeconds",
   "restSource",
   "prescribedRestSeconds",
@@ -25,7 +26,7 @@ export function validateSetMetadata(row) {
     (row.effortModel !== EFFORT_MODEL || row.effortScale !== 5)
   )
     throw Error("Invalid effort definition.");
-  for (const key of ["setStartedAt", "completedAt"])
+  for (const key of ["setStartedAt", "completedAt", "recordedAt"])
     if (row[key] != null && !iso(row[key])) throw Error("Invalid set timing.");
   if (
     row.setStartedAt &&

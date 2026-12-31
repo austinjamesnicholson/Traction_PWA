@@ -109,18 +109,17 @@
   border: 0;
   box-shadow: none;
   padding: 0;
-  margin: 56px 0 0;
+  margin: 12px 0 0;
   max-width: 440px;
   width: 100%;
   font-family: Arial, sans-serif;
 }
 .logging-card > .section-head {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  min-height: 42px;
 }
 #set-rows {
   display: grid;
@@ -910,3 +909,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.set-entry-help { border: 1px solid currentColor; border-radius: 50%; min-width: 34px; min-height: 34px; padding: 0; }
+.set-recorded-time { color: var(--muted); font-size: 0.75rem; text-align: right; }
+.guidance-evidence { display: grid; gap: 6px; margin: 12px 0; }
+.guidance-evidence dt { font-weight: 650; }
+.guidance-evidence dd { margin: 0 0 8px; line-height: 1.45; }

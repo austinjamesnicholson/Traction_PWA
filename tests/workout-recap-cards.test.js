@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { workoutCardData } from "../js/workout-card-data.js";
-import { bindHistory, history } from "../js/views/history.js";
+import { history } from "../js/views/history.js";
+
+import { workoutRecapPage, bindWorkoutRecapCards } from "../js/views/workout-recap-cards.js";
 
 const workout = (sessionID, day, extra = {}) => ({
   sessionID,
@@ -60,29 +62,20 @@ test("completed recap opens cards and the exercise picker updates the trend", ()
   assert.match(history(ctx, "current"), /View workout cards/);
   assert.doesNotMatch(history(ctx, "canceled"), /View workout cards/);
   assert.doesNotMatch(history(ctx, "active"), /View workout cards/);
-  const button = {}, picker = { value: "1" }, trend = {}, done = {};
-  const dialog = {
-    querySelector: (selector) => ({
-      form: {}, "#recap-trend-exercise": picker, "#recap-trend": trend,
-      ".actions [data-close]": done,
-    })[selector],
-    querySelectorAll: () => [],
-    showModal() { this.open = true; },
-  };
+  assert.match(history(ctx, "current"), /href="#recap\/current"/);
+  const markup = workoutRecapPage(ctx, "current");
+  assert.match(markup, /Push &lt;day&gt;/);
+  assert.match(markup, /Bench &lt;press&gt;/);
+  assert.match(markup, /data-muscle="pecs"[^>]*--heat:100%/);
+  assert.match(markup, /No earlier comparable sets/);
+  assert.match(workoutRecapPage(ctx, "canceled"), /unavailable/);
+  const picker = { value: "1" }, trend = {};
   const priorDocument = globalThis.document;
   globalThis.document = {
-    querySelector: (selector) => ({ "#modal": dialog, "#view-workout-cards": button })[selector],
-    querySelectorAll: () => [],
+    querySelector: selector => ({"#recap-trend-exercise":picker, "#recap-trend":trend})[selector],
   };
   try {
-    bindHistory(ctx, "current");
-    button.onclick();
-    assert.equal(dialog.open, true);
-    assert.equal(done.textContent, "Done");
-    assert.match(dialog.innerHTML, /Push &lt;day&gt;/);
-    assert.match(dialog.innerHTML, /Bench &lt;press&gt;/);
-    assert.match(dialog.innerHTML, /data-muscle="pecs"[^>]*--heat:100%/);
-    assert.match(dialog.innerHTML, /No earlier comparable sets/);
+    bindWorkoutRecapCards(ctx, "current");
     picker.onchange();
     assert.match(trend.innerHTML, /<h3>Row<\/h3>/);
   } finally {

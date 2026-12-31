@@ -1,5 +1,5 @@
 import { fromPounds, weightText } from "../display-settings.js";
-import { date, esc, modal, number } from "../ui.js";
+import { date, esc, empty, heading, number } from "../ui.js";
 import { workoutCardData } from "../workout-card-data.js";
 import { workoutMuscleMap } from "./workout-muscle-map.js";
 
@@ -70,19 +70,22 @@ export function workoutRecapCards(session, data) {
   </div>`;
 }
 
+export function workoutRecapPage(ctx, id) {
+  const session = ctx.store.state.sessions.find((entry) => entry.sessionID === id);
+  if (!session?.endedAt || session.cancelledAt) return empty("Workout recap unavailable");
+  const data = workoutCardData(ctx.store.state, session, ctx.exercises);
+  return heading("WORKOUT COMPLETE", "Workout cards", session.templateName,
+    `<div class="actions"><a class="secondary" href="#history/${encodeURIComponent(id)}">View workout details</a><a class="primary" href="#dashboard">Done</a></div>`)
+    + workoutRecapCards(session, data);
+}
+
 export function bindWorkoutRecapCards(ctx, id) {
-  const button = document.querySelector("#view-workout-cards");
-  if (!button) return;
-  button.onclick = () => {
-    const state = ctx.store.state;
-    const session = state.sessions.find((entry) => entry.sessionID === id);
-    if (!session?.endedAt || session.cancelledAt) return;
-    const data = workoutCardData(state, session, ctx.exercises);
-    const dialog = modal("Workout cards", workoutRecapCards(session, data));
-    dialog.querySelector(".actions [data-close]").textContent = "Done";
-    const picker = dialog.querySelector("#recap-trend-exercise");
-    if (picker) picker.onchange = () => {
-      dialog.querySelector("#recap-trend").innerHTML = workoutTrendCard(data.trends[picker.value], data.unit);
-    };
+  const picker = document.querySelector("#recap-trend-exercise");
+  if (!picker) return;
+  const session = ctx.store.state.sessions.find((entry) => entry.sessionID === id);
+  if (!session?.endedAt || session.cancelledAt) return;
+  const data = workoutCardData(ctx.store.state, session, ctx.exercises);
+  picker.onchange = () => {
+    document.querySelector("#recap-trend").innerHTML = workoutTrendCard(data.trends[picker.value], data.unit);
   };
 }

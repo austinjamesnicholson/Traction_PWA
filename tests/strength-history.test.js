@@ -12,6 +12,7 @@ import {
   nearbyPoints,
   VIEWS,
   UNKNOWN_COLOR,
+  sessionColor,
 } from "../js/charts/strength-data.js";
 import { strengthSVG, pointDescription } from "../js/charts/strength-svg.js";
 import {
@@ -19,6 +20,7 @@ import {
   pointDetails,
   bindStrengthHistory,
 } from "../js/charts/strength-history.js";
+import { retainedStrengthChart } from "../js/charts/retained-strength.js";
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, `${a} != ${b}`);
 test("all 18 reference sets preserve raw values, original numbering, defined effort and notes", () => {
   const sets = referenceSets(),
@@ -470,4 +472,17 @@ test("large history remains deterministic without dropping valid sets", () => {
   assert.ok(
     projected.points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)),
   );
+});
+
+test("date colors match retained strength across views and after filtering", () => {
+  const sets = referenceSets(), points = strengthData(sets);
+  const sessionNumbers = new Map(points.map(p => [p.sessionID, p.sessionNumber]));
+  const state = { ...initialStrengthState(points), dateColors: true, sessionNumbers };
+  const sessionID = points.at(-1).sessionID;
+  const selected = points.filter(p => p.sessionID === sessionID);
+  const color = sessionColor(sessionNumbers.get(sessionID));
+  for (const view of Object.keys(VIEWS))
+    assert.ok(strengthSVG(selected, { ...state, view }).svg.includes('fill="' + color + '"'));
+  const retention = retainedStrengthChart(sets.filter(s => s.sessionID === sessionID), state);
+  assert.ok(retention.svg.includes('stroke="' + color + '"'));
 });

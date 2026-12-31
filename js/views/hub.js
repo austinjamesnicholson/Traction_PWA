@@ -70,7 +70,7 @@ export function hub(ctx, id, name) {
   ctx.store.state.sets.filter((s) => s.exerciseName === name),
   ctx.store.state.profile,
 )}</div></div>` +
-    `<div class="exercise-entry-log" role="region" aria-label="Set entry" tabindex="0"><section class="card logging-card"><div class="section-head"><div><p class="eyebrow">THE WORK HAPPENS HERE</p><h2>Current session</h2></div><span class="badge" id="draft-status">${dirty ? "Draft restored" : "Ready to log"}</span></div><form id="sets-form"><div id="set-rows"></div><p class="form-error" id="set-error" role="alert"></p><div class="set-entry-actions"><button type="button" id="add-set" class="secondary">＋ Add set</button><button type="submit" class="primary">Save sets</button><button type="button" id="discard" class="quiet">Discard changes</button></div></form><p class="fine-print">Faint values are AI defaults. Leave them to accept, or tap and type your own. Save sets records the values. Drafts stay on this device until you save or discard them. Use 0 ${weightUnit(ctx.store.state.profile)} for bodyweight sets.</p></section><details class="entry-context"><summary>Your machine setup</summary>${setupNotesEditor(ctx, name)}</details></div>
+    `<div class="exercise-entry-log" role="region" aria-label="Set entry" tabindex="0"><section class="card logging-card"><div class="section-head"><h2>Set Entry</h2><button type="button" class="quiet set-entry-help" id="set-entry-help" aria-label="About set entry">?</button><span class="visually-hidden" id="draft-status">${dirty ? "Draft restored" : "Ready to log"}</span></div><form id="sets-form"><div id="set-rows"></div><p class="form-error" id="set-error" role="alert"></p><div class="set-entry-actions"><button type="button" id="add-set" class="secondary">＋ Add set</button><button type="submit" class="primary">Save sets</button><button type="button" id="discard" class="quiet">Discard changes</button></div></form></section><details class="entry-context"><summary>Your machine setup</summary>${setupNotesEditor(ctx, name)}</details></div>
 </div>`
   );
 }
@@ -79,6 +79,9 @@ export function bindHub(ctx, id, name) {
     exercise = ctx.exercises.find((e) => e.name === name);
   if (!session || !exercise || session.endedAt) return;
   bindSetupNotes(ctx, name);
+  const help = document.querySelector("#set-entry-help");
+  if (help) help.onclick = () => modal("About set entry",
+    `<dl><dt>Weight</dt><dd>Load used, or 0 for bodyweight.</dd><dt>Reps</dt><dd>Number of repetitions completed.</dd><dt>Type</dt><dd>Warm-up prepares you; working sets train the muscle; dropsets continue with reduced weight.</dd><dt>Effort</dt><dd>How close you were to failure, from very easy to failure.</dd><dt>Notes</dt><dd>Optional details about technique or how the set felt.</dd></dl><p>Faint values are AI targets. Leave them to accept or enter your own values. Save sets records them in your journal. Unsaved drafts stay on this device.</p>`);
   const rowsNode = document.querySelector("#set-rows");
   const rowState = (row) => {
     const saved = ctx.store.state.sets.find((s) => s.setID === row.setID);

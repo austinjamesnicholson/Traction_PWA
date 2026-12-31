@@ -2,12 +2,13 @@
 import { effortSymbol } from "./strength-svg.js";
 import { esc } from "../ui.js";
 
-const palette = ["#71a5ff","#4bd4c1","#f3ac68","#bb9cff","#ef84a7","#d2d66b"];
+import { sessionColor, strengthData } from "./strength-data.js";
 const patterns = ["none","7 3","2 3","9 3 2 3","4 3"];
 const shortDate = value => new Date(value).toLocaleDateString(undefined,{month:"numeric",day:"numeric",year:"2-digit"});
 
 export function retainedStrengthChart(sets, state, width = 720, height = 420) {
   const sessions = new Map();
+  const numbers = state.sessionNumbers || new Map(strengthData(sets).map(p => [p.sessionID, p.sessionNumber]));
   for (const row of sets) {
     const rows = sessions.get(row.sessionID) || [];
     rows.push(row);
@@ -19,7 +20,7 @@ export function retainedStrengthChart(sets, state, width = 720, height = 420) {
     try { summary = summarizeSession(rows); } catch { continue; }
     const points = summary.points.filter(p => p.setType === "working")
       .map((p,i) => ({...p,workingSet:i+1})).filter(p => Number.isFinite(p.strengthRetention));
-    if (points.length >= 2) series.push({date:rows[0].timestamp,points});
+    if (points.length >= 2) series.push({date:rows[0].timestamp,points,number:numbers.get(rows[0].sessionID)});
   }
   series.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
   if (!series.length) return {svg:'<p class="empty">No comparable working sets in this period. Save two eligible working sets to see retained strength.</p>',legend:""};
@@ -36,10 +37,10 @@ export function retainedStrengthChart(sets, state, width = 720, height = 420) {
     ${Array.from({length:count},(_,i)=>i+1).filter(n=>count<=8||n===1||n===count||n%Math.ceil(count/8)===0).map(n=>`<text x="${x(n)}" y="${bottom+18}" text-anchor="middle">${n}</text>`).join("")}
     <text x="${(left+right)/2}" y="${height-8}" text-anchor="middle">Working set</text>
     ${series.map((s,i)=>{
-      const color=palette[i%palette.length];
+      const color=sessionColor(s.number);
       const line=s.points.map(p=>x(p.workingSet)+","+y(p.strengthRetention)).join(" ");
       return `<polyline points="${line}" stroke="${color}" fill="none" stroke-width="2.5" ${state.colorblind&&patterns[i%patterns.length]!=="none"?`stroke-dasharray="${patterns[i%patterns.length]}"`:""}/>${s.points.map(p=>`<g>${effortSymbol((i%5)+1,color,x(p.workingSet),y(p.strengthRetention),4.5,state.colorblind)}<title>${esc(shortDate(s.date))} · Set ${p.workingSet}: ${Math.round(p.strengthRetention)}%</title></g>`).join("")}`;
     }).join("")}</svg>`;
-  const legend=series.map((s,i)=>`<span><svg viewBox="0 0 24 24" aria-hidden="true">${effortSymbol((i%5)+1,palette[i%palette.length],12,12,6,state.colorblind)}</svg>${esc(shortDate(s.date))}</span>`).join("");
+  const legend=series.map((s,i)=>`<span><svg viewBox="0 0 24 24" aria-hidden="true">${effortSymbol((i%5)+1,sessionColor(s.number),12,12,6,state.colorblind)}</svg>${esc(shortDate(s.date))}</span>`).join("");
   return {svg,legend};
 }

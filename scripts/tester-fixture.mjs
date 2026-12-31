@@ -361,6 +361,18 @@ export function refreshTesterFixture(
   state.profile.weightUnit ??= "lb";
   // Keep the example current with independent weight and date/session guides.
   state.profile.aiSharing = { ...DEFAULT_AI_SHARING, ...state.profile.aiSharing };
+  const sampleGuidance = state.aiRecommendations.find(r => r.id === "tester-demo-guidance-0" && r.source === "sample");
+  if (sampleGuidance?.result.summary === "Example targets for checking the comparison table and linked actual results.")
+    sampleGuidance.result.summary = [
+      "Most recent session: Synthetic example uses a moderate working load as the baseline.",
+      "Earlier history: No earlier comparison is assumed.",
+      "Current workout: Use the listed warm-up to prepare for the working sets.",
+      "Progression: If the upper rep target is reached with sound technique and effort 3 or lower, consider a small increase next session."
+    ].join("\n");
+  for (const row of state.sets) {
+    if (row.setID.startsWith("tester-demo-set-") && row.recordedAt == null)
+      row.recordedAt = row.timestamp;
+  }
   state.profile.chartOptions = {
     ...DEFAULT_CHART_OPTIONS,
     ...state.profile.chartOptions,

@@ -31,6 +31,9 @@ test("tester fixture covers every persisted collection, types, effort levels, sk
   assert.equal(s.profile.chartOptions.dateLines, true);
   assert.equal(s.profile.chartOptions.datePlanes, false);
   assert.equal(s.profile.chartOptions.colorblind, false);
+  assert.equal(s.profile.chartOptions.dateColors, false);
+  assert(s.sets.some(row => row.recordedAt));
+  assert(s.aiRecommendations.some(r => r.source === "sample" && r.result.summary.includes("Progression:")));
   assert.equal(s.profile.aiSharing.identity, false);
   assert.equal(s.profile.aiSharing.machineSetup, false);
   assert.equal(s.profile.aiSharing.history, true);

@@ -22,7 +22,7 @@ export function account(ctx, { embedded = false } = {}) {
         "Your journal, everywhere.",
         user.email || "Signed in",
       ) +
-      `<section class="card narrow"><h2>Cloud storage</h2><p id="account-status" role="status">${esc(cloud.status.message)}</p><p>Saved workouts, sets, profile metrics, and routine settings sync to your account. Exercise drafts stay on this device until saved.</p>${cloud.status.state === "conflict" ? `<div class="conflict-panel"><h3>Choose which edits to keep</h3><p>Different records will be combined. For records changed on both devices, choose a version. Export this device’s backup before choosing if you want a copy.</p><button id="conflict-backup" class="secondary">Export this device’s backup</button><div class="actions"><button class="secondary" data-resolve="local">Keep this device’s conflicting edits</button><button class="secondary" data-resolve="cloud">Keep cloud’s conflicting edits</button></div></div>` : ""}<div class="actions"><button class="primary" id="sync-now">Sync now</button><button class="secondary" id="sign-out">Sign out</button></div><p class="fine-print">Signing out opens your separate device-only journal. Unsynced account changes stay in this browser for the next time you sign in to this account. Use your own device; signing out does not erase its offline account cache.</p></section>`
+      `<section class="card narrow"><h2>Cloud storage</h2><p id="account-status" role="status">${esc(cloud.status.message)}</p><p>Saved workouts, sets, profile metrics, and routine settings sync to your account. Exercise drafts stay on this device until saved.</p>${cloud.status.state === "conflict" ? `<div class="conflict-panel"><h3>Choose which edits to keep</h3><p>Different records will be combined. For records changed on both devices, choose a version. Export this device’s backup before choosing if you want a copy.</p><button id="conflict-backup" class="secondary">Export this device’s backup</button><div class="actions"><button class="secondary" data-resolve="local">Keep this device’s conflicting edits</button><button class="secondary" data-resolve="cloud">Keep cloud’s conflicting edits</button></div></div>` : ""}<div class="actions"><button class="primary" id="sync-now">Sync now</button><button class="secondary" id="change-password">Change password</button><button class="secondary" id="sign-out">Sign out</button></div><p class="fine-print">Signing out opens your separate device-only journal. Unsynced account changes stay in this browser for the next time you sign in to this account. Use your own device; signing out does not erase its offline account cache.</p></section>`
     );
   return (
     intro(
@@ -114,6 +114,15 @@ export function bindAccount(ctx) {
     };
     return;
   }
+  const accountOwner = cloud.account?.id;
+  const changePassword = document.querySelector("#change-password");
+  if (changePassword) changePassword.onclick = () => modal("Change password",
+    "<p>Send a password reset link to your account email.</p>",
+    async () => {
+      if (!cloud.account?.email || cloud.account.id !== accountOwner) throw Error("Your account changed. Reopen the account page.");
+      await cloud.resetPassword(cloud.account.email);
+      notify("Check your email for the reset link.");
+    }, "Send reset email");
   const sync = document.querySelector("#sync-now");
   if (sync)
     sync.onclick = async () => {
