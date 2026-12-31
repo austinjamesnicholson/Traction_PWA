@@ -38,13 +38,17 @@ function guidance(ctx, id, name, entry) {
     );
   return `<p class="guidance-headline">${esc(result.headline)}</p>${guidanceTable(ctx, id, name, result)}${guidanceSummary(result.summary)}${result.sessionSuggestion ? (result.sessionSuggestion.length <= 160 ? `<p class="guidance-caution">${esc(result.sessionSuggestion)}</p>` : `<details class="guidance-original"><summary>Original guidance notes</summary><p>${esc(result.sessionSuggestion)}</p></details>`) : ""}${comparisonPreview(ctx, name)}${stale ? '<p class="fine-print">Saved targets retained; refresh when you want new guidance.</p>' : ""}`;
 }
-function guidanceSummary(summary) {
-  const lines = shortText(summary, 600).split(/\n+/).filter(Boolean);
-  const labels = ["Most recent session", "Earlier history", "Current workout", "Progression"];
-  if (lines.length === 4 && lines.every((line, i) => line.startsWith(labels[i] + ":"))) {
-    return `<dl class="guidance-evidence">${lines.map((line,i) => `<dt>${labels[i]}</dt><dd>${esc(line.slice(labels[i].length + 1).trim())}</dd>`).join("")}</dl>`;
-  }
-  return `<p class="guidance-why">${esc(shortText(summary, 600))}</p>`;
+export function guidanceSummary(summary, max = 600) {
+  const text = shortText(summary, max).trim();
+  const headings = /(?:^|\s)(?:[-*]\s+)?(?:\*\*)?(Most recent session|Earlier history|Current workout|Today['\u2019]s workout|Progression)(?:\*\*)?\s*:\s*(?:\*\*)?/gi;
+  const matches = [...text.matchAll(headings)];
+  if (matches.length < 2) return `<p class="guidance-why">${esc(text)}</p>`;
+  const sections = matches.map((match, index) => ({
+    label: match[1].replace(/^today['\u2019]s workout$/i, "Current workout"),
+    content: text.slice(match.index + match[0].length, matches[index + 1]?.index ?? text.length).trim(),
+  }));
+  const intro = text.slice(0, matches[0].index).trim();
+  return `${intro ? `<p class="guidance-why">${esc(intro)}</p>` : ""}<dl class="guidance-evidence">${sections.map(({label, content}) => `<div><dt>${esc(label)}</dt><dd>${esc(content)}</dd></div>`).join("")}</dl>`;
 }
 
 export function recommendationCard(ctx, id, name) {
@@ -173,7 +177,7 @@ export function savedGuidanceHistory(state, { sessionID, name } = {}) {
     .slice(0, 20)
     .map(
       (r) =>
-        `<details><summary>${esc(r.exerciseName)} / ${esc(r.generatedAt.slice(0, 16).replace("T", " "))} UTC</summary><p>${esc(r.result.headline)}</p><p>${esc(r.result.summary)}</p><ol>${r.result.sets.map((s) => `<li>${s.setType === "warmUp" ? "Warm-up" : s.setType === "dropSet" ? "Dropset" : "Working"}: ${weightText(s, state.profile)} ${weightUnit(state.profile)} / ${s.repsMin}-${s.repsMax} reps</li>`).join("")}</ol><p>${esc(r.result.sessionSuggestion)}</p><p>${state.sets.filter((s) => s.recommendationID === r.id).length} logged sets linked to this recommendation.</p></details>`,
+        `<details><summary>${esc(r.exerciseName)} / ${esc(r.generatedAt.slice(0, 16).replace("T", " "))} UTC</summary><p>${esc(r.result.headline)}</p>${guidanceSummary(r.result.summary, Infinity)}<ol>${r.result.sets.map((s) => `<li>${s.setType === "warmUp" ? "Warm-up" : s.setType === "dropSet" ? "Dropset" : "Working"}: ${weightText(s, state.profile)} ${weightUnit(state.profile)} / ${s.repsMin}-${s.repsMax} reps</li>`).join("")}</ol><p>${esc(r.result.sessionSuggestion)}</p><p>${state.sets.filter((s) => s.recommendationID === r.id).length} logged sets linked to this recommendation.</p></details>`,
     )
     .join(
       "",

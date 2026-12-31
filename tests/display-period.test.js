@@ -155,6 +155,9 @@ test("major chart controls and filters are available inside the settings popup",
   assert.match(html, /Interactive charts/);
   assert.match(html, /Example chart/);
   assert.match(html, /name="planes" checked/);
+  assert.match(html, /Level of effort<\/span><input type="checkbox" role="switch"[^>]*name="dateColors"[^>]*>/);
+  assert.match(html, /Workout date<\/span>/);
+  assert.match(chartSettingsMarkup({ chartOptions: { dateColors: true } }), /name="dateColors" checked/);
   const exercise = strengthHistory(exampleChartSets());
   assert.match(exercise, /This routine/);
   assert.match(exercise, /All time/);
@@ -162,6 +165,7 @@ test("major chart controls and filters are available inside the settings popup",
   assert.match(exercise, /<dialog[^>]*data-chart-settings/);
   assert.match(exercise, /data-filter="from"/);
   assert.match(exercise, /data-filter="to"/);
+  assert.match(exercise, /role="switch"[^>]*data-filter="dateColors"/);
   for (const option of ["lines","planes","projections","touchRotate","colorblind","dateColors"])
     assert.match(exercise, new RegExp('data-filter="' + option + '"'));
   assert.throws(() => validateDisplaySettings({ weightUnit: "stone" }));

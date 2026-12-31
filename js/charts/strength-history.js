@@ -60,7 +60,11 @@ function dateLegend(points) {
   const sessions = new Map(points.map(p => [p.sessionID, p]));
   return [...sessions.values()].map(p => `<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="${sessionColor(p.sessionNumber)}"/></svg>${esc(new Date(p.date).toLocaleDateString())} ? S${p.sessionNumber}</span>`).join("");
 }
-const chartLabels = { lines: "Iso-weight lines", planes: "Iso-weight planes", dateLines: "Date/session lines", datePlanes: "Date/session planes", projections: "Vertical projections", touchRotate: "Touch rotation", colorblind: "Colorblind symbols", dateColors: "Color by workout date" };
+const chartLabels = { lines: "Iso-weight lines", planes: "Iso-weight planes", dateLines: "Date/session lines", datePlanes: "Date/session planes", projections: "Vertical projections", touchRotate: "Touch rotation", colorblind: "Colorblind symbols" };
+
+export function colorModeToggle(dateColors, { local = false } = {}) {
+  return `<label class="chart-color-mode"><span class="color-mode-effort">Level of effort</span><input type="checkbox" role="switch" aria-label="Color by workout date" ${local ? 'data-filter="dateColors"' : 'name="dateColors"'} ${dateColors ? "checked" : ""}><span class="color-mode-date">Workout date</span></label>`;
+}
 
 export function strengthHistory(sets, { preview = false, profile = {} } = {}) {
   const points = strengthData(sets, weightUnit(profile)),
@@ -75,7 +79,7 @@ export function strengthHistory(sets, { preview = false, profile = {} } = {}) {
     <div class="strength-inspect" data-inspect hidden><div data-overlap hidden></div><div data-point-detail aria-live="polite"></div></div>
     <dialog class="chart-local-settings" data-chart-settings aria-label="Chart settings">
       <form method="dialog"><div class="section-head"><h2>Chart settings</h2><button type="submit" class="quiet" aria-label="Close chart settings">✕</button></div>
-        <div class="strength-filters"><fieldset><legend>Display</legend>${Object.entries(chartLabels).map(([key,label])=>`<label><input type="checkbox" data-filter="${key}" ${state[key]?"checked":""}>${label}</label>`).join("")}</fieldset><fieldset><legend>Include sets</legend>${Object.entries(types).map(([key,label])=>`<label><input type="checkbox" data-filter="${key}" ${state[key]?"checked":""}>${label}</label>`).join("")}</fieldset>
+        <div class="strength-filters"><fieldset><legend>Display</legend>${colorModeToggle(state.dateColors, { local: true })}${Object.entries(chartLabels).map(([key,label])=>`<label><input type="checkbox" data-filter="${key}" ${state[key]?"checked":""}>${label}</label>`).join("")}</fieldset><fieldset><legend>Include sets</legend>${Object.entries(types).map(([key,label])=>`<label><input type="checkbox" data-filter="${key}" ${state[key]?"checked":""}>${label}</label>`).join("")}</fieldset>
           <fieldset><legend>Chart scope</legend><div class="strength-range" role="group" aria-label="History period">${!preview?'<button type="button" class="secondary" data-range="routine">This routine</button>':""}<button type="button" class="secondary" data-range="all">All time</button><button type="button" class="secondary" data-range="custom">Date range</button></div>
             <div class="strength-range chart-date-range" data-custom-dates hidden><label>From<input type="date" data-filter="from"></label><label>To<input type="date" data-filter="to"></label></div>
             <p class="form-error" data-date-error hidden>Choose an end date on or after the start date.</p>
@@ -457,6 +461,12 @@ export function bindCharts(ctx) {
         localOptions: ctx.chartViewOptions.get(key),
         savePreferences: (name, value) => {
           if ((ctx.cloud?.account?.id || "device") !== owner) return;
+          const settingsForm = root.dataset.preview && document.getElementById("chart-settings");
+          if (settingsForm?.elements[name]) {
+            settingsForm.elements[name].checked = value;
+            settingsForm.onchange?.();
+            return;
+          }
           ctx.store.update(s => { s.profile.chartOptions = { ...chartOptions(s.profile), [name]: value }; });
           ctx.chartControllers?.forEach(c => c.setPreferences(ctx.store.state.profile));
         },

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { freshState } from "../js/store.js";
-import { recommendationCard } from "../js/views/recommendation-card.js";
+import { recommendationCard, guidanceSummary } from "../js/views/recommendation-card.js";
 import { hub } from "../js/views/hub.js";
 import {
   saveRecommendation,
@@ -121,7 +121,10 @@ test("previous data is visible beside targets, including before AI is requested"
   assert.ok(before.includes("45 lb"));
   assert.ok(before.includes("Previous session"));
   assert.ok(before.includes("AI targets"));
-  assert.match(hub(ctx, "now", e.name), /class="exercise-guidance" open/);
+  const entry = hub(ctx, "now", e.name);
+  assert.match(entry, /class="exercise-guidance" open/);
+  assert.match(entry, /<div class="section-head set-entry-heading"><h2>Set Entry<\/h2><button/);
+  assert.doesNotMatch(entry, /Ready to log|draft-status/);
   saveRecommendation(s, {
     id: "r",
     sessionID: "now",
@@ -135,4 +138,17 @@ test("previous data is visible beside targets, including before AI is requested"
   assert.ok(after.includes("50 lb"));
   assert.ok(after.includes(result.summary));
   assert.ok(after.includes('class="guidance-table"'));
+});
+
+test("guidance formats inline evidence labels and preserves legacy summaries", () => {
+  const text = "Most recent session: 195 lb hit 8 then dropped to 5. Earlier history: 190 lb gave 9, 8, 6. Current workout: No other activity is logged. Progression: Add 5 lb only if all sets reach 8 reps.";
+  for (const summary of [text, text.replaceAll(/\. (Earlier history|Current workout|Progression):/g, ".\n$1:" )]) {
+    const markup = guidanceSummary(summary);
+    assert.match(markup, /<dt>Most recent session<\/dt><dd>195 lb hit 8 then dropped to 5\.<\/dd>/);
+    assert.match(markup, /<dt>Earlier history<\/dt><dd>190 lb gave 9, 8, 6\.<\/dd>/);
+    assert.match(markup, /<dt>Current workout<\/dt><dd>No other activity is logged\.<\/dd>/);
+    assert.match(markup, /<dt>Progression<\/dt><dd>Add 5 lb only if all sets reach 8 reps\.<\/dd>/);
+  }
+  assert.match(guidanceSummary("**Most recent session:** A < B. **Progression:** Hold."), /A &lt; B/);
+  assert.match(guidanceSummary(result.summary), /class="guidance-why"/);
 });

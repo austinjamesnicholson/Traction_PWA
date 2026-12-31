@@ -304,3 +304,45 @@
 
 .strength-legend svg, .chart-legend svg { width: 20px; height: 20px; flex: 0 0 20px; overflow: visible; }
 .strength-dot.strength-unknown-symbol { stroke: var(--muted); stroke-width: 2; }
+
+.chart-setting-options .chart-color-mode,
+.strength-filters fieldset .chart-color-mode {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+.chart-color-mode input[role="switch"] {
+  appearance: none;
+  width: 42px;
+  height: 24px;
+  flex: 0 0 42px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #29374c;
+  cursor: pointer;
+  position: relative;
+}
+.chart-color-mode input[role="switch"]::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  top: 3px;
+  left: 3px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform 150ms ease;
+}
+.chart-color-mode input[role="switch"]:checked { background: var(--blue); }
+.chart-color-mode input[role="switch"]:checked::before { transform: translateX(18px); background: var(--bg); }
+.chart-color-mode:has(input:not(:checked)) .color-mode-effort,
+.chart-color-mode:has(input:checked) .color-mode-date {
+  color: var(--text);
+  font-weight: 650;
+}

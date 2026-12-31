@@ -70,7 +70,7 @@ export function hub(ctx, id, name) {
   ctx.store.state.sets.filter((s) => s.exerciseName === name),
   ctx.store.state.profile,
 )}</div></div>` +
-    `<div class="exercise-entry-log" role="region" aria-label="Set entry" tabindex="0"><section class="card logging-card"><div class="section-head"><h2>Set Entry</h2><button type="button" class="quiet set-entry-help" id="set-entry-help" aria-label="About set entry">?</button><span class="visually-hidden" id="draft-status">${dirty ? "Draft restored" : "Ready to log"}</span></div><form id="sets-form"><div id="set-rows"></div><p class="form-error" id="set-error" role="alert"></p><div class="set-entry-actions"><button type="button" id="add-set" class="secondary">＋ Add set</button><button type="submit" class="primary">Save sets</button><button type="button" id="discard" class="quiet">Discard changes</button></div></form></section><details class="entry-context"><summary>Your machine setup</summary>${setupNotesEditor(ctx, name)}</details></div>
+    `<div class="exercise-entry-log" role="region" aria-label="Set entry" tabindex="0"><div class="section-head set-entry-heading"><h2>Set Entry</h2><button type="button" class="quiet set-entry-help" id="set-entry-help" aria-label="About set entry"><span aria-hidden="true">?</span></button></div><section class="card logging-card"><form id="sets-form"><div id="set-rows"></div><p class="form-error" id="set-error" role="alert"></p><div class="set-entry-actions"><button type="button" id="add-set" class="secondary">＋ Add set</button><button type="submit" class="primary">Save sets</button><button type="button" id="discard" class="quiet">Discard changes</button></div></form></section><details class="entry-context"><summary>Your machine setup</summary>${setupNotesEditor(ctx, name)}</details></div>
 </div>`
   );
 }
@@ -80,8 +80,18 @@ export function bindHub(ctx, id, name) {
   if (!session || !exercise || session.endedAt) return;
   bindSetupNotes(ctx, name);
   const help = document.querySelector("#set-entry-help");
-  if (help) help.onclick = () => modal("About set entry",
-    `<dl><dt>Weight</dt><dd>Load used, or 0 for bodyweight.</dd><dt>Reps</dt><dd>Number of repetitions completed.</dd><dt>Type</dt><dd>Warm-up prepares you; working sets train the muscle; dropsets continue with reduced weight.</dd><dt>Effort</dt><dd>How close you were to failure, from very easy to failure.</dd><dt>Notes</dt><dd>Optional details about technique or how the set felt.</dd></dl><p>Faint values are AI targets. Leave them to accept or enter your own values. Save sets records them in your journal. Unsaved drafts stay on this device.</p>`);
+  if (help) help.onclick = () => {
+    const dialog = modal("About set entry", `<div class="set-entry-help-content">
+      <section><h3>Weight</h3><p>Load used, or 0 for bodyweight.</p></section>
+      <section><h3>Reps</h3><p>Number of repetitions completed.</p></section>
+      <section><h3>Type</h3><p>Warm-up prepares you; working sets train the muscle; dropsets continue with reduced weight.</p></section>
+      <section><h3>Effort</h3><p>How close you were to failure, from very easy to failure.</p></section>
+      <section><h3>Notes</h3><p>Optional details about technique or how the set felt.</p></section>
+      <section><h3>AI targets</h3><p>Faint values are AI recommendations. Leave them to accept or enter your own values.</p></section>
+      <section><h3>Saving sets</h3><p>Save sets records them in your journal. Unsaved drafts stay on this device.</p></section>
+    </div>`);
+    dialog.querySelector(".actions [data-close]").textContent = "Done";
+  };
   const rowsNode = document.querySelector("#set-rows");
   const rowState = (row) => {
     const saved = ctx.store.state.sets.find((s) => s.setID === row.setID);
@@ -105,7 +115,6 @@ export function bindHub(ctx, id, name) {
         s.drafts[ctx.draftKey] = structuredClone(ctx.rows);
       else delete s.drafts[ctx.draftKey];
     });
-    document.querySelector("#draft-status").textContent = dirty ? "Draft on device" : "Ready to log";
   };
   function drawRows() {
     rowsNode.innerHTML =
