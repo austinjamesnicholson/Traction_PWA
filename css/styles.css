@@ -1905,7 +1905,12 @@ img.brand-mark {
 }
 
 .active-workout-status {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 10px;
+  min-width: 0;
+  flex: 1 1 280px;
   max-width: 370px;
   margin: 0 12px;
   padding: 9px 13px;
@@ -2139,4 +2144,59 @@ img.brand-mark {
   .settings-category.card { min-height: 116px; padding: 18px 14px; gap: 12px; }
   .settings-subnav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .settings-subnav a { min-width: 0; padding: 10px 6px; font-size: .85rem; }
+}
+
+.active-workout-resume {
+  color: inherit;
+  grid-column: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.workout-target-edit {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: 4px 8px;
+  border: 1px solid #4c9f8c;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: .75rem;
+  min-height: 30px;
+}
+.workout-timer { grid-column: 1; min-width: 0; }
+.workout-history-stats { grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); }
+.workout-history-stats .stat { min-width: 0; overflow-wrap: anywhere; }
+.workout-timer-labels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.workout-timer-progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 4px;
+  background: #102d29;
+  accent-color: #66d7ba;
+}
+.workout-timer-progress[hidden] { display: none; }
+.workout-timer-progress::-webkit-progress-bar { background: #102d29; border-radius: 99px; }
+.workout-timer-progress::-webkit-progress-value { background: #66d7ba; border-radius: 99px; }
+.workout-timer-progress::-moz-progress-bar { background: #66d7ba; border-radius: 99px; }
+.workout-timer-progress.over-target { accent-color: #f3ac68; }
+.workout-timer-progress.over-target::-webkit-progress-value { background: #f3ac68; }
+.workout-timer-progress.over-target::-moz-progress-bar { background: #f3ac68; }
+@media (orientation: portrait) and (max-width: 760px) {
+  .active-workout-status { flex: 1 0 100%; }
 }

@@ -25,6 +25,7 @@ import {
 } from "../ui.js";
 import { library, bindLibrary } from "./library.js";
 import { sessionSets, validSet } from "../model.js";
+import { workoutTiming, formatWorkoutClock, workoutTargetResult } from "../workout-timer.js";
 import { workoutVolume } from "../workout-card-data.js";
 export function historyToggle(mode) {
   return `<nav class="history-toggle" aria-label="Review history by"><a class="${mode === "workouts" ? "selected" : ""}" href="#history" ${mode === "workouts" ? 'aria-current="page"' : ""}>By workout</a><a class="${mode === "exercises" ? "selected" : ""}" href="#history/exercises" ${mode === "exercises" ? 'aria-current="page"' : ""}>By exercise</a></nav>`;
@@ -70,6 +71,8 @@ export function history(ctx, id, name) {
     const session = state.sessions.find((s) => s.sessionID === id);
     if (!session) return empty("Workout not found");
     const sets = sessionSets(state, id);
+    const timing = session.endedAt ? workoutTiming(session) : null;
+    const targetResult = workoutTargetResult(session);
     const names = [...new Set(sets.map((s) => s.exerciseName))];
     const changes = [
       ...state.skips
@@ -92,7 +95,7 @@ export function history(ctx, id, name) {
         `${date(session.startedAt)} · ${time(session.startedAt)} · ${session.cancelledAt ? "Canceled" : session.endedAt ? "Completed" : "In progress"}`,
         `<div class="actions"><a class="secondary" href="#history">All history</a>${session.endedAt && !session.cancelledAt ? `<a class="primary" id="view-workout-cards" href="#recap/${encodeURIComponent(id)}">View workout cards</a>` : ""}</div>`,
       ) +
-      `<div class="stats"><article class="stat"><span>Saved sets</span><strong>${sets.length}</strong></article><article class="stat"><span>Exercises</span><strong>${names.length}</strong></article><article class="stat"><span>Total volume</span><strong>${number(workoutVolume(sets, weightUnit(state.profile)))}<em> ${weightUnit(state.profile)}</em></strong></article></div>` +
+      `<div class="stats workout-history-stats">${timing ? `<article class="stat"><span>Duration</span><strong>${formatWorkoutClock(timing.elapsedSeconds)}</strong>${targetResult ? `<span>${esc(targetResult)}</span>` : ""}</article>` : ""}<article class="stat"><span>Saved sets</span><strong>${sets.length}</strong></article><article class="stat"><span>Exercises</span><strong>${names.length}</strong></article><article class="stat"><span>Total volume</span><strong>${number(workoutVolume(sets, weightUnit(state.profile)))}<em> ${weightUnit(state.profile)}</em></strong></article></div>` +
       names
         .map(
           (name) =>

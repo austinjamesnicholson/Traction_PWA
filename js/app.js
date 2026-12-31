@@ -13,7 +13,8 @@ import { createCloud } from "./cloud.js";
 import { clearRecommendations } from "./recommendations.js";
 import { listRoutines, listTemplates } from "./routines.js";
 import { routinePage, bindRoutinePage } from "./views/routine-builder.js";
-import { empty, notify, download } from "./ui.js";
+import { workoutTiming, workoutTimerText, workoutTargetField, parseWorkoutTarget } from "./workout-timer.js";
+import { empty, notify, download, modal } from "./ui.js";
 import { setupPWA, activateUpdate } from "./pwa.js";
 import { dashboard, bindDashboard } from "./views/dashboard.js";
 import { muscleAnalyticsPage, bindMuscleAnalytics, refreshMuscleAnalytics } from "./views/muscle-analytics.js";
@@ -144,11 +145,45 @@ try {
       link.classList.toggle("workout-in-progress", Boolean(active));
     });
     if (active) {
-      node.href = "#session/" + encodeURIComponent(active.sessionID);
-      node.textContent =
-        "Workout in progress: " + active.templateName + " - Resume";
+      const resume = document.querySelector("#active-workout-resume");
+      resume.href = "#session/" + encodeURIComponent(active.sessionID);
+      resume.textContent = active.templateName + " - Resume";
+      updateWorkoutTimer();
     }
   }
+  function updateWorkoutTimer() {
+    const active = ctx.store?.state.sessions.find(s => !s.endedAt);
+    if (!active) return;
+    const timing = workoutTiming(active);
+    if (!timing) return;
+    const labels = workoutTimerText(timing);
+    document.querySelector("#workout-timer-elapsed").textContent = labels.elapsed;
+    document.querySelector("#workout-timer-remaining").textContent = labels.remaining;
+    const progress = document.querySelector("#workout-timer-progress");
+    progress.hidden = timing.percent == null;
+    progress.value = timing.percent ?? 0;
+    progress.classList.toggle("over-target", timing.remainingSeconds != null && timing.remainingSeconds < 0);
+  }
+  document.querySelector("#workout-target-edit").onclick = () => {
+    const active = ctx.store.state.sessions.find(s => !s.endedAt);
+    if (!active) return;
+    const accountOwner = ctx.cloud?.account?.id || "device";
+    modal("Workout duration target", workoutTargetField(active.durationTargetMinutes), data => {
+      const minutes = parseWorkoutTarget(data.get("durationTargetMinutes"));
+      if ((ctx.cloud?.account?.id || "device") !== accountOwner)
+        throw Error("Your account changed. Reopen the workout.");
+      const current = ctx.store.state.sessions.find(s => s.sessionID === active.sessionID && !s.endedAt);
+      if (!current) throw Error("This workout is no longer active.");
+      if ((current.durationTargetMinutes ?? null) !== minutes) {
+        ctx.store.update(state => {
+          const session = state.sessions.find(s => s.sessionID === active.sessionID && !s.endedAt);
+          if (!session) throw Error("This workout is no longer active.");
+          session.durationTargetMinutes = minutes;
+        });
+      }
+      updateWorkoutTimer();
+    }, "Save target");
+  };
   if (document.querySelector("#feedback-button"))
     document.querySelector("#feedback-button").onclick = () =>
       openFeedback(ctx);
@@ -270,12 +305,16 @@ try {
   render();
   void ctx.social.refresh();
   window.setInterval?.(() => void ctx.social.refresh(), 12000);
+  window.setInterval?.(() => { if (!document.hidden) updateWorkoutTimer(); }, 1000);
   window.addEventListener("online", () => void ctx.social.refresh(true));
   window.addEventListener("offline", () => {
     if (ctx.routeKey.startsWith("group/")) render();
   });
   document.addEventListener?.("visibilitychange", () => {
-    if (!document.hidden) void ctx.social.refresh();
+    if (!document.hidden) {
+      updateWorkoutTimer();
+      void ctx.social.refresh();
+    }
   });
   setupPWA();
   window.setInterval?.(() => {

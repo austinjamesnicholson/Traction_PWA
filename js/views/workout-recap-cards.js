@@ -1,3 +1,4 @@
+import { workoutTargetResult } from "../workout-timer.js";
 import { fromPounds, weightText } from "../display-settings.js";
 import { date, esc, empty, heading, number } from "../ui.js";
 import { workoutCardData } from "../workout-card-data.js";
@@ -46,6 +47,7 @@ export function workoutTrendCard(trend, unit) {
 
 export function workoutRecapCards(session, data) {
   const { trends, unit } = data;
+  const targetResult = workoutTargetResult(session);
   return `<div class="workout-recap-cards">
     <article class="workout-recap-card">
       ${wordmark}
@@ -58,6 +60,7 @@ export function workoutRecapCards(session, data) {
         <div><dt>Saved sets</dt><dd>${number(data.setCount)}</dd></div>
         <div><dt><abbr title="Personal records in estimated one-rep max">PRs</abbr></dt><dd>${number(data.recordCount)}</dd></div>
       </dl>
+      ${targetResult ? `<p class="muted">${esc(targetResult)}</p>` : ""}
       <h4>Muscles worked</h4>
       ${workoutMuscleMap(data.muscleSets, data.unmapped)}
     </article>

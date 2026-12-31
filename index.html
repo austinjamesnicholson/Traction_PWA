@@ -145,12 +145,17 @@
               src="./icons/brand-lockup.svg"
               alt="Traction"
           /></a>
-          <a
-            id="active-workout-status"
-            class="active-workout-status"
-            hidden
-            aria-label="Resume workout in progress"
-          ></a>
+          <div id="active-workout-status" class="active-workout-status" hidden>
+            <a id="active-workout-resume" class="active-workout-resume" aria-label="Resume workout in progress"></a>
+            <button type="button" id="workout-target-edit" class="workout-target-edit" aria-label="Edit workout duration target">Target</button>
+            <div class="workout-timer">
+              <div class="workout-timer-labels">
+                <span id="workout-timer-elapsed"></span>
+                <span id="workout-timer-remaining"></span>
+              </div>
+              <progress id="workout-timer-progress" class="workout-timer-progress" max="100" value="0" aria-label="Workout duration target progress" hidden></progress>
+            </div>
+          </div>
           <div class="row header-tools">
             <button
               id="feedback-button"

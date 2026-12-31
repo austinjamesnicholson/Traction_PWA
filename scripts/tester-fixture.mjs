@@ -418,6 +418,10 @@ export function refreshTesterFixture(
       { mode: "rest" },
     ];
   }
+  for (const [week, minutes] of [45, 35, 40].entries()) {
+    const session = state.sessions.find(s => s.sessionID === "tester-demo-session-" + week);
+    if (session && !Object.hasOwn(session, "durationTargetMinutes")) session.durationTargetMinutes = minutes;
+  }
   for (const session of state.sessions)
     session.scheduleMode ??=
       session.sessionID === "tester-demo-session-0"

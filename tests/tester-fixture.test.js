@@ -32,6 +32,7 @@ test("tester fixture covers every persisted collection, types, effort levels, sk
   assert.equal(s.profile.chartOptions.datePlanes, false);
   assert.equal(s.profile.chartOptions.colorblind, false);
   assert.equal(s.profile.chartOptions.dateColors, false);
+  assert.deepEqual([0, 1, 2].map(i => s.sessions.find(row => row.sessionID === "tester-demo-session-" + i).durationTargetMinutes), [45, 35, 40]);
   assert(s.sets.some(row => row.recordedAt));
   assert(s.aiRecommendations.some(r => r.source === "sample" && r.result.summary.includes("Progression:")));
   assert.equal(s.profile.aiSharing.identity, false);

@@ -1,5 +1,6 @@
 import { upgradeExerciseJournal } from "./exercise-migration.js";
 import { validateAIHistory } from "./recommendations.js";
+import { validWorkoutTarget } from "./workout-timer.js";
 import { validateSetMetadata } from "./set-metadata.js";
 import { effortValue } from "./training-context.js";
 import {
@@ -75,6 +76,7 @@ export function validateState(state, exercises, templates) {
     state.sessions.some(
       (s) =>
         typeof s.templateName !== "string" ||
+        !validWorkoutTarget(s.durationTargetMinutes) ||
         !Number.isFinite(Date.parse(s.startedAt)) ||
         (s.endedAt != null &&
           (!Number.isFinite(Date.parse(s.endedAt)) ||

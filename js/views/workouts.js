@@ -1,3 +1,4 @@
+import { parseWorkoutTarget, workoutTargetField } from "../workout-timer.js";
 import { recordRoutineStart } from "../routine-period.js";
 import { pendingWorkoutDrafts, workoutDraftSignature, finishWorkout } from "../workout-completion.js";
 import { todayPlan } from "../schedule.js";
@@ -70,31 +71,38 @@ export function bindWorkouts(ctx) {
           );
           return;
         }
-        const selectedRoutine = ctx.routines.find((r) =>
-          r.templateIDs.includes(b.dataset.start),
-        );
-        const plan = todayPlan(selectedRoutine, ctx.store.state.sessions);
-        const session = {
-          scheduleMode:
-            plan.workout?.id === b.dataset.start ? plan.mode : "manual",
-          sessionID: uid(),
-          templateName: ctx.templates.find((t) => t.id === b.dataset.start)
-            .name,
-          templateID: b.dataset.start,
-          routineID:
-            ctx.routines.find((r) => r.templateIDs.includes(b.dataset.start))
-              ?.id || ctx.store.state.routine,
-          templateSnapshot: structuredClone(
-            ctx.templates.find((t) => t.id === b.dataset.start),
-          ),
-          startedAt: now(),
-          endedAt: null,
-        };
-        ctx.store.update((s) => {
-          recordRoutineStart(s, session.routineID, session.startedAt);
-          s.sessions.push(session);
-        });
-        location.hash = "#session/" + encodeURIComponent(session.sessionID);
+        const owner = ctx.cloud?.account?.id || "device";
+        const templateID = b.dataset.start;
+        const template = ctx.templates.find(t => t.id === templateID);
+        if (!template) return;
+        modal("Start " + template.name, workoutTargetField(), (data) => {
+          const durationTargetMinutes = parseWorkoutTarget(data.get("durationTargetMinutes"));
+          const sessionID = uid();
+          ctx.store.update(state => {
+            if ((ctx.cloud?.account?.id || "device") !== owner)
+              throw Error("Your account changed. Reopen the workout.");
+            if (state.sessions.some(s => !s.endedAt))
+              throw Error("Resume and finish your current workout before starting another.");
+            const currentTemplate = ctx.templates.find(t => t.id === templateID);
+            if (!currentTemplate) throw Error("This workout is no longer available.");
+            const selectedRoutine = ctx.routines.find(r => r.templateIDs.includes(templateID));
+            const plan = todayPlan(selectedRoutine, state.sessions);
+            const session = {
+              scheduleMode: plan.workout?.id === templateID ? plan.mode : "manual",
+              sessionID,
+              templateName: currentTemplate.name,
+              templateID,
+              routineID: selectedRoutine?.id || state.routine,
+              templateSnapshot: structuredClone(currentTemplate),
+              startedAt: now(),
+              endedAt: null,
+              durationTargetMinutes,
+            };
+            recordRoutineStart(state, session.routineID, session.startedAt);
+            state.sessions.push(session);
+          });
+          location.hash = "#session/" + encodeURIComponent(sessionID);
+        }, "Start workout");
       }),
   );
 }

@@ -939,3 +939,18 @@
 .guidance-evidence > div:last-child { border: 0; padding-bottom: 0; }
 .guidance-evidence dt { font-size: .875rem; font-weight: 700; margin-bottom: 4px; color: var(--text); }
 .guidance-evidence dd { margin: 0; font-size: .8rem; line-height: 1.55; overflow-wrap: anywhere; color: var(--muted); }
+
+@media (orientation: landscape) {
+  .app-shell .topbar { flex-wrap: nowrap; }
+  .app-shell .active-workout-status {
+    flex: 1 1 0;
+    margin: 0;
+    order: 0;
+    padding: 3px 6px;
+    gap: 2px 5px;
+  }
+  .app-shell .workout-timer-labels { font-size: .65rem; gap: 1px 5px; }
+  .app-shell .workout-timer-labels span { min-width: 0; overflow-wrap: anywhere; }
+  .app-shell .workout-target-edit { min-height: 26px; padding: 2px 5px; font-size: .7rem; }
+  .app-shell .workout-timer-progress { margin-top: 2px; height: 4px; }
+}
